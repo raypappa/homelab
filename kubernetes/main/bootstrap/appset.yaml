@@ -14,7 +14,7 @@ spec:
   generators:
     - git:
         repoURL: https://github.com/raypappa/homelab.git
-        revision: main
+        revision: HEAD
         files:
           - path: kubernetes/main/apps/**/config.json
   strategy:
@@ -75,7 +75,7 @@ spec:
           - Prune=true
       source:
         repoURL: https://github.com/raypappa/homelab.git
-        targetRevision: main
+        targetRevision: HEAD
         path: "{{.path.path}}"
       destination:
         server: "https://kubernetes.default.svc"
