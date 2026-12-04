@@ -24,6 +24,7 @@ jobs:
           token: ${{ github.token }}
           files: |
             ansible/**
+            .github/workflows/ansible-scheduled.yaml
             pyproject.toml
             uv.lock
       - name: Checkout output
