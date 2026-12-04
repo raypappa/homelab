@@ -8,7 +8,7 @@ helmCharts:
     repo: https://grafana-community.github.io/helm-charts
     namespace: monitoring
     releaseName: grafana
-    version: 14.5.0
+    version: 14.6.1
     valuesFile: grafana-values.yaml
 resources:
   - ./externalsecret.yaml
