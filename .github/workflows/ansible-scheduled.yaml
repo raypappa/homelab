@@ -63,6 +63,59 @@ jobs:
           install -m 600 -D /dev/null ~/.ssh/id_ed25519
           echo "${{ secrets.SSH_PRIVATE_KEY }}" > ~/.ssh/id_ed25519
           printf "Host *\n  StrictHostKeyChecking no\n  UserKnownHostsFile /dev/null\n" > ~/.ssh/config
+      - name: Diagnose Kubernetes API connectivity
+        continue-on-error: true
+        run: |
+          set +e
+
+          api_server="$(kubectl config view --minify -o jsonpath='{.clusters[0].cluster.server}')"
+          if [[ -z "$api_server" ]]; then
+            echo "No Kubernetes API server found in the active kubeconfig."
+            exit 0
+          fi
+
+          api_host="$(python -c '
+          from urllib.parse import urlsplit
+          import sys
+
+          print(urlsplit(sys.argv[1]).hostname or "")
+          ' "$api_server")"
+          api_port="$(python -c '
+          from urllib.parse import urlsplit
+          import sys
+
+          parsed = urlsplit(sys.argv[1])
+          print(parsed.port or (443 if parsed.scheme == "https" else 80))
+          ' "$api_server")"
+          if [[ -z "$api_host" ]]; then
+            echo "Could not parse the Kubernetes API host from kubeconfig."
+            exit 0
+          fi
+
+          echo "Kubernetes API endpoint: ${api_host}:${api_port}"
+
+          run_probe() {
+            local name="$1"
+            shift
+            echo "=== ${name} ==="
+            "$@"
+            echo "exit code: $?"
+            return 0
+          }
+
+          run_probe "Tailscale self status" tailscale status --self --peers=false
+          run_probe "DNS lookup" getent hosts "$api_host"
+          run_probe "Tailscale path" tailscale ping --c 1 --timeout 10s "$api_host"
+          echo "Unauthenticated /readyz probe only tests TCP/TLS/API response."
+          run_probe "Unauthenticated API probe" curl \
+            --insecure \
+            --silent \
+            --show-error \
+            --connect-timeout 5 \
+            --max-time 10 \
+            --output /dev/null \
+            --write-out 'HTTP %{http_code}; remote %{remote_ip}; connect %{time_connect}s; total %{time_total}s\n' \
+            "${api_server%/}/readyz"
       - name: Kubernetes Test
         run: kubectl api-resources
       - name: Ansible Canary
