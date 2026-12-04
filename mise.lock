@@ -544,7 +544,7 @@ version = "0.2.0"
 backend = "pypi:mikrotik-rsc-auditor"
 
 [[tools."pypi:mktxp"]]
-version = "2.1.0"
+version = "2.1.1"
 backend = "pypi:mktxp"
 
 [[tools."pypi:routeros-lsp"]]
