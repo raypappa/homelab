@@ -60,6 +60,8 @@ spec:
     metadata:
       name: "{{.appName}}"
       namespace: argocd
+      annotations:
+        argocd.argoproj.io/manifest-generate-paths: .
       labels:
         deployGroup: "{{.group}}"
         appName: "{{.appName}}"
