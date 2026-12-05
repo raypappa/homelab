@@ -21,7 +21,7 @@ spec:
   syncPolicy:
     automated:
       selfHeal: true
-      prune: true
+      prune: false
       allowEmpty: true
     syncOptions:
       - allowEmpty=true
