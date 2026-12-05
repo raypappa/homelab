@@ -394,7 +394,7 @@ The pre-commit `cspell` hook runs over `.mise.toml` and similar config. When add
 
 ### Topic branches live in worktrees, not the main checkout
 
-The main checkout stays parked on whatever branch it was on; topic work happens in a worktree under `/opt/data/workspaces/homelab.worktrees/<topic>/` off `origin/main`. A `git commit` on `main` fails the local `no-commit-to-branch` pre-commit hook — do not bypass it with `--no-verify` to "fix it after." Two in-flight topics sharing one index is a silent merge-conflict hazard, not a small ergonomics issue.
+The main checkout stays parked on whatever branch it was on; topic work happens in a worktree off `origin/main`. Prefer `lazyworktree` when available; otherwise create worktrees under `~/.local/share/worktrees/{org}/{repo}/{topic}/`. After merging a PR and returning to the root checkout, if it is on the default branch (`main`), run `git pull` to bring it up to date before starting more work. A `git commit` on `main` fails the local `no-commit-to-branch` pre-commit hook — do not bypass it with `--no-verify` to "fix it after." Two in-flight topics sharing one index is a silent merge-conflict hazard, not a small ergonomics issue.
 
 ## What not to assume
 

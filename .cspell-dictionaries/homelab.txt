@@ -66,6 +66,7 @@ cdavis
 certbot
 certonly
 certprovider
+chmouel
 chrony
 cloudflared
 containerd
@@ -118,6 +119,7 @@ kronus
 kustomize
 lastname
 lazylibrarian
+lazyworktree
 leantime
 letsencrypt
 libcurl
@@ -170,6 +172,7 @@ rtorrent
 rulesets
 rutorrent
 sabnzbd
+sanitised
 scgi
 selfsign
 sirsjg
@@ -195,6 +198,7 @@ tunnelid
 tvdb
 ulimits
 unpackerr
+unpushed
 userdata
 userfiles
 utmp
