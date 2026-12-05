@@ -188,6 +188,7 @@ tailscale
 taskfile
 tautulli
 tccr
+tcpdump
 tdarr
 tmdb
 tmpfs

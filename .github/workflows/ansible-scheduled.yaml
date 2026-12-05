@@ -105,17 +105,67 @@ jobs:
 
           run_probe "Tailscale self status" tailscale status --self --peers=false
           run_probe "DNS lookup" getent hosts "$api_host"
-          run_probe "Tailscale path" tailscale ping --c 1 --timeout 10s "$api_host"
-          echo "Unauthenticated /readyz probe only tests TCP/TLS/API response."
-          run_probe "Unauthenticated API probe" curl \
-            --insecure \
-            --silent \
-            --show-error \
-            --connect-timeout 5 \
-            --max-time 10 \
-            --output /dev/null \
-            --write-out 'HTTP %{http_code}; remote %{remote_ip}; connect %{time_connect}s; total %{time_total}s\n' \
-            "${api_server%/}/readyz"
+          run_probe "Tailscale path" tailscale ping --c 1 --timeout 10s \
+            --until-direct=false "$api_host"
+
+          probe_api() {
+            echo "Unauthenticated /readyz probe only tests TCP/TLS/API response."
+            run_probe "Unauthenticated API probe" curl \
+              --insecure \
+              --silent \
+              --show-error \
+              --connect-timeout 5 \
+              --max-time 10 \
+              --output /dev/null \
+              --write-out 'HTTP %{http_code}; remote %{remote_ip}; connect %{time_connect}s; total %{time_total}s\n' \
+              "${api_server%/}/readyz"
+          }
+
+          runner_ip="$(tailscale ip -4)"
+          if [[ "$runner_ip" =~ ^[0-9]+\.[0-9]+\.[0-9]+\.[0-9]+$ \
+            && "$api_port" =~ ^[0-9]+$ ]]; then
+            echo "Runner Tailscale IPv4: ${runner_ip}"
+            capture_log="$(mktemp "${RUNNER_TEMP:-/tmp}/kube-api-debug.XXXXXX")"
+            remote_debug_command="
+              set +e
+              echo '=== TCP listener on port ${api_port} ==='
+              if command -v ss >/dev/null 2>&1; then
+                listeners=\$(ss -H -l -n -t -p 'sport = :${api_port}' 2>&1)
+                ss_status=\$?
+                if [[ -n \"\$listeners\" ]]; then
+                  printf '%s\\n' \"\$listeners\"
+                else
+                  echo 'No TCP listener found on this port.'
+                fi
+                echo \"ss exit code: \$ss_status\"
+              else
+                echo 'ss is unavailable on the control-plane host.'
+              fi
+              if command -v tcpdump >/dev/null 2>&1; then
+                echo '=== Filtered tailscale0 packet capture ==='
+                timeout 12s tcpdump -nn -i tailscale0 -c 20 \\
+                  'host ${runner_ip} and tcp port ${api_port}'
+                echo \"tcpdump exit code: \$?\"
+              else
+                echo 'tcpdump is unavailable on the control-plane host.'
+              fi
+              exit 0
+            "
+
+            ssh -o BatchMode=yes -o ConnectTimeout=5 "root@${api_host}" \
+              "$remote_debug_command" >"$capture_log" 2>&1 &
+            capture_pid=$!
+            sleep 1
+            probe_api
+            wait "$capture_pid"
+            capture_ssh_status=$?
+            echo "Control-plane SSH diagnostic exit code: ${capture_ssh_status}"
+            cat "$capture_log"
+            rm -f "$capture_log"
+          else
+            echo "Could not determine runner IP/API port; skipping host diagnostics."
+            probe_api
+          fi
       - name: Kubernetes Test
         run: kubectl api-resources
       - name: Ansible Canary
