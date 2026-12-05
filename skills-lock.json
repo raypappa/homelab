@@ -1,0 +1,12 @@
+{
+  "skills": {
+    "worktree-manager": {
+      "commit": "b11ff4ed144642f0f7cfd80389937c2ccebe7ae4",
+      "computedHash": "f08e83f40a301c0fdec0096fba1ce87bf5409e82a04e33cef79f4276ca2c0b7a",
+      "skillPath": ".claude/skills/worktree-manager/SKILL.md",
+      "source": "chmouel/lazyworktree",
+      "sourceType": "github"
+    }
+  },
+  "version": 2
+}
