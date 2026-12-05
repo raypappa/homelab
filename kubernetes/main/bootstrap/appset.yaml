@@ -69,10 +69,12 @@ spec:
     spec:
       project: default
       syncPolicy:
+        automated:
+          selfHeal: true
+          prune: false
         syncOptions:
           - CreateNamespace=true
           - "ServerSideApply={{.serverSideApply}}"
-          - Prune=true
       source:
         repoURL: https://github.com/raypappa/homelab.git
         targetRevision: HEAD
