@@ -67,6 +67,12 @@
   "ssh": [
     {
       "action": "accept",
+      "src": ["cdavis@stoneydavis.com"],
+      "dst": ["autogroup:tagged", "autogroup:self"],
+      "users": ["root"]
+    },
+    {
+      "action": "accept",
       "src": ["autogroup:member", "group:ops"],
       "dst": ["tag:ssh-target", "tag:k8s-controlplane", "tag:k8s-agent"],
       "users": ["autogroup:nonroot", "root"]
