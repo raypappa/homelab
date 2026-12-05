@@ -103,7 +103,8 @@ jobs:
             return 0
           }
 
-          run_probe "Tailscale self status" tailscale status --self --peers=false
+          run_probe "Tailscale self identity and tags" bash -c \
+            'tailscale status --self --json | jq -c ".Self | {HostName, TailscaleIPs, Tags}"'
           run_probe "DNS lookup" getent hosts "$api_host"
           run_probe "Tailscale path" tailscale ping --c 1 --timeout 10s \
             --until-direct=false "$api_host"
@@ -125,11 +126,6 @@ jobs:
           if [[ "$runner_ip" =~ ^[0-9]+\.[0-9]+\.[0-9]+\.[0-9]+$ \
             && "$api_port" =~ ^[0-9]+$ ]]; then
             echo "Runner Tailscale IPv4: ${runner_ip}"
-            run_probe "Headscale runner tags" ssh \
-              -o BatchMode=yes \
-              -o ConnectTimeout=5 \
-              root@weasel.stoneydavis.com \
-              "headscale nodes list | grep -F '${runner_ip}'"
             capture_log="$(mktemp "${RUNNER_TEMP:-/tmp}/kube-api-debug.XXXXXX")"
             remote_debug_command="
               set +e
