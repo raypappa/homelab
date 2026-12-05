@@ -125,6 +125,11 @@ jobs:
           if [[ "$runner_ip" =~ ^[0-9]+\.[0-9]+\.[0-9]+\.[0-9]+$ \
             && "$api_port" =~ ^[0-9]+$ ]]; then
             echo "Runner Tailscale IPv4: ${runner_ip}"
+            run_probe "Headscale runner tags" ssh \
+              -o BatchMode=yes \
+              -o ConnectTimeout=5 \
+              root@weasel.stoneydavis.com \
+              "headscale nodes list | grep -F '${runner_ip}'"
             capture_log="$(mktemp "${RUNNER_TEMP:-/tmp}/kube-api-debug.XXXXXX")"
             remote_debug_command="
               set +e
