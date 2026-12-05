@@ -18,6 +18,10 @@ deployed to `/etc/headscale/config.yaml` and also triggers a restart when
 changed. **Do not edit the policy live on the server** — it will be
 overwritten on the next role run.
 
+The `cdavis@stoneydavis.com` user can use Tailscale SSH as `root` to all
+tagged devices and their own devices. This covers the homelab hosts, including
+weasel (`tag:headscale`), without granting other users additional SSH access.
+
 The current tag layout:
 
 | Tag                    | Purpose                                                  |
