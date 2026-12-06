@@ -1,7 +1,7 @@
 {
   "destNamespace": "monitoring",
   "appName": "fishymetrics",
-  "project": "default",
+  "project": "platform",
   "serverSideApply": false,
   "ignoreDifferences": [],
   "group": "monitoring",
