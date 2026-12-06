@@ -88,6 +88,18 @@
     - inventory_hostname not in groups['headscale']
   tags:
     - tailscale
+- name: Enable Tailscale client auto-updates
+  become: true
+  ansible.builtin.command:
+    argv:
+      - tailscale
+      - set
+      - --auto-update
+  changed_when: false
+  when:
+    - inventory_hostname not in groups['headscale']
+  tags:
+    - tailscale
 - name: Set hostname if specified
   become: true
   when: hostname is defined
