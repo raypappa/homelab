@@ -1,6 +1,7 @@
 {
   "destNamespace": "timetagger",
   "appName": "timetagger",
+  "project": "default",
   "serverSideApply": false,
   "ignoreDifferences": [],
   "group": "selfhosted",

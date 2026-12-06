@@ -1,6 +1,7 @@
 {
   "destNamespace": "monitoring",
   "appName": "grafana",
+  "project": "default",
   "serverSideApply": false,
   "ignoreDifferences": [],
   "group": "monitoring",

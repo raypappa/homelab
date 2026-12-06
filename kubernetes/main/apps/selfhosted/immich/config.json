@@ -1,6 +1,7 @@
 {
   "destNamespace": "immich",
   "appName": "immich",
+  "project": "default",
   "serverSideApply": false,
   "ignoreDifferences": [],
   "group": "selfhosted",

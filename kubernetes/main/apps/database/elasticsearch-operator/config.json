@@ -1,6 +1,7 @@
 {
   "destNamespace": "elastic-system",
   "appName": "elasticsearch-operator",
+  "project": "default",
   "serverSideApply": true,
   "ignoreDifferences": [],
   "group": "database",

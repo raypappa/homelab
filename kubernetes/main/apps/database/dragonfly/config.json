@@ -1,6 +1,7 @@
 {
   "destNamespace": "database",
   "appName": "dragonfly",
+  "project": "default",
   "serverSideApply": false,
   "ignoreDifferences": [],
   "group": "database",

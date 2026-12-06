@@ -1,6 +1,7 @@
 {
   "destNamespace": "system-controllers",
   "appName": "snapshot-controller",
+  "project": "default",
   "serverSideApply": false,
   "ignoreDifferences": [],
   "group": "storage-operator",

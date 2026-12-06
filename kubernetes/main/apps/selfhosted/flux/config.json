@@ -1,6 +1,7 @@
 {
   "destNamespace": "flux",
   "appName": "flux",
+  "project": "default",
   "serverSideApply": false,
   "ignoreDifferences": [],
   "group": "selfhosted",

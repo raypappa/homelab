@@ -67,7 +67,8 @@ spec:
         appName: "{{.appName}}"
         configWave: "{{.wave}}"
     spec:
-      project: default
+      # Project is supplied by each app's config.json.
+      project: "{{.project}}"
       syncPolicy:
         automated:
           selfHeal: true

@@ -1,6 +1,7 @@
 {
   "destNamespace": "cert-manager",
   "appName": "cert-manager",
+  "project": "default",
   "serverSideApply": false,
   "ignoreDifferences": [],
   "group": "operator",
