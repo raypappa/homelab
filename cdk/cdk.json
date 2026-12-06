@@ -1,5 +1,5 @@
 {
-  "app": "pnpm exec ts-node --prefer-ts-exts bin/cdk.ts",
+  "app": "pnpm exec tsx bin/cdk.ts",
   "watch": {
     "include": ["**"],
     "exclude": [

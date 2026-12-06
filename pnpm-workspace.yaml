@@ -1,6 +1,7 @@
 ---
 allowBuilds:
   "@parcel/watcher": true
+  esbuild: true
   unrs-resolver: false
 linkWorkspacePackages: true
 packages:
