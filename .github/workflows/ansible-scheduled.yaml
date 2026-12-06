@@ -63,6 +63,11 @@ jobs:
           install -m 600 -D /dev/null ~/.ssh/id_ed25519
           echo "${{ secrets.SSH_PRIVATE_KEY }}" > ~/.ssh/id_ed25519
           printf "Host *\n  StrictHostKeyChecking no\n  UserKnownHostsFile /dev/null\n" > ~/.ssh/config
+      - name: Test SSH to Tailscale ping host
+        continue-on-error: true
+        run: |
+          ssh -o BatchMode=yes -o ConnectTimeout=5 \
+            root@panda.stoneydavis.org date
       - name: Diagnose Kubernetes API connectivity
         continue-on-error: true
         run: |
