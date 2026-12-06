@@ -1,6 +1,7 @@
 {
   "destNamespace": "spotizerr",
   "appName": "spotizerr",
+  "project": "default",
   "serverSideApply": false,
   "ignoreDifferences": [],
   "group": "media",

@@ -1,6 +1,7 @@
 {
   "destNamespace": "jellyfin",
   "appName": "jellyfin",
+  "project": "default",
   "serverSideApply": false,
   "ignoreDifferences": [],
   "group": "media",

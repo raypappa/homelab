@@ -1,6 +1,7 @@
 {
   "destNamespace": "external-secrets",
   "appName": "onepassword",
+  "project": "default",
   "serverSideApply": false,
   "ignoreDifferences": [],
   "group": "secrets",

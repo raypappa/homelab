@@ -1,6 +1,7 @@
 {
   "destNamespace": "kube-system",
   "appName": "csi-driver-nfs",
+  "project": "default",
   "serverSideApply": false,
   "ignoreDifferences": [],
   "group": "storage-controller",

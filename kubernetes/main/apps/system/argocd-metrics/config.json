@@ -1,6 +1,7 @@
 {
   "destNamespace": "argocd",
   "appName": "argocd-metrics",
+  "project": "default",
   "serverSideApply": false,
   "ignoreDifferences": [],
   "group": "post-monitoring",

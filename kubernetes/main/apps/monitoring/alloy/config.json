@@ -1,6 +1,7 @@
 {
   "destNamespace": "monitoring",
   "appName": "alloy",
+  "project": "default",
   "serverSideApply": false,
   "ignoreDifferences": [],
   "group": "monitoring",

@@ -1,6 +1,7 @@
 {
   "destNamespace": "external-dns",
   "appName": "external-dns",
+  "project": "default",
   "serverSideApply": false,
   "ignoreDifferences": [],
   "group": "post-monitoring",

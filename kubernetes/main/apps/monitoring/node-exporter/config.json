@@ -1,6 +1,7 @@
 {
   "destNamespace": "monitoring",
   "appName": "node-exporter",
+  "project": "default",
   "serverSideApply": false,
   "ignoreDifferences": [],
   "group": "monitoring",

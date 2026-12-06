@@ -1,6 +1,7 @@
 {
   "destNamespace": "rook-ceph",
   "appName": "ceph-csi-drivers",
+  "project": "default",
   "serverSideApply": false,
   "ignoreDifferences": [],
   "group": "storage-controller",
