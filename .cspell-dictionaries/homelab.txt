@@ -17,6 +17,7 @@ GOGC
 GUID
 HEADSCALE
 HMAX
+Kopf
 Kustomization
 LASTNAME
 LDAPS
