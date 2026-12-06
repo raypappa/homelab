@@ -1,0 +1,62 @@
+---
+# yaml-language-server: $schema=https://raw.githubusercontent.com/datreeio/CRDs-catalog/main/argoproj.io/appproject_v1alpha1.json
+apiVersion: argoproj.io/v1alpha1
+kind: AppProject
+metadata:
+  name: workloads
+  namespace: argocd
+  finalizers:
+    - resources-finalizer.argocd.argoproj.io
+spec:
+  description: User-facing applications in their assigned namespaces.
+  sourceRepos:
+    - https://github.com/raypappa/homelab.git
+  destinations:
+    - server: https://kubernetes.default.svc
+      namespace: flux
+    - server: https://kubernetes.default.svc
+      namespace: immich
+    - server: https://kubernetes.default.svc
+      namespace: jellyfin
+    - server: https://kubernetes.default.svc
+      namespace: prowlarr
+    - server: https://kubernetes.default.svc
+      namespace: radarr
+    - server: https://kubernetes.default.svc
+      namespace: spotizerr
+    - server: https://kubernetes.default.svc
+      namespace: timetagger
+  clusterResourceWhitelist:
+    - group: ""
+      kind: Namespace
+      name: flux
+    - group: ""
+      kind: Namespace
+      name: immich
+    - group: ""
+      kind: Namespace
+      name: jellyfin
+    - group: ""
+      kind: Namespace
+      name: prowlarr
+    - group: ""
+      kind: Namespace
+      name: radarr
+    - group: ""
+      kind: Namespace
+      name: spotizerr
+    - group: ""
+      kind: Namespace
+      name: timetagger
+    - group: ""
+      kind: PersistentVolume
+      name: jellyfin-library-nfs
+    - group: ""
+      kind: PersistentVolume
+      name: prowlarr-library-nfs
+    - group: ""
+      kind: PersistentVolume
+      name: radarr-library-nfs
+    - group: ""
+      kind: PersistentVolume
+      name: spotizerr-library-downloads-nfs

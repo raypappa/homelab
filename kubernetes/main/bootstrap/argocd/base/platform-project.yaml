@@ -1,0 +1,110 @@
+---
+# yaml-language-server: $schema=https://raw.githubusercontent.com/datreeio/CRDs-catalog/main/argoproj.io/appproject_v1alpha1.json
+apiVersion: argoproj.io/v1alpha1
+kind: AppProject
+metadata:
+  name: platform
+  namespace: argocd
+  finalizers:
+    - resources-finalizer.argocd.argoproj.io
+spec:
+  description: Cluster services, operators, storage, and shared infrastructure.
+  sourceRepos:
+    - https://github.com/raypappa/homelab.git
+  destinations:
+    - server: https://kubernetes.default.svc
+      namespace: cert-manager
+    - server: https://kubernetes.default.svc
+      namespace: database
+    - server: https://kubernetes.default.svc
+      namespace: elastic-system
+    - server: https://kubernetes.default.svc
+      namespace: external-dns
+    - server: https://kubernetes.default.svc
+      namespace: external-secrets
+    - server: https://kubernetes.default.svc
+      namespace: kube-system
+    - server: https://kubernetes.default.svc
+      namespace: local-path-provisioner
+    - server: https://kubernetes.default.svc
+      namespace: metallb-system
+    - server: https://kubernetes.default.svc
+      namespace: monitoring
+    - server: https://kubernetes.default.svc
+      namespace: openebs
+    - server: https://kubernetes.default.svc
+      namespace: reloader
+    - server: https://kubernetes.default.svc
+      namespace: rook-ceph
+    - server: https://kubernetes.default.svc
+      namespace: sasha
+    - server: https://kubernetes.default.svc
+      namespace: system-controllers
+    - server: https://kubernetes.default.svc
+      namespace: volsync
+  clusterResourceWhitelist:
+    - group: ""
+      kind: Namespace
+      name: cert-manager
+    - group: ""
+      kind: Namespace
+      name: database
+    - group: ""
+      kind: Namespace
+      name: elastic-system
+    - group: ""
+      kind: Namespace
+      name: external-dns
+    - group: ""
+      kind: Namespace
+      name: external-secrets
+    - group: ""
+      kind: Namespace
+      name: kube-system
+    - group: ""
+      kind: Namespace
+      name: local-path-provisioner
+    - group: ""
+      kind: Namespace
+      name: metallb-system
+    - group: ""
+      kind: Namespace
+      name: monitoring
+    - group: ""
+      kind: Namespace
+      name: openebs
+    - group: ""
+      kind: Namespace
+      name: reloader
+    - group: ""
+      kind: Namespace
+      name: rook-ceph
+    - group: ""
+      kind: Namespace
+      name: sasha
+    - group: ""
+      kind: Namespace
+      name: system-controllers
+    - group: ""
+      kind: Namespace
+      name: volsync
+    - group: admissionregistration.k8s.io
+      kind: MutatingWebhookConfiguration
+    - group: admissionregistration.k8s.io
+      kind: ValidatingWebhookConfiguration
+    - group: apiextensions.k8s.io
+      kind: CustomResourceDefinition
+    - group: cert-manager.io
+      kind: ClusterIssuer
+    - group: external-secrets.io
+      kind: ClusterSecretStore
+    - group: groupsnapshot.storage.k8s.io
+      kind: VolumeGroupSnapshotClass
+    - group: rbac.authorization.k8s.io
+      kind: ClusterRole
+    - group: rbac.authorization.k8s.io
+      kind: ClusterRoleBinding
+    - group: snapshot.storage.k8s.io
+      kind: VolumeSnapshotClass
+    - group: zalando.org
+      kind: ClusterKopfPeering
