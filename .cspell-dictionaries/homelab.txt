@@ -362,9 +362,10 @@ izgrqebrzrkusffs
 gvqxkdu
 initdb
 vectorchord
+esbuild
+fnox
 openssf
 taplo
-fnox
 mktxp
 routeros
 worktree
