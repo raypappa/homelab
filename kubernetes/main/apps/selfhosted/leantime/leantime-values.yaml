@@ -47,6 +47,8 @@ controllers:
               failureThreshold: 30
               periodSeconds: 5
   main:
+    annotations:
+      reloader.stakater.com/auto: "true"
     containers:
       main:
         probes:
@@ -135,91 +137,132 @@ controllers:
           # LEAN_LDAP_HOST: ""                                # FQDN
           # LEAN_LDAP_PORT: 389                               # Default Port
           # LEAN_LDAP_DN: ""                                  # Location of users, example: CN=users,DC=example,DC=com
-# Leantime->Ldap attribute mapping
-# LEAN_LDAP_KEYS="{
-#         \"username\":\"uid\",
-#         \"groups\":\"memberOf\",
-#         \"email\":\"mail\",
-#         \"firstname\":\"displayname\",
-#         \"lastname\":\"\",
-#         \"phonenumber\":\"telephoneNumber\"
-# }"
+      # Leantime->Ldap attribute mapping
+      # LEAN_LDAP_KEYS="{
+      #         \"username\":\"uid\",
+      #         \"groups\":\"memberOf\",
+      #         \"email\":\"mail\",
+      #         \"firstname\":\"displayname\",
+      #         \"lastname\":\"\",
+      #         \"phonenumber\":\"telephoneNumber\"
+      # }"
 
-# For AD use these default attributes
-# LEAN_LDAP_KEYS="{
-#        \"username\":\"cn\",
-#        \"groups\":\"memberof\",
-#        \"email\":\"mail\",
-#        \"firstname\":\"givenname\",
-#        \"lastname\":\"sn\",
-#        \"phonenumber\":\"telephoneNumber\"
-#      }"
+      # For AD use these default attributes
+      # LEAN_LDAP_KEYS="{
+      #        \"username\":\"cn\",
+      #        \"groups\":\"memberof\",
+      #        \"email\":\"mail\",
+      #        \"firstname\":\"givenname\",
+      #        \"lastname\":\"sn\",
+      #        \"phonenumber\":\"telephoneNumber\"
+      #      }"
 
-# LEAN_LDAP_DEFAULT_ROLE_KEY: 20                   # Default Leantime Role on creation. (set to editor)
+      # LEAN_LDAP_DEFAULT_ROLE_KEY: 20                   # Default Leantime Role on creation. (set to editor)
 
-# Default role assignments upon first login.
-# (Optional) Can be updated later in user settings for each user
-# LEAN_LDAP_GROUP_ASSIGNMENT="{
-#                \"5\": {
-#                  \"ltRole\":\"readonly\",
-#                  \"ldapRole\":\"readonly\"
-#                },
-#                \"10\": {
-#                  \"ltRole\":\"commenter\",
-#                   \"ldapRole\":\"commenter\"
-#                },
-#                \"20\": {
-#                  \"ltRole\":\"editor\",
-#                   \"ldapRole\":\"editor\"
-#                },
-#                \"30\": {
-#                  \"ltRole\":\"manager\",
-#                   \"ldapRole\":\"manager\"
-#                },
-#                \"40\": {
-#                  \"ltRole\":\"admin\",
-#                   \"ldapRole\":\"administrators\"
-#                },
-#                \"50\": {
-#                  \"ltRole\":\"owner\",
-#                  \"ldapRole\":\"administrators\"
-#                }
-# }"
+      # Default role assignments upon first login.
+      # (Optional) Can be updated later in user settings for each user
+      # LEAN_LDAP_GROUP_ASSIGNMENT="{
+      #                \"5\": {
+      #                  \"ltRole\":\"readonly\",
+      #                  \"ldapRole\":\"readonly\"
+      #                },
+      #                \"10\": {
+      #                  \"ltRole\":\"commenter\",
+      #                   \"ldapRole\":\"commenter\"
+      #                },
+      #                \"20\": {
+      #                  \"ltRole\":\"editor\",
+      #                   \"ldapRole\":\"editor\"
+      #                },
+      #                \"30\": {
+      #                  \"ltRole\":\"manager\",
+      #                   \"ldapRole\":\"manager\"
+      #                },
+      #                \"40\": {
+      #                  \"ltRole\":\"admin\",
+      #                   \"ldapRole\":\"administrators\"
+      #                },
+      #                \"50\": {
+      #                  \"ltRole\":\"owner\",
+      #                  \"ldapRole\":\"administrators\"
+      #                }
+      # }"
 
-## OpenID Connect
-# required
-# LEAN_OIDC_ENABLE: false
-# LEAN_OIDC_CLIENT_ID:
-# LEAN_OIDC_CLIENT_SECRET:
+      ## OpenID Connect
+      # required
+      # LEAN_OIDC_ENABLE: false
+      # LEAN_OIDC_CLIENT_ID:
+      # LEAN_OIDC_CLIENT_SECRET:
 
-# required - the url for your provider (examples down below)
-# LEAN_OIDC_PROVIDER_URL:
+      # required - the url for your provider (examples down below)
+      # LEAN_OIDC_PROVIDER_URL:
 
-# optional - these will be read from the well-known configuration if possible
-# LEAN_OIDC_AUTH_URL_OVERRIDE:
-# LEAN_OIDC_TOKEN_URL_OVERRIDE:
-# LEAN_OIDC_JWKS_URL_OVERRIDE:
-# LEAN_OIDC_USERINFO_URL_OVERRIDE:
+      # optional - these will be read from the well-known configuration if possible
+      # LEAN_OIDC_AUTH_URL_OVERRIDE:
+      # LEAN_OIDC_TOKEN_URL_OVERRIDE:
+      # LEAN_OIDC_JWKS_URL_OVERRIDE:
+      # LEAN_OIDC_USERINFO_URL_OVERRIDE:
 
-# optional - override the public key for RSA validation
-# LEAN_OIDC_CERTIFICATE_STRING:
-# LEAN_OIDC_CERTIFICATE_FILE:
+      # optional - override the public key for RSA validation
+      # LEAN_OIDC_CERTIFICATE_STRING:
+      # LEAN_OIDC_CERTIFICATE_FILE:
 
-# optional - override the requested scopes
-# LEAN_OIDC_SCOPES:
+      # optional - override the requested scopes
+      # LEAN_OIDC_SCOPES:
 
-# optional - override the keys used for these fields
-# LEAN_OIDC_FIELD_EMAIL:
-# LEAN_OIDC_FIELD_FIRSTNAME:
-# LEAN_OIDC_FIELD_LASTNAME:
+      # optional - override the keys used for these fields
+      # LEAN_OIDC_FIELD_EMAIL:
+      # LEAN_OIDC_FIELD_FIRSTNAME:
+      # LEAN_OIDC_FIELD_LASTNAME:
 
-## OpenID Connect setting for github
-# LEAN_OIDC_PROVIDER_URL: https://token.actions.githubusercontent.com/
-# LEAN_OIDC_AUTH_URL_OVERRIDE: https://github.com/login/oauth/authorize
-# LEAN_OIDC_TOKEN_URL_OVERRIDE: https://github.com/login/oauth/access_token
-# LEAN_OIDC_USERINFO_URL_OVERRIDE: https://api.github.com/user,https://api.github.com/user/emails
-# LEAN_OIDC_SCOPES: user:email
-# LEAN_OIDC_FIELD_EMAIL: 0.email
+      ## OpenID Connect setting for github
+      # LEAN_OIDC_PROVIDER_URL: https://token.actions.githubusercontent.com/
+      # LEAN_OIDC_AUTH_URL_OVERRIDE: https://github.com/login/oauth/authorize
+      # LEAN_OIDC_TOKEN_URL_OVERRIDE: https://github.com/login/oauth/access_token
+      # LEAN_OIDC_USERINFO_URL_OVERRIDE: https://api.github.com/user,https://api.github.com/user/emails
+      # LEAN_OIDC_SCOPES: user:email
+      # LEAN_OIDC_FIELD_EMAIL: 0.email
+      tls-proxy:
+        image:
+          repository: docker.io/nginx/nginx-unprivileged
+          # renovate: datasource=docker depName=nginx/nginx-unprivileged
+          tag: 1.31.9
+          digest: sha256:ea4fd7ab5a8dc6348c18240bd3546f355f8373cd8f112580f7d8bd8ff5a74772
+          pullPolicy: IfNotPresent
+        securityContext:
+          capabilities:
+            drop:
+              - ALL
+          allowPrivilegeEscalation: false
+          readOnlyRootFilesystem: true
+          seccompProfile:
+            type: RuntimeDefault
+        probes:
+          liveness:
+            enabled: true
+            custom: true
+            spec:
+              httpGet:
+                path: /healthz
+                port: 8443
+                scheme: HTTPS
+              periodSeconds: 20
+          readiness:
+            enabled: true
+            custom: true
+            spec:
+              httpGet:
+                path: /healthz
+                port: 8443
+                scheme: HTTPS
+              periodSeconds: 10
+        resources:
+          requests:
+            cpu: 10m
+            memory: 16Mi
+          limits:
+            cpu: 100m
+            memory: 64Mi
 persistence:
   db-data:
     enabled: true
@@ -248,6 +291,33 @@ persistence:
         main:
           - path: /var/www/html/public/userfiles
             readOnly: false
+  tls-proxy-config:
+    enabled: true
+    type: configMap
+    name: leantime-tls-proxy-config
+    advancedMounts:
+      main:
+        tls-proxy:
+          - path: /etc/nginx/conf.d/default.conf
+            subPath: default.conf
+            readOnly: true
+  leantime-internal-tls:
+    enabled: true
+    type: secret
+    name: leantime-internal-stoneydavis-com-tls
+    advancedMounts:
+      main:
+        tls-proxy:
+          - path: /etc/nginx/certs
+            readOnly: true
+  tls-proxy-tmp:
+    enabled: true
+    type: emptyDir
+    sizeLimit: 64Mi
+    advancedMounts:
+      main:
+        tls-proxy:
+          - path: /tmp
 service:
   mariadb:
     type: ClusterIP
@@ -261,3 +331,21 @@ service:
     ports:
       http:
         port: 80
+  lan:
+    controller: main
+    type: LoadBalancer
+    annotations:
+      metallb.io/address-pool: metalpool
+      external-dns.kubernetes.io/hostname: leantime.internal.stoneydavis.com
+      external-dns.kubernetes.io/ttl: "1800"
+      external-dns.kubernetes.io/webhook-comment: "k8s_managed"
+      external-dns.kubernetes.io/webhook-match-subdomain: "true"
+      external-dns.kubernetes.io/webhook-disabled: "false"
+    externalTrafficPolicy: Cluster
+    ports:
+      http:
+        port: 80
+        targetPort: 8080
+      https:
+        port: 443
+        targetPort: 8443

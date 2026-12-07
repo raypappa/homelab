@@ -1,0 +1,99 @@
+---
+defaultPodOptions:
+  securityContext:
+    runAsUser: 101
+    runAsGroup: 101
+    runAsNonRoot: true
+    fsGroup: 101
+    seccompProfile:
+      type: RuntimeDefault
+controllers:
+  main:
+    annotations:
+      reloader.stakater.com/auto: "true"
+    containers:
+      main:
+        image:
+          repository: docker.io/nginx/nginx-unprivileged
+          # renovate: datasource=docker depName=nginx/nginx-unprivileged
+          tag: 1.31.9
+          digest: sha256:ea4fd7ab5a8dc6348c18240bd3546f355f8373cd8f112580f7d8bd8ff5a74772
+          pullPolicy: IfNotPresent
+        securityContext:
+          capabilities:
+            drop:
+              - ALL
+          allowPrivilegeEscalation: false
+          readOnlyRootFilesystem: true
+          seccompProfile:
+            type: RuntimeDefault
+        probes:
+          liveness:
+            enabled: true
+            custom: true
+            spec:
+              httpGet:
+                path: /healthz
+                port: 8443
+                scheme: HTTPS
+              periodSeconds: 20
+          readiness:
+            enabled: true
+            custom: true
+            spec:
+              httpGet:
+                path: /healthz
+                port: 8443
+                scheme: HTTPS
+              periodSeconds: 10
+        resources:
+          requests:
+            cpu: 10m
+            memory: 16Mi
+          limits:
+            cpu: 100m
+            memory: 64Mi
+service:
+  lan:
+    controller: main
+    type: LoadBalancer
+    annotations:
+      metallb.io/address-pool: metalpool
+      external-dns.kubernetes.io/hostname: stirling-pdf.internal.stoneydavis.com
+      external-dns.kubernetes.io/ttl: "1800"
+      external-dns.kubernetes.io/webhook-comment: "k8s_managed"
+      external-dns.kubernetes.io/webhook-match-subdomain: "true"
+      external-dns.kubernetes.io/webhook-disabled: "false"
+    externalTrafficPolicy: Cluster
+    ports:
+      http:
+        port: 80
+        targetPort: 8080
+      https:
+        port: 443
+        targetPort: 8443
+persistence:
+  lan-proxy-config:
+    type: configMap
+    name: stirling-pdf-lan-proxy-config
+    advancedMounts:
+      main:
+        main:
+          - path: /etc/nginx/conf.d/default.conf
+            subPath: default.conf
+            readOnly: true
+  lan-proxy-tls:
+    type: secret
+    name: stirling-pdf-internal-stoneydavis-com-tls
+    advancedMounts:
+      main:
+        main:
+          - path: /etc/nginx/certs
+            readOnly: true
+  lan-proxy-tmp:
+    type: emptyDir
+    sizeLimit: 64Mi
+    advancedMounts:
+      main:
+        main:
+          - path: /tmp

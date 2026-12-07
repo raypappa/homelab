@@ -13,6 +13,19 @@ helmCharts:
     releaseName: homepage
     namespace: homelab
     valuesFile: cloudflare-values.yaml
+  - name: app-template
+    includeCRDs: true
+    repo: https://bjw-s-labs.github.io/helm-charts
+    version: 5.1.0
+    releaseName: stirling-pdf-lan-proxy
+    namespace: stirling-pdf
+    valuesFile: lan-proxy-values.yaml
+configMapGenerator:
+  - name: stirling-pdf-lan-proxy-config
+    files:
+      - default.conf=lan-proxy.conf
+    options:
+      disableNameSuffixHash: true
 resources:
   - ./internal-certificate.yaml
   - ./external-secret.yaml

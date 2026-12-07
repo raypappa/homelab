@@ -15,5 +15,11 @@ helmCharts:
     releaseName: leantime-tunnel
     version: 0.3.2
     valuesFile: cloudflare-values.yaml
+configMapGenerator:
+  - name: leantime-tls-proxy-config
+    files:
+      - default.conf=leantime-tls-proxy.conf
+    options:
+      disableNameSuffixHash: true
 resources:
   - ./internal-certificate.yaml

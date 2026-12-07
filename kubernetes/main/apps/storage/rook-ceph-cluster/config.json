@@ -8,8 +8,10 @@
   "dependencies": [
     "rook-ceph-operator",
     "external-secrets",
+    "cert-manager",
+    "metallb",
     "prometheus-operator",
     "snapshot-controller"
   ],
-  "wave": "3"
+  "wave": "4"
 }

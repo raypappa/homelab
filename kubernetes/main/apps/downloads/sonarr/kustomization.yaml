@@ -15,6 +15,12 @@ helmCharts:
     releaseName: sonarr
     namespace: sonarr
     valuesFile: cloudflare-values.yaml
+configMapGenerator:
+  - name: sonarr-tls-proxy-config
+    files:
+      - default.conf=sonarr-tls-proxy.conf
+    options:
+      disableNameSuffixHash: true
 resources:
   - ./internal-certificate.yaml
   - ./external-secret.yaml

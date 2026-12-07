@@ -16,7 +16,21 @@ helmCharts:
     repo: https://charts.rook.io/release
     version: v1.20.10
     valuesFile: rook-ceph-cluster-values.yaml
+  - name: app-template
+    includeCRDs: true
+    repo: https://bjw-s-labs.github.io/helm-charts
+    version: 5.1.0
+    releaseName: rook-ceph-dashboard-lan-proxy
+    namespace: rook-ceph
+    valuesFile: lan-proxy-values.yaml
+configMapGenerator:
+  - name: rook-ceph-lan-proxy-config
+    files:
+      - default.conf=lan-proxy.conf
+    options:
+      disableNameSuffixHash: true
 resources:
+  - ./internal-certificate.yaml
   - ./dashboard-external-http.yaml
   - ./external-secret.yaml
   - ./volume-group-snapshot-class.yaml
