@@ -13,7 +13,7 @@ metadata:
 
 # Argo CD Sync
 
-Use the dedicated `sasha-sync` Argo CD API account to trigger syncs for homelab Applications in the `default` project. This workflow assumes Argo CD RBAC has reconciled and the runtime has a secure way to provide the API token; it does not grant Kubernetes write access or store credentials in this repository.
+Use the dedicated `sasha-sync` Argo CD API account to trigger syncs for homelab Applications in the `platform` or `workloads` project. This workflow assumes Argo CD RBAC has reconciled and the runtime has a secure way to provide the API token; it does not grant Kubernetes write access or store credentials in this repository.
 
 ## When to Use
 
@@ -42,14 +42,14 @@ The CLI/API runtime should inject the stored value as `ARGOCD_AUTH_TOKEN` (or th
 
 ## Procedure
 
-1. Confirm the requested Application belongs to the `default` project. The ApplicationSet assigns current and future homelab apps to that project.
+1. Confirm the requested Application belongs to the `platform` or `workloads` project. Do not use this account to sync the self-managing `default/argocd` Application or applications in special-purpose projects.
 1. Confirm the Argo CD CLI/API integration is authenticated as `sasha-sync`; never fall back to the Kubernetes service-account identity or an administrator identity.
 1. Trigger the requested Application sync using the approved CLI/API tool. Specify only the named Application; do not sync every app unless Craig explicitly requests that scope.
 1. Read back the Application's sync/health state and report the actual result. A successful request is not proof that reconciliation completed.
 
 ## Permissions and Effects
 
-- `policy.default` remains `role:readonly`; this account therefore retains the existing read-only baseline and gains only the explicit `applications, sync` write action on `default/*`.
+- `policy.default` remains `role:readonly`; this account therefore retains the existing read-only baseline and gains only the explicit `applications, sync` write action on `platform/*` and `workloads/*`.
 - The policy does not grant `update`, `delete`, `override`, or arbitrary manifest/revision submission.
 - Sync applies the Application's configured desired state. The homelab ApplicationSet enables `Prune=true`, so a sync can delete resources removed from an app's desired manifests. Treat sync as a deployment operation.
 - This account is separate from the `sasha` Kubernetes ServiceAccount used for cluster inspection. Kubernetes RBAC is not an alternative way to grant Argo CD sync-only access.
@@ -57,5 +57,5 @@ The CLI/API runtime should inject the stored value as `ARGOCD_AUTH_TOKEN` (or th
 ## Verification
 
 - Confirm the API token is stored only in the secret manager and its expiration is known.
-- Check that `sasha-sync` can sync a `default/<app>` Application but cannot update or delete Applications or use override.
+- Check that `sasha-sync` can sync Applications in `platform` and `workloads`, but cannot sync `default/argocd` or applications in special-purpose projects, update or delete Applications, or use override.
 - Confirm the requested Application's final sync and health status from Argo CD after the operation completes.
