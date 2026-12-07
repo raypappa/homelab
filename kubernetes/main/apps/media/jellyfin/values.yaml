@@ -47,6 +47,27 @@ controllers:
             #   #   # $ cat /etc/group | grep "video\|render"
             #   - 44
             #   - 105
+        probes:
+          liveness:
+            enabled: true
+            custom: true
+            spec:
+              httpGet:
+                path: /health
+                port: 8096
+                scheme: HTTP
+              initialDelaySeconds: 30
+              periodSeconds: 20
+          readiness:
+            enabled: true
+            custom: true
+            spec:
+              httpGet:
+                path: /health
+                port: 8096
+                scheme: HTTP
+              initialDelaySeconds: 5
+              periodSeconds: 10
         resources:
           requests:
             # gpu.intel.com/i915: 1
