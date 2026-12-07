@@ -8,6 +8,7 @@ resources:
   - base/netpols.yaml
   - base/rook-ceph-namespace.yaml
   - base/argocd-observability-project.yaml
+  - base/argocd-access-project.yaml
   - base/platform-project.yaml
   - base/workloads-project.yaml
 helmCharts:
