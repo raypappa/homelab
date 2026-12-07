@@ -16,7 +16,7 @@ readme = "README.md"
 [dependency-groups]
 dev = [
     "ansible-lint<26.11.2,>=26.11.1; platform_system != \"Windows\"",
-    "commitizen==4.19.4",
+    "commitizen==4.20.1",
     "pre-commit<5.0.0,>=4.0.1",
 ]
 
