@@ -1,8 +1,15 @@
 ---
+global:
+  podSecurityContext:
+    fsGroup: 65534
 controller:
   type: daemonset
   tolerations:
     - operator: Exists
+  volumes:
+    extra:
+      - name: tmp
+        emptyDir: {}
 alloy:
   configMap:
     create: true
@@ -53,6 +60,10 @@ alloy:
       }
   enableReporting: false
   storagePath: /tmp/alloy
+  mounts:
+    extra:
+      - name: tmp
+        mountPath: /tmp
   extraEnv:
     - name: NODE_NAME
       valueFrom:
