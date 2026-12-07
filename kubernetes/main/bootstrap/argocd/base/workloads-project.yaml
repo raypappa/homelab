@@ -53,6 +53,12 @@ spec:
     - group: ""
       kind: Namespace
       name: timetagger
+    - group: rbac.authorization.k8s.io
+      kind: ClusterRole
+      name: homepage
+    - group: rbac.authorization.k8s.io
+      kind: ClusterRoleBinding
+      name: homepage
     - group: ""
       kind: PersistentVolume
       name: jellyfin-library-nfs
