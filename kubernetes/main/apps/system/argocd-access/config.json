@@ -1,0 +1,10 @@
+{
+  "destNamespace": "argocd",
+  "appName": "argocd-access",
+  "project": "argocd-access",
+  "serverSideApply": false,
+  "ignoreDifferences": [],
+  "group": "system",
+  "dependencies": ["cert-manager", "sasha-rbac"],
+  "wave": "4"
+}
