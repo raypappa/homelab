@@ -1,7 +1,7 @@
 {
   "destNamespace": "rook-ceph",
   "appName": "rook-ceph-cluster",
-  "project": "default",
+  "project": "platform",
   "serverSideApply": false,
   "ignoreDifferences": [],
   "group": "storage-controller",

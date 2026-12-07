@@ -1,7 +1,7 @@
 {
   "destNamespace": "database",
   "appName": "postgres",
-  "project": "default",
+  "project": "platform",
   "serverSideApply": true,
   "ignoreDifferences": [
     {

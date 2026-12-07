@@ -106,5 +106,32 @@ spec:
       kind: ClusterRoleBinding
     - group: snapshot.storage.k8s.io
       kind: VolumeSnapshotClass
+    - group: storage.k8s.io
+      kind: CSIDriver
+      name: nfs.csi.k8s.io
+    - group: storage.k8s.io
+      kind: StorageClass
+      name: ceph-block
+    - group: storage.k8s.io
+      kind: StorageClass
+      name: ceph-filesystem
+    - group: storage.k8s.io
+      kind: StorageClass
+      name: local-path
+    - group: storage.k8s.io
+      kind: StorageClass
+      name: nfs
+    - group: storage.k8s.io
+      kind: StorageClass
+      name: nfs-ip
+    - group: storage.k8s.io
+      kind: StorageClass
+      name: openebs-hostpath
+    - group: storage.k8s.io
+      kind: StorageClass
+      name: openebs-loki-localpv
+    - group: storage.k8s.io
+      kind: StorageClass
+      name: openebs-minio-localpv
     - group: zalando.org
       kind: ClusterKopfPeering

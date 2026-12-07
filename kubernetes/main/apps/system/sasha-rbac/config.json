@@ -1,7 +1,7 @@
 {
   "destNamespace": "sasha",
   "appName": "sasha-rbac",
-  "project": "default",
+  "project": "platform",
   "serverSideApply": false,
   "ignoreDifferences": [],
   "group": "system",

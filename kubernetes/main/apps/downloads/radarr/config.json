@@ -1,7 +1,7 @@
 {
   "destNamespace": "radarr",
   "appName": "radarr",
-  "project": "default",
+  "project": "workloads",
   "serverSideApply": false,
   "ignoreDifferences": [],
   "group": "downloads",

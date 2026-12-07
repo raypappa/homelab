@@ -1,7 +1,7 @@
 {
   "destNamespace": "local-path-provisioner",
   "appName": "local-path-provisioner",
-  "project": "default",
+  "project": "platform",
   "serverSideApply": false,
   "ignoreDifferences": [],
   "group": "storage-controller",
