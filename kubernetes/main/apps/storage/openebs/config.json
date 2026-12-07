@@ -1,7 +1,7 @@
 {
   "destNamespace": "openebs",
   "appName": "openebs",
-  "project": "default",
+  "project": "platform",
   "serverSideApply": false,
   "ignoreDifferences": [],
   "group": "storage-controller",

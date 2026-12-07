@@ -1,7 +1,7 @@
 {
   "destNamespace": "database",
   "appName": "mysql",
-  "project": "default",
+  "project": "platform",
   "serverSideApply": false,
   "ignoreDifferences": [
     {

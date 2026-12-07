@@ -1,7 +1,7 @@
 {
   "destNamespace": "metallb-system",
   "appName": "metallb",
-  "project": "default",
+  "project": "platform",
   "serverSideApply": false,
   "ignoreDifferences": [],
   "group": "post-monitoring",

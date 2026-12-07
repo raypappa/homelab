@@ -1,7 +1,7 @@
 {
   "destNamespace": "prowlarr",
   "appName": "prowlarr",
-  "project": "default",
+  "project": "workloads",
   "serverSideApply": false,
   "ignoreDifferences": [],
   "group": "downloads",

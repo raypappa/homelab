@@ -1,7 +1,7 @@
 {
   "destNamespace": "rook-ceph",
   "appName": "rook-ceph",
-  "project": "default",
+  "project": "platform",
   "serverSideApply": true,
   "ignoreDifferences": [],
   "group": "post-monitoring",

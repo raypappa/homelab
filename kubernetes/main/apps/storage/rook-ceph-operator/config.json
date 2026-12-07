@@ -1,7 +1,7 @@
 {
   "destNamespace": "rook-ceph",
   "appName": "rook-ceph-operator",
-  "project": "default",
+  "project": "platform",
   "serverSideApply": true,
   "ignoreDifferences": [],
   "group": "storage-operator",

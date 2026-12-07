@@ -1,7 +1,7 @@
 {
   "destNamespace": "volsync",
   "appName": "volsync",
-  "project": "default",
+  "project": "platform",
   "serverSideApply": false,
   "ignoreDifferences": [],
   "group": "storage-operator",

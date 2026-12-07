@@ -1,7 +1,7 @@
 {
   "destNamespace": "monitoring",
   "appName": "prometheus-operator",
-  "project": "default",
+  "project": "platform",
   "serverSideApply": true,
   "ignoreDifferences": [],
   "group": "monitoring",
