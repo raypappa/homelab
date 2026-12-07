@@ -1,9 +1,10 @@
 {
   "destNamespace": "homepage",
   "appName": "homepage",
+  "project": "workloads",
   "serverSideApply": false,
   "ignoreDifferences": [],
   "group": "selfhosted",
-  "dependencies": ["external-secrets"],
-  "wave": "3"
+  "dependencies": ["cert-manager", "external-secrets"],
+  "wave": "4"
 }

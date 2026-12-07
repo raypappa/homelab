@@ -14,6 +14,12 @@ helmCharts:
     releaseName: homepage
     namespace: homepage
     valuesFile: cloudflare-values.yaml
+configMapGenerator:
+  - name: homepage-tls-proxy-config
+    files:
+      - default.conf=tls-proxy.conf
+    options:
+      disableNameSuffixHash: true
 resources:
   - ./internal-certificate.yaml
   - ./external-secret.yaml
