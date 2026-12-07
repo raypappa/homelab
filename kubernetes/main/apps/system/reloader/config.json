@@ -1,7 +1,7 @@
 {
   "destNamespace": "reloader",
   "appName": "reloader",
-  "project": "default",
+  "project": "platform",
   "serverSideApply": false,
   "ignoreDifferences": [],
   "group": "secrets",
