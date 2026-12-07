@@ -6,6 +6,7 @@
   "group": "media",
   "dependencies": [
     "external-secrets",
+    "cert-manager",
     "rook-ceph-cluster",
     "volsync",
     "csi-driver-nfs",
@@ -13,5 +14,5 @@
     "metallb",
     "openebs"
   ],
-  "wave": "4"
+  "wave": "5"
 }

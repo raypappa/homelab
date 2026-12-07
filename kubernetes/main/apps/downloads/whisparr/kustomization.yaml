@@ -16,6 +16,12 @@ helmCharts:
     releaseName: whisparr
     version: 5.1.0
     valuesFile: values.yaml
+configMapGenerator:
+  - name: whisparr-tls-proxy-config
+    files:
+      - default.conf=whisparr-tls-proxy.conf
+    options:
+      disableNameSuffixHash: true
 resources:
   - ./internal-certificate.yaml
   - ./volsync-external-secret.yaml

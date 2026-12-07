@@ -16,6 +16,12 @@ helmCharts:
     releaseName: rtorrent
     version: 5.1.0
     valuesFile: values.yaml
+configMapGenerator:
+  - name: rtorrent-tls-proxy-config
+    files:
+      - default.conf=rtorrent-tls-proxy.conf
+    options:
+      disableNameSuffixHash: true
 resources:
   - ./internal-certificate.yaml
   - ./volsync-external-secret.yaml

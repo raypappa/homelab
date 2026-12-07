@@ -7,11 +7,13 @@
   "group": "selfhosted",
   "dependencies": [
     "external-secrets",
+    "cert-manager",
+    "metallb",
     "volsync",
     "rook-ceph-cluster",
     "postgres",
     "dragonfly",
     "openebs"
   ],
-  "wave": "5"
+  "wave": "6"
 }

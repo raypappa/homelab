@@ -5,5 +5,5 @@
   "ignoreDifferences": [],
   "group": "system",
   "dependencies": ["rook-ceph-cluster", "openebs", "volsync"],
-  "wave": "4"
+  "wave": "5"
 }

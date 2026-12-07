@@ -14,6 +14,12 @@ helmCharts:
     releaseName: joplin
     namespace: joplin
     valuesFile: cloudflare-values.yaml
+configMapGenerator:
+  - name: joplin-tls-proxy-config
+    files:
+      - default.conf=joplin-tls-proxy.conf
+    options:
+      disableNameSuffixHash: true
 resources:
   - ./internal-certificate.yaml
   - ./external-secret.yaml

@@ -14,6 +14,19 @@ helmCharts:
     releaseName: immich
     namespace: immich
     valuesFile: cloudflare-values.yaml
+  - name: app-template
+    includeCRDs: true
+    repo: https://bjw-s-labs.github.io/helm-charts
+    version: 5.1.0
+    releaseName: immich-lan-proxy
+    namespace: immich
+    valuesFile: lan-proxy-values.yaml
+configMapGenerator:
+  - name: immich-lan-proxy-config
+    files:
+      - default.conf=lan-proxy.conf
+    options:
+      disableNameSuffixHash: true
 resources:
   - ./internal-certificate.yaml
   - ./base/external-secret.yaml

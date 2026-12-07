@@ -11,5 +11,5 @@
     "rook-ceph-cluster",
     "metallb"
   ],
-  "wave": "4"
+  "wave": "5"
 }

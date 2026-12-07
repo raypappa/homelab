@@ -4,6 +4,6 @@
   "serverSideApply": false,
   "ignoreDifferences": [],
   "group": "selfhosted",
-  "dependencies": ["cert-manager"],
+  "dependencies": ["cert-manager", "metallb"],
   "wave": "4"
 }
