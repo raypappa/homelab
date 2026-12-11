@@ -28,9 +28,9 @@
     "glob": "^14.0.0",
     "test-exclude": "^8.0.0"
   },
-  "packageManager": "pnpm@12.25.1",
+  "packageManager": "pnpm@12.26.0",
   "engines": {
     "node": "26.14.0",
-    "pnpm": "12.25.1"
+    "pnpm": "12.26.0"
   }
 }
