@@ -1,4 +1,0 @@
----
-install:
-  clusterLabels:
-    app.kubernetes.io/name: pgo

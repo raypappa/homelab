@@ -3,14 +3,7 @@
   "appName": "postgres",
   "project": "platform",
   "serverSideApply": true,
-  "ignoreDifferences": [
-    {
-      "kind": "PodMonitor",
-      "name": "cpgo-postgres",
-      "group": "monitoring.coreos.com",
-      "jqPathExpressions": [".spec.podMetricsEndpoints[].relabelings[].action"]
-    }
-  ],
+  "ignoreDifferences": [],
   "group": "database",
   "dependencies": [
     "external-secrets",

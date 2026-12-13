@@ -35,7 +35,6 @@ kubelet
 appsets
 ippool
 syntaqx
-crunchydata
 backblazeb
 servicemonitor
 apiextensions
@@ -240,7 +239,6 @@ volumegroupsnapshotcontents
 volumegroupsnapshots
 clusterimagecatalogs
 clusterkopfpeerings
-crunchybridgeclusters
 csidrivers
 csinodes
 csistoragecapacities

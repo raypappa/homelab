@@ -6,18 +6,6 @@ metadata:
     argocd.argoproj.io/sync-options: ServerSideApply=true
 namespace: database
 helmCharts:
-  - name: pgo
-    releaseName: crunchy-postgres-operator
-    version: 6.0.2
-    # helm show chart oci://registry.developers.crunchydata.com/crunchydata/pgo
-    repo: oci://registry.developers.crunchydata.com/crunchydata
-    includeCRDs: true
-    valuesFile: operator-values.yaml
-  - name: crunchy-userinit-controller
-    releaseName: crunchy-userinit-controller
-    version: 1.1.4
-    repo: https://drummyfloyd.github.io/crunchy-userinit-controller
-    valuesFile: ./userinit-controller-values.yaml
   - name: cloudnative-pg
     releaseName: cnpg
     version: 0.29.2
@@ -31,12 +19,6 @@ helmCharts:
     includeCRDs: true
     valuesFile: ./cnpg-barman-cloud-values.yaml
 resources:
-  - ./base/rbac.yaml
-  - ./base/secret-store.yaml
-  - ./base/pod-monitor.yaml
-  - ./base/external-secret.yaml
-  - ./base/postgres-cluster.yaml
-  - ./base/postgres-admin.yaml
   - ./base/cnpg-cluster.yaml
   - ./base/cnpg-immich-role.yaml
   - ./base/cnpg-immich-password.yaml
