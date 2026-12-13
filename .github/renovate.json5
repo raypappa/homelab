@@ -51,6 +51,11 @@
   },
   packageRules: [
     {
+      description: 'Group Helm binary updates across GitHub Actions and Ansible',
+      matchPackageNames: ['helm', 'helm/helm'],
+      groupName: 'Helm',
+    },
+    {
       description: 'Keep the Biome CLI package and GitHub Action input in sync',
       matchPackageNames: ['@biomejs/biome'],
       groupName: 'Biome',
