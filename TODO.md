@@ -8,7 +8,6 @@
 1. [coder](https://coder.com/docs/install/kubernetes)
 1. headscale
 1. samba
-1. ldap
 1. [nginx-ingress](https://github.com/bjw-s-labs/home-ops/blob/main/kubernetes/main/apps/network/ingress-nginx/internal/helmrelease.yaml)
 1. [external-dns](https://github.com/bjw-s-labs/home-ops/blob/main/kubernetes/main/apps/network/external-dns/unifi/helmrelease.yaml)
 1. once I have mikrotik using [external-dns-provider-mikrotik](https://github.com/mirceanton/external-dns-provider-mikrotik)
