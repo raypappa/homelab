@@ -9,6 +9,7 @@
     "external-secrets",
     "grafana-operator",
     "prometheus",
+    "loki-operator",
     "loki",
     "tempo"
   ],

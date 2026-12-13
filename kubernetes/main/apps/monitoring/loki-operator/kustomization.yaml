@@ -1,0 +1,6 @@
+---
+# yaml-language-server: $schema=https://json.schemastore.org/kustomization
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+resources:
+  - https://github.com/grafana-community/loki-operator/config/overlays/community?ref=42adaf04e108b38e75ef8a25d2d856303048016a

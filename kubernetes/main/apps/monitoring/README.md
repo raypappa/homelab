@@ -1,13 +1,14 @@
 # Infrastructure monitoring rollout
 
-This directory contains the monitoring stack and opt-in exporters. The core is split into Argo CD apps rendered by Kustomize `helmCharts`; it does not use direct `helm install` or `kube-prometheus-stack`.
+This directory contains the monitoring stack and opt-in exporters. Argo CD manages individual apps through Kustomize, with Helm charts for components that do not have a suitable operator and Kubernetes operators for Prometheus, Grafana, Loki, and Tempo.
 
 ## Core stack
 
 - The `monitoring` namespace is labeled `pod-security.kubernetes.io/enforce: privileged` (plus matching `audit`/`warn`), like `rook-ceph`, so node-exporter can keep its `hostPID` and `hostPath` requirements. The namespace manifest ships with the `prometheus-operator` app, the first in the monitoring group.
 - `prometheus-operator` installs the Prometheus Operator CRDs and controller in one Argo CD app. The controller is ordered after the CRDs; the separate `prometheus` app depends on it and defines the `Prometheus` custom resource.
-- `prometheus`, `loki`, and `tempo` persist to `ceph-block`. Prometheus and Loki retain 14 days; their PVC requests are 55Gi and 50Gi respectively. Tempo's operator-managed `TempoStack` needs an S3-compatible object store; migration is blocked until a bucket and credential Secret are configured.
-- Prometheus is managed by Prometheus Operator. Grafana is managed by Grafana Operator, which reconciles the instance and its Prometheus, Loki, and Tempo data sources. Tempo is managed by the community-maintained Grafana Tempo Operator. Loki remains on the upstream Helm chart: Grafana's general Kubernetes installation guidance documents Helm, while the Loki Operator is an OpenShift-specific option. The current Loki deployment uses Monolithic mode. Alloy runs as a DaemonSet and ships pod logs to Loki.
+- Prometheus is managed by Prometheus Operator. Grafana is managed by Grafana Operator, which reconciles the instance and its Prometheus, Loki, and Tempo data sources. Loki and Tempo are managed by the Grafana Community Loki Operator and Tempo Operator respectively. Both `LokiStack` and `TempoStack` require S3-compatible object storage; switching them is blocked until buckets and credential Secrets are provisioned. The previous filesystem-backed Loki and Tempo data are not migrated automatically.
+- The Loki Operator repository currently has no tagged releases. Its installation is pinned to an immutable commit and should be upgraded only after reviewing upstream releases/versioning. Alloy runs as a DaemonSet and ships pod logs to the LokiStack gateway.
+- During the operator migration, Argo CD may prune the previous Helm-owned Loki and Tempo resources because automatic pruning is disabled. Plan an explicit, reviewed cleanup after confirming the new stacks are healthy; do not assume removing the Helm render deletes the old workloads.
 - Grafana's Gateway API route remains disabled until a hostname is confirmed. Its service is internal-only. Prometheus, Loki, and Tempo are also not exposed outside the cluster.
 - Alertmanager is not enabled. Prometheus rules are restored, but alerts will not notify until an Alertmanager is deployed and configured.
 - The Prometheus app currently excludes legacy static `ScrapeConfig` targets for `gladius.bjw-s.internal`; that hostname could not be resolved from this environment. Re-enable those only after the target is verified and Smartctl is deployed.
