@@ -9,7 +9,7 @@ task pulumi:preview
 task pulumi:up
 ```
 
-Always review the complete preview before applying it. The first update imports the existing Argo CD tunnel configuration into Pulumi and applies the declared ingress route. This PR does not run `pulumi up` or change live Cloudflare or cluster state.
+Always review the complete preview before applying it. The next approved Pulumi update imports the existing `stoneydavis.com` Route 53 hosted zone and Argo CD tunnel configuration into Pulumi. The hosted zone import preserves its existing Terraform comment and tags, and does not change DNS records. This PR does not run `pulumi up` or change live AWS, Cloudflare, or cluster state.
 
 ## Cloudflare Tunnel configuration
 

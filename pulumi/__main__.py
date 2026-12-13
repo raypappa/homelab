@@ -7,9 +7,25 @@ from stacks.home_assistant import HomeAssistant
 from stacks.weasel import Weasel
 
 import pulumi
+from pulumi_aws import route53
 
 primary_hosted_zone_name = "stoneydavis.com."
-Weasel("weasel", primary_hosted_zone_name)
+primary_hosted_zone = route53.Zone(
+    "primary-hosted-zone",
+    name=primary_hosted_zone_name,
+    comment="Managed by Terraform",
+    force_destroy=False,
+    tags={
+        "Created-By": "Terraform",
+        "env": "common",
+        "ManagedBy": "Terraform",
+    },
+    opts=pulumi.ResourceOptions(
+        import_="Z07993151Z48PIABM0XKH",
+        protect=True,
+    ),
+)
+Weasel("weasel", primary_hosted_zone_name, primary_hosted_zone.zone_id)
 ha = HomeAssistant("home_assistant", primary_hosted_zone_name)
 cert_creds = CertManagerAwsCreds(
     "cert-manager-aws-creds",
