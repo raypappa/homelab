@@ -14,7 +14,6 @@ ha = HomeAssistant("home_assistant", primary_hosted_zone_name)
 cert_creds = CertManagerAwsCreds(
     "cert-manager-aws-creds",
     hosted_zone_name=primary_hosted_zone_name,
-    secret_name="puma.stoneydavis.com-cert",
 )
 register_cloudflare_tunnel_configs()
 register_github_actions_oidc()
