@@ -1,0 +1,28 @@
+---
+# yaml-language-server: $schema=https://raw.githubusercontent.com/grafana/tempo-operator/v0.24.0/config/manifests/bases/tempo.grafana.com_tempostacks.yaml
+apiVersion: tempo.grafana.com/v1alpha1
+kind: TempoStack
+metadata:
+  name: tempo
+  namespace: monitoring
+spec:
+  storageClassName: ceph-block
+  storageSize: 20Gi
+  storage:
+    secret:
+      name: tempo-storage
+      type: s3
+  template:
+    gateway:
+      enabled: false
+    queryFrontend:
+      jaegerQuery:
+        enabled: false
+    distributor:
+      replicas: 1
+      tls:
+        enabled: false
+      component:
+        env:
+          - name: OTEL_EXPORTER_OTLP_PROTOCOL
+            value: grpc
