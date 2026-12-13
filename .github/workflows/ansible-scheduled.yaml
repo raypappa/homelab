@@ -129,6 +129,7 @@ jobs:
       - name: Ansible Deploy
         run: echo $AWS_REGION;task ansible:deploy:ci
         env:
+          GITHUB_TOKEN: ${{ github.token }}
           AWS_REGION: ${{ vars.AWS_REGION}}
           AWS_DEFAULT_REGION: ${{ vars.AWS_DEFAULT_REGION}}
         if: github.ref == 'refs/heads/main'
