@@ -52,6 +52,7 @@
     owner: root
     group: root
     mode: "0755"
+  register: k3s_binary_download
   when: ansible_facts.architecture == "x86_64"
 
 - name: Create kubectl symlink

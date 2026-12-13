@@ -39,7 +39,10 @@
   ansible.builtin.systemd:
     name: k3s
     state: restarted
-  when: k3s_agent_copied_k3s_config.changed and k3s_agent_k3s_service.changed
+  when: >-
+    k3s_agent_copied_k3s_config.changed
+    or k3s_agent_k3s_service.changed
+    or k3s_binary_download.changed | default(false)
 - name: Configure node taints
   ansible.builtin.include_tasks:
     file: taints.yml
