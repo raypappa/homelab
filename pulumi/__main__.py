@@ -2,6 +2,7 @@
 
 from stacks.cert_aws_creds import CertManagerAwsCreds
 from stacks.cloudflare_tunnels import register_cloudflare_tunnel_configs
+from stacks.github_actions_oidc import register_github_actions_oidc
 from stacks.home_assistant import HomeAssistant
 from stacks.weasel import Weasel
 
@@ -16,6 +17,7 @@ cert_creds = CertManagerAwsCreds(
     secret_name="puma.stoneydavis.com-cert",
 )
 register_cloudflare_tunnel_configs()
+register_github_actions_oidc()
 pulumi.export("home_assistant_access_key_id", ha.access_key_id)
 pulumi.export("home_assistant_secret_access_key", ha.secret_access_key)
 pulumi.export("cert_manager_aws_creds_access_key_id", cert_creds.access_key_id)
