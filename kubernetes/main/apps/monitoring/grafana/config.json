@@ -5,6 +5,12 @@
   "serverSideApply": false,
   "ignoreDifferences": [],
   "group": "monitoring",
-  "dependencies": ["external-secrets", "prometheus", "loki", "tempo"],
+  "dependencies": [
+    "external-secrets",
+    "grafana-operator",
+    "prometheus",
+    "loki",
+    "tempo"
+  ],
   "wave": "6"
 }

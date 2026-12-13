@@ -1,0 +1,95 @@
+---
+apiVersion: grafana.integreatly.org/v1beta1
+kind: Grafana
+metadata:
+  name: grafana
+  namespace: monitoring
+  labels:
+    dashboards: "grafana"
+spec:
+  version: 12.3.1
+  disableDefaultAdminSecret: true
+  config:
+    log:
+      mode: console
+    analytics:
+      check_for_updates: "false"
+      check_for_plugin_updates: "false"
+      reporting_enabled: "false"
+    auth:
+      anonymous:
+        enabled: "false"
+      basic:
+        enabled: "false"
+    explore:
+      enabled: "true"
+    news:
+      news_feed_enabled: "false"
+    security:
+      cookie_samesite: grafana
+      admin_user: $__env{GF_SECURITY_ADMIN_USER}
+      admin_password: $__env{GF_SECURITY_ADMIN_PASSWORD}
+  deployment:
+    spec:
+      replicas: 1
+      strategy:
+        type: Recreate
+      template:
+        metadata:
+          annotations:
+            configmap.reloader.stakater.com/reload: grafana
+            secret.reloader.stakater.com/reload: grafana-admin-secret
+        spec:
+          containers:
+            - name: grafana
+              env:
+                - name: GF_INSTALL_PLUGINS
+                  value: grafana-clock-panel,grafana-piechart-panel,grafana-worldmap-panel,natel-discrete-panel,pr0ps-trackmap-panel,vonage-status-panel
+                - name: GF_SECURITY_ADMIN_USER
+                  valueFrom:
+                    secretKeyRef:
+                      name: grafana-admin-secret
+                      key: admin-user
+                - name: GF_SECURITY_ADMIN_PASSWORD
+                  valueFrom:
+                    secretKeyRef:
+                      name: grafana-admin-secret
+                      key: admin-password
+                - name: GF_ANALYTICS_CHECK_FOR_UPDATES
+                  value: "false"
+                - name: GF_ANALYTICS_CHECK_FOR_PLUGIN_UPDATES
+                  value: "false"
+                - name: GF_ANALYTICS_REPORTING_ENABLED
+                  value: "false"
+                - name: GF_AUTH_ANONYMOUS_ENABLED
+                  value: "false"
+                - name: GF_AUTH_BASIC_ENABLED
+                  value: "false"
+                - name: GF_DATE_FORMATS_USE_BROWSER_LOCALE
+                  value: "true"
+                - name: GF_EXPLORE_ENABLED
+                  value: "true"
+                - name: GF_FEATURE_TOGGLES_ENABLE
+                  value: publicDashboards
+                - name: GF_LOG_MODE
+                  value: console
+                - name: GF_NEWS_NEWS_FEED_ENABLED
+                  value: "false"
+                - name: GF_SECURITY_COOKIE_SAMESITE
+                  value: grafana
+                - name: GF_PLUGINS_ALLOW_LOADING_UNSIGNED_PLUGINS
+                  value: natel-discrete-panel,pr0ps-trackmap-panel,panodata-map-panel
+              resources:
+                requests:
+                  cpu: 50m
+                  memory: 128Mi
+                limits:
+                  memory: 512Mi
+              volumeMounts:
+                - name: grafana-plugins
+                  mountPath: /var/lib/grafana/plugins
+          volumes:
+            - name: grafana-plugins
+              emptyDir: {}
+  service:
+    type: ClusterIP

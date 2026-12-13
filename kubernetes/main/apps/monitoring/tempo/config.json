@@ -5,6 +5,10 @@
   "serverSideApply": true,
   "ignoreDifferences": [],
   "group": "monitoring",
-  "dependencies": ["prometheus-operator", "rook-ceph-cluster"],
+  "dependencies": [
+    "prometheus-operator",
+    "rook-ceph-cluster",
+    "tempo-operator"
+  ],
   "wave": "5"
 }
