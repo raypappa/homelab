@@ -5,7 +5,7 @@ namespace: ollama
 helmCharts:
   - name: open-webui
     includeCRDs: true
-    repo: https://helm.openwebui.com
+    repo: https://raw.githubusercontent.com/open-webui/helm-charts/gh-pages
     releaseName: open-webui
     version: 19.0.0
     valuesFile: ollama-values.yaml
