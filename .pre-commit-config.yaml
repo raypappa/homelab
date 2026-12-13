@@ -51,7 +51,7 @@ repos:
           - mdformat-toc
           - mdformat-config
         id: mdformat
-    repo: https://github.com/executablebooks/mdformat
+    repo: https://github.com/hukkin/mdformat
     rev: 82912cdaea4fb830f751504486a7879c70526547 # frozen: 1.0.0
   - repo: https://github.com/streetsidesoftware/cspell-cli
     rev: 30de585c7ffa37640fa93b739f9cb442bbaad235 # frozen: v10.5.0
