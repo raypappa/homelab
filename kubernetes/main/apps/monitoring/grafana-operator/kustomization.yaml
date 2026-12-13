@@ -10,3 +10,7 @@ helmCharts:
     namespace: monitoring
     releaseName: grafana-operator
     includeCRDs: true
+    valuesInline:
+      podSecurityContext:
+        seccompProfile:
+          type: RuntimeDefault

@@ -21,10 +21,17 @@ spec:
       jaegerQuery:
         enabled: false
     distributor:
-      replicas: 1
+      component:
+        replicas: 1
       tls:
         enabled: false
-      component:
-        env:
-          - name: OTEL_EXPORTER_OTLP_PROTOCOL
-            value: grpc
+    extraConfig:
+      tempo:
+        distributor:
+          receivers:
+            otlp:
+              protocols:
+                grpc:
+                  endpoint: "0.0.0.0:4317"
+                http:
+                  endpoint: "0.0.0.0:4318"
