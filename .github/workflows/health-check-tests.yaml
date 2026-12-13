@@ -1,0 +1,44 @@
+---
+name: Cluster Health Check Tests
+on: # yamllint disable-line rule:truthy
+  push:
+    branches:
+      - main
+    paths:
+      - ".github/workflows/health-check-tests.yaml"
+      - "pyproject.toml"
+      - "scripts/health_check.py"
+      - "tests/**"
+      - "uv.lock"
+  pull_request:
+    branches:
+      - main
+    paths:
+      - ".github/workflows/health-check-tests.yaml"
+      - "pyproject.toml"
+      - "scripts/health_check.py"
+      - "tests/**"
+      - "uv.lock"
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  unit-tests:
+    runs-on: ${{ vars.RUNS_ON }}
+    steps:
+      - uses: actions/checkout@v7
+      - name: Set up Python
+        uses: actions/setup-python@v7
+        with:
+          python-version: "3.13"
+          token: ${{ github.token }}
+      - name: Install uv
+        uses: astral-sh/setup-uv@v10.4.2
+        with:
+          version: "0.13.13"
+          github-token: ${{ github.token }}
+      - name: Install dependencies
+        run: uv sync --frozen
+      - name: Run cluster health check unit tests
+        run: uv run python -m unittest discover --start-directory tests --pattern
+          "test_health_check.py" --verbose
