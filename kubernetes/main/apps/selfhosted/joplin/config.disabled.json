@@ -1,9 +1,0 @@
-{
-  "destNamespace": "joplin",
-  "appName": "joplin",
-  "serverSideApply": false,
-  "ignoreDifferences": [],
-  "group": "selfhosted",
-  "dependencies": ["external-secrets", "postgres", "cert-manager", "metallb"],
-  "wave": "6"
-}

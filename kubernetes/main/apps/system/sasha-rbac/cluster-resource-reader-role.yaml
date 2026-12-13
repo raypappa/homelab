@@ -486,17 +486,6 @@ rules:
       - list
       - watch
   - apiGroups:
-      - postgres-operator.crunchydata.com
-    resources:
-      - crunchybridgeclusters
-      - pgadmins
-      - pgupgrades
-      - postgresclusters
-    verbs:
-      - get
-      - list
-      - watch
-  - apiGroups:
       - postgresql.cnpg.io
     resources:
       - backups

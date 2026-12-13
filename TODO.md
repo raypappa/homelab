@@ -31,7 +31,6 @@
 ## Fix
 
 1. Dashboard and ArgoCD Dashboard are deploying cert-manager, get them to stop.
-1. Joplin - update to use dragonfly
 1. Immich - update to use dragonfly
 1. ollama nginx ingress
 1. rtorrent image is using an old image from blade2005.
