@@ -6,6 +6,7 @@
   "ignoreDifferences": [],
   "group": "monitoring",
   "dependencies": [
+    "external-secrets",
     "prometheus-operator",
     "rook-ceph-cluster",
     "tempo-operator"
