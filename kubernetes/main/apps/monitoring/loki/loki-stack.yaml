@@ -1,0 +1,38 @@
+---
+# yaml-language-server: $schema=https://raw.githubusercontent.com/grafana-community/loki-operator/42adaf04e108b38e75ef8a25d2d856303048016a/config/manifests/bases/loki.grafana.com_lokistacks.yaml
+apiVersion: loki.grafana.com/v1
+kind: LokiStack
+metadata:
+  name: loki
+  namespace: monitoring
+spec:
+  size: 1x.small
+  storageClassName: ceph-block
+  storage:
+    schemas:
+      - version: v13
+        effectiveDate: "2024-04-01"
+    secret:
+      name: loki-storage
+      type: s3
+  tenants:
+    mode: passthrough
+    passthrough:
+      defaultTenant: "1"
+  limits:
+    global:
+      retention:
+        days: 14
+  template:
+    compactor:
+      replicas: 1
+    distributor:
+      replicas: 1
+    gateway:
+      replicas: 1
+    ingester:
+      replicas: 1
+    querier:
+      replicas: 1
+    queryFrontend:
+      replicas: 1

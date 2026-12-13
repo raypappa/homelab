@@ -1,0 +1,10 @@
+{
+  "destNamespace": "monitoring",
+  "appName": "loki-operator",
+  "project": "platform",
+  "serverSideApply": true,
+  "ignoreDifferences": [],
+  "group": "monitoring",
+  "dependencies": ["cert-manager"],
+  "wave": "4"
+}
