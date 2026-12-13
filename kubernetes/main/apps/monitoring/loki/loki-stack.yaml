@@ -1,4 +1,6 @@
 ---
+# B2 S3 endpoint is us-west-002. loki-storage is provisioned from the
+# bucket-restricted 1Password application key by External Secrets.
 # yaml-language-server: $schema=https://raw.githubusercontent.com/grafana-community/loki-operator/42adaf04e108b38e75ef8a25d2d856303048016a/config/manifests/bases/loki.grafana.com_lokistacks.yaml
 apiVersion: loki.grafana.com/v1
 kind: LokiStack

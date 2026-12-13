@@ -1,4 +1,6 @@
 ---
+# tempo-storage is provisioned from the bucket-restricted 1Password application
+# key by External Secrets. Do not commit application key values.
 # yaml-language-server: $schema=https://raw.githubusercontent.com/grafana/tempo-operator/v0.24.0/config/manifests/bases/tempo.grafana.com_tempostacks.yaml
 apiVersion: tempo.grafana.com/v1alpha1
 kind: TempoStack
