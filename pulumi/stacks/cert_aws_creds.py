@@ -1,18 +1,13 @@
-"""Narrowly-scoped AWS credentials for cert-manager + ESO.
+"""Narrowly-scoped AWS credentials for cert-manager Route 53 DNS-01.
 
-This is the FIRST component of the cert management work.  It creates a dedicated
-IAM user whose policy is limited to exactly the permissions Route53 DNS-01 and ESO
-PushSecret need on the hosted zone and the secret the component is pointed at:
+This component creates a dedicated IAM user whose policy is limited to the
+permissions cert-manager needs on its hosted zone:
 
 - route53:ChangeResourceRecordSets / ListResourceRecordSets / GetChange on the
-  hosted zone it is given and the Route53 ``change/*`` resource;
-- secretsmanager:PutSecretValue / DescribeSecret on the ``<secret_name>-*``
-  secret.
+  hosted zone it is given and the Route53 ``change/*`` resource.
 
-Nothing about the account, the region, the partition or the hosted zone is
-hardcoded.  The hosted zone is looked up -- which also proves it exists -- and
-the account, region and partition come from the provider's own credentials and
-configuration.
+The hosted zone is looked up -- which also proves it exists -- and the partition
+comes from the provider's own configuration.
 
 The policy is deliberately narrow.  It does NOT include
 ``route53:TestDNSAnswer``, ``route53:ListHostedZonesByName``, ``iam:*``,
@@ -21,20 +16,17 @@ provider and no Pulumi-deploy role are created here.
 """
 
 import pulumi
-from pulumi_aws import get_caller_identity, get_partition, get_region, iam, route53
+from pulumi_aws import get_partition, iam, route53
 
 
 class CertManagerAwsCreds(pulumi.ComponentResource):
-    """Create a narrow IAM user + access key for cert-manager Route53 and ESO Secrets Manager.
+    """Create a narrow IAM user + access key for cert-manager Route 53 DNS-01.
 
     :param name: Name of the component, also the prefix of the resources it creates.
     :param hosted_zone_name: Name of the public Route53 hosted zone cert-manager
         will update, e.g. ``stoneydavis.com.``.  The zone is looked up, so a name
         that does not resolve to an existing public zone fails the deployment
         instead of quietly producing a policy scoped to a zone that is not there.
-    :param secret_name: Base name of the Secrets Manager secret ESO will push
-        to.  Secrets Manager appends a random six-character suffix to secret
-        IDs, so the policy is scoped to ``<secret_name>-*``.
     :param opts: Options handed to the component resource.
     """
 
@@ -46,7 +38,6 @@ class CertManagerAwsCreds(pulumi.ComponentResource):
         self,
         name: str,
         hosted_zone_name: str,
-        secret_name: str,
         opts: pulumi.ResourceOptions = None,
     ) -> None:
         super().__init__("cert:aws:creds", name, None, opts)
@@ -57,10 +48,8 @@ class CertManagerAwsCreds(pulumi.ComponentResource):
         # exists.
         zone = route53.get_zone(name=hosted_zone_name, private_zone=False)
 
-        # Account, region and partition come from the provider's own credentials
-        # and configuration rather than being pinned into the policy.
-        account_id = get_caller_identity().account_id
-        region = get_region().region
+        # Partition comes from the provider's own credentials/configuration
+        # rather than being pinned into the policy.
         partition = get_partition().partition
 
         # IAM user + access key pair for the cert-manager path.
@@ -72,8 +61,6 @@ class CertManagerAwsCreds(pulumi.ComponentResource):
         # --- Narrow policy -------------------------------------------------
         # Only the three Route53 actions needed for DNS-01, scoped to the
         # hosted zone that was looked up and the Route53 change/* resource.
-        # Only the Secrets Manager actions needed by ESO PushSecret, scoped to
-        # the secret it was given.  Nothing else.
         policy_doc = iam.get_policy_document(
             statements=[
                 {
@@ -86,22 +73,6 @@ class CertManagerAwsCreds(pulumi.ComponentResource):
                     "resources": [
                         zone.arn,
                         pulumi.Output.format("arn:{}:route53:::change/*", partition),
-                    ],
-                },
-                {
-                    "effect": "Allow",
-                    "actions": [
-                        "secretsmanager:PutSecretValue",
-                        "secretsmanager:DescribeSecret",
-                    ],
-                    "resources": [
-                        pulumi.Output.format(
-                            "arn:{}:secretsmanager:{}:{}:secret:{}-*",
-                            partition,
-                            region,
-                            account_id,
-                            secret_name,
-                        ),
                     ],
                 },
             ]

@@ -1,17 +1,25 @@
 ---
-mariadb_root_password: "{{ lookup('amazon.aws.aws_secret', 'game-server.mysql-root-password',
-  nested=true, region=lookup('env', 'AWS_REGION')) }}"
-game_server_domain: "{{ lookup('amazon.aws.aws_secret', 'faerun-pterodactyl.panel-domain',
-  nested=true, region=lookup('env', 'AWS_REGION')) }}"
-pterodactyl_wings_panel_uuid: "{{ lookup('amazon.aws.aws_secret', 'faerun-pterodactyl.wings-uuid',
-  nested=true, region=lookup('env', 'AWS_REGION')) }}"
-pterodactyl_wings_panel_token_id: "{{ lookup('amazon.aws.aws_secret', 'faerun-pterodactyl.wings-token-id',
-  nested=true, region=lookup('env', 'AWS_REGION')) }}"
-pterodactyl_wings_panel_token: "{{ lookup('amazon.aws.aws_secret', 'faerun-pterodactyl.wings-token',
-  nested=true, region=lookup('env', 'AWS_REGION')) }}"
-pterodactyl_mysql_db_name: "{{ lookup('amazon.aws.aws_secret', 'faerun-pterodactyl.panel-db-name',
-  nested=true, region=lookup('env', 'AWS_REGION')) }}"
-pterodactyl_mysql_db_user: "{{ lookup('amazon.aws.aws_secret', 'faerun-pterodactyl.panel-mysql-username',
-  nested=true, region=lookup('env', 'AWS_REGION')) }}"
-pterodactyl_mysql_db_password: "{{ lookup('amazon.aws.aws_secret', 'faerun-pterodactyl.panel-mysql-password',
-  nested=true, region=lookup('env', 'AWS_REGION')) }}"
+mariadb_root_password: "{{ lookup('community.general.onepassword', 'game-server',
+  field='mysql-root-password', service_account_token=op_sa_token, subdomain='my',
+  vault=op_vault_id) }}"
+game_server_domain: "{{ lookup('community.general.onepassword', 'faerun-pterodactyl',
+  field='panel-domain', service_account_token=op_sa_token, subdomain='my', vault=op_vault_id)
+  }}"
+pterodactyl_wings_panel_uuid: "{{ lookup('community.general.onepassword', 'faerun-pterodactyl',
+  field='wings-uuid', service_account_token=op_sa_token, subdomain='my', vault=op_vault_id)
+  }}"
+pterodactyl_wings_panel_token_id: "{{ lookup('community.general.onepassword', 'faerun-pterodactyl',
+  field='wings-token-id', service_account_token=op_sa_token, subdomain='my', vault=op_vault_id)
+  }}"
+pterodactyl_wings_panel_token: "{{ lookup('community.general.onepassword', 'faerun-pterodactyl',
+  field='wings-token', service_account_token=op_sa_token, subdomain='my', vault=op_vault_id)
+  }}"
+pterodactyl_mysql_db_name: "{{ lookup('community.general.onepassword', 'faerun-pterodactyl',
+  field='panel-db-name', service_account_token=op_sa_token, subdomain='my', vault=op_vault_id)
+  }}"
+pterodactyl_mysql_db_user: "{{ lookup('community.general.onepassword', 'faerun-pterodactyl',
+  field='panel-mysql-username', service_account_token=op_sa_token, subdomain='my',
+  vault=op_vault_id) }}"
+pterodactyl_mysql_db_password: "{{ lookup('community.general.onepassword', 'faerun-pterodactyl',
+  field='panel-mysql-password', service_account_token=op_sa_token, subdomain='my',
+  vault=op_vault_id) }}"

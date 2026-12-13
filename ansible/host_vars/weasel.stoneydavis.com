@@ -9,8 +9,9 @@ certbot_certs:
   - name: &domain weasel.stoneydavis.com
     domains:
       - *domain
-coturn_static_auth_secret: "{{ lookup('amazon.aws.aws_secret', 'weasel.stoneydavis.com/coturn/auth',
-  region=lookup('env', 'AWS_REGION')) }}"
+coturn_static_auth_secret: "{{ lookup('community.general.onepassword',
+  'weasel.stoneydavis.com/coturn/auth', field='value',
+  service_account_token=op_sa_token, subdomain='my', vault=op_vault_id) }}"
 coturn_realm: *domain
 coturn_install: "src"
 coturn_listening_port: 3479
@@ -55,6 +56,8 @@ livekit_config:
     udp_port: 3480
     cert_file: *cert_path
     key_file: *key_path
-  keys: "{{ lookup('amazon.aws.aws_secret', 'weasel.stoneydavis.com/livekit/keys',
-    region=lookup('env', 'AWS_REGION')) | from_json }}"
+  keys: "{{ lookup('community.general.onepassword',
+    'weasel.stoneydavis.com/livekit/keys', field='keys',
+    service_account_token=op_sa_token, subdomain='my',
+    vault=op_vault_id) | from_json }}"
 livekit_jwt_homeservers: "matrix.rvn.moe"

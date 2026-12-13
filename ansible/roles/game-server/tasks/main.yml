@@ -153,10 +153,12 @@
       vars:
         pterodactyl_panel_domain: "{{ game_server_domain }}"
         pterodactyl_panel_url: https://{{ game_server_domain }}
-        pterodactyl_panel_app_key: "{{ lookup('amazon.aws.aws_secret', 'faerun-pterodactyl.app-key',
-          nested=true, region=lookup('env', 'AWS_REGION')) }}"
-        pterodactyl_panel_hashids_salt: "{{ lookup('amazon.aws.aws_secret', 'faerun-pterodactyl.panel-salt',
-          nested=true, region=lookup('env', 'AWS_REGION')) }}"
+        pterodactyl_panel_app_key: "{{ lookup('community.general.onepassword', 'faerun-pterodactyl',
+          field='app-key', service_account_token=op_sa_token, subdomain='my', vault=op_vault_id)
+          }}"
+        pterodactyl_panel_hashids_salt: "{{ lookup('community.general.onepassword',
+          'faerun-pterodactyl', field='panel-salt', service_account_token=op_sa_token,
+          subdomain='my', vault=op_vault_id) }}"
         pterodactyl_panel_db_host: 127.0.0.1
         pterodactyl_panel_db_name: "{{ pterodactyl_mysql_db_name }}"
         pterodactyl_panel_db_user: "{{ pterodactyl_mysql_db_user }}"
@@ -165,12 +167,15 @@
         pterodactyl_panel_ssl_cert: /etc/ssl/game.puma.stoneydavis.com/fullchain.pem
         pterodactyl_panel_ssl_key: /etc/ssl/game.puma.stoneydavis.com/privkey.pem
         pterodactyl_panel_timezone: America/Los_Angeles
-        pterodactyl_panel_admin_mail: "{{ lookup('amazon.aws.aws_secret', 'pterodactyl-panel-admin.email',
-          nested=true, region=lookup('env', 'AWS_REGION')) }}"
-        pterodactyl_panel_admin_user: "{{ lookup('amazon.aws.aws_secret', 'pterodactyl-panel-admin.user',
-          nested=true, region=lookup('env', 'AWS_REGION')) }}"
-        pterodactyl_panel_admin_password: "{{ lookup('amazon.aws.aws_secret', 'pterodactyl-panel-admin.password',
-          nested=true, region=lookup('env', 'AWS_REGION')) }}"
+        pterodactyl_panel_admin_mail: "{{ lookup('community.general.onepassword',
+          'pterodactyl-panel-admin', field='email', service_account_token=op_sa_token,
+          subdomain='my', vault=op_vault_id) }}"
+        pterodactyl_panel_admin_user: "{{ lookup('community.general.onepassword',
+          'pterodactyl-panel-admin', field='user', service_account_token=op_sa_token,
+          subdomain='my', vault=op_vault_id) }}"
+        pterodactyl_panel_admin_password: "{{ lookup('community.general.onepassword',
+          'pterodactyl-panel-admin', field='password', service_account_token=op_sa_token,
+          subdomain='my', vault=op_vault_id) }}"
     - name: Create docker network
       community.docker.docker_network:
         name: pterodactyl_nw

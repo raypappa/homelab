@@ -103,11 +103,29 @@ Configuration and secrets for CI/CD pipeline:
 
 ### Secrets
 
-| Name                     | Purpose                                                         |
-| ------------------------ | --------------------------------------------------------------- |
-| ANSIBLE_EXTRA_VAR_JSON   | Extra Ansible vars (includes `op_connect_token`, `op_vault_id`) |
-| KUBE_CONFIG              | Base64-encoded kubeconfig for the cluster (see below)           |
-| OP_SERVICE_ACCOUNT_TOKEN | 1Password Service Account token for GitHub Actions              |
+| Name                     | Purpose                                               |
+| ------------------------ | ----------------------------------------------------- |
+| ANSIBLE_EXTRA_VAR_JSON   | Extra Ansible vars (includes `op_vault_id`)           |
+| KUBE_CONFIG              | Base64-encoded kubeconfig for the cluster (see below) |
+| OP_SERVICE_ACCOUNT_TOKEN | 1Password Service Account token for Ansible lookups   |
+
+The scheduled Ansible workflow passes `OP_SERVICE_ACCOUNT_TOKEN` to Ansible for
+1Password lookups. Local Ansible runs that resolve 1Password values must export
+the same variable. Keep the token out of `ANSIBLE_EXTRA_VAR_JSON` and files.
+
+#### Ansible 1Password items
+
+The Ansible lookups use item titles and fields in the `Homelab` vault:
+
+| Item title                                  | Fields read                                                                                                                                             |
+| ------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `game-server`                               | `mysql-root-password`                                                                                                                                   |
+| `faerun-pterodactyl`                        | `panel-domain`, `wings-uuid`, `wings-token-id`, `wings-token`, `panel-db-name`, `panel-mysql-username`, `panel-mysql-password`, `app-key`, `panel-salt` |
+| `pterodactyl-panel-admin`                   | `email`, `user`, `password`                                                                                                                             |
+| `weasel.stoneydavis.com/coturn/auth`        | `value`                                                                                                                                                 |
+| `weasel.stoneydavis.com/livekit/keys`       | `keys` (JSON string; Ansible parses it)                                                                                                                 |
+| `weasel.stoneydavis.com/oidc/client-id`     | `value`                                                                                                                                                 |
+| `weasel.stoneydavis.com/oidc/client-secret` | `value`                                                                                                                                                 |
 
 #### Updating `KUBE_CONFIG`
 
