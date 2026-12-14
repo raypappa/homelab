@@ -10,6 +10,7 @@ CRAV
 DATADIR
 DNAT
 DSNP
+altchars
 FIRSTNAME
 FLAC
 Faerun
@@ -278,6 +279,7 @@ mayastor
 WIP
 lvm
 gitea
+forgejo
 raypappa
 lemonldap
 nfrastack

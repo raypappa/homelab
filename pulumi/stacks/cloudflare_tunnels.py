@@ -4,6 +4,10 @@ Only tunnels with ``config_src="cloudflare"`` belong here. Tunnels using
 local ``cloudflared`` configuration remain managed by their Kubernetes app.
 """
 
+import base64
+import binascii
+import json
+
 import pulumi_cloudflare as cloudflare
 
 import pulumi
@@ -30,6 +34,16 @@ REMOTE_TUNNELS = {
         },
         "observed_unsupported_config": {"warp-routing": {"enabled": False}},
     },
+}
+
+FORGEJO_TUNNEL_CONFIG = {
+    "ingresses": [
+        {
+            "hostname": "forgejo.app.fieldsofbears.com",
+            "service": "http://forgejo-http.forgejo.svc.cluster.local:80",
+        },
+        {"service": "http_status:404"},
+    ],
 }
 
 
@@ -63,6 +77,32 @@ def tunnel_identifiers(tunnel_name: str, config: dict) -> tuple[str, str]:
     return account_id, tunnel_id
 
 
+def tunnel_credentials_json_from_token(token: str) -> str:
+    """Convert a Cloudflare tunnel token into cloudflared credentials JSON."""
+    padded_token = token + "=" * (-len(token) % 4)
+    try:
+        token_data = json.loads(
+            base64.b64decode(padded_token, altchars=b"-_", validate=True)
+        )
+    except (binascii.Error, json.JSONDecodeError, UnicodeDecodeError) as error:
+        raise ValueError("Cloudflare returned an invalid tunnel token") from error
+
+    if not isinstance(token_data, dict) or not all(
+        isinstance(token_data.get(key), str) and token_data[key]
+        for key in ("a", "t", "s")
+    ):
+        raise ValueError("Cloudflare tunnel token is missing credential fields")
+
+    return json.dumps(
+        {
+            "AccountTag": token_data["a"],
+            "TunnelID": token_data["t"],
+            "TunnelSecret": token_data["s"],
+        },
+        separators=(",", ":"),
+    )
+
+
 def register_cloudflare_tunnel_configs() -> None:
     """Adopt and manage the declared Cloudflare dashboard tunnel configs."""
     config = pulumi.Config()
@@ -81,3 +121,38 @@ def register_cloudflare_tunnel_configs() -> None:
             config=tunnel_config,
             opts=pulumi.ResourceOptions(import_=f"{account_id}/{tunnel_id}"),
         )
+
+
+def register_forgejo_tunnel() -> None:
+    """Create the Forgejo tunnel and export its credentials as a Pulumi secret."""
+    config = pulumi.Config()
+    tunnel_config = config.require_object("cloudflare_tunnels")
+    account_id = tunnel_config["accountId"]
+    validate_tunnel_config("forgejo", FORGEJO_TUNNEL_CONFIG)
+
+    tunnel = cloudflare.ZeroTrustTunnelCloudflared(
+        "faerun-forgejo-tunnel",
+        account_id=account_id,
+        name="faerun-forgejo",
+        config_src="cloudflare",
+    )
+    cloudflare.ZeroTrustTunnelCloudflaredConfig(
+        "faerun-forgejo-tunnel-config",
+        account_id=account_id,
+        tunnel_id=tunnel.id,
+        source="cloudflare",
+        config=FORGEJO_TUNNEL_CONFIG,
+    )
+    token = cloudflare.get_zero_trust_tunnel_cloudflared_token_output(
+        account_id=account_id,
+        tunnel_id=tunnel.id,
+    )
+    credentials = token.apply(
+        lambda value: tunnel_credentials_json_from_token(value.token)
+    )
+
+    pulumi.export("forgejo_tunnel_id", tunnel.id)
+    pulumi.export(
+        "forgejo_tunnel_credentials_json",
+        pulumi.Output.secret(credentials),
+    )

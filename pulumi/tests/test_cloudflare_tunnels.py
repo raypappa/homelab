@@ -1,8 +1,12 @@
+import base64
+import json
 import unittest
 
 from stacks.cloudflare_tunnels import (
+    FORGEJO_TUNNEL_CONFIG,
     REMOTE_TUNNELS,
     tunnel_identifiers,
+    tunnel_credentials_json_from_token,
     validate_tunnel_config,
 )
 
@@ -40,6 +44,36 @@ class CloudflareTunnelConfigTests(unittest.TestCase):
             {"warp-routing": {"enabled": False}},
         )
         validate_tunnel_config("argocd", config)
+
+    def test_forgejo_ingress_routes_to_cluster_service(self):
+        route, catch_all = FORGEJO_TUNNEL_CONFIG["ingresses"]
+
+        self.assertEqual(route["hostname"], "forgejo.app.fieldsofbears.com")
+        self.assertEqual(
+            route["service"],
+            "http://forgejo-http.forgejo.svc.cluster.local:80",
+        )
+        self.assertEqual(catch_all, {"service": "http_status:404"})
+        validate_tunnel_config("forgejo", FORGEJO_TUNNEL_CONFIG)
+
+    def test_tunnel_token_converts_to_credentials_json(self):
+        token_data = {"a": "account-id", "t": "tunnel-id", "s": "secret-value"}
+        token = base64.b64encode(json.dumps(token_data).encode()).decode()
+
+        self.assertEqual(
+            json.loads(tunnel_credentials_json_from_token(token)),
+            {
+                "AccountTag": "account-id",
+                "TunnelID": "tunnel-id",
+                "TunnelSecret": "secret-value",
+            },
+        )
+
+    def test_tunnel_token_rejects_missing_credential_fields(self):
+        token = base64.b64encode(b'{"a":"account-id"}').decode()
+
+        with self.assertRaisesRegex(ValueError, "missing credential fields"):
+            tunnel_credentials_json_from_token(token)
 
     def test_tunnel_config_allows_top_level_origin_request_and_path_route(self):
         config = {

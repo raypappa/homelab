@@ -19,6 +19,18 @@ Cloudflare provider v6.24.0 does not model the API's top-level `warp-routing` fi
 
 The current Argo CD route preserves `argocd.fieldsofbears.com` and points to `https://argocd-server.argocd.svc.cluster.local:443`, with `argocd.internal.stoneydavis.com` as the expected origin certificate name and TLS verification enabled. The registry includes the required `http_status:404` catch-all. The separate `faerun-game-server` remote tunnel remains outside Pulumi for a later migration.
 
+### Forgejo tunnel bootstrap
+
+Pulumi creates the new `faerun-forgejo` Cloudflare-managed tunnel and its complete ingress configuration. Review `task pulumi:preview` before applying. The resulting `forgejo_tunnel_credentials_json` stack output is marked secret. After the approved `task pulumi:up`, run:
+
+```bash
+task pulumi:export-forgejo-tunnel-credentials
+```
+
+This pipes the secret output directly to `op.exe document create`, creating a `forgejo-tunnel` document with the file name `credentials.json` in the `Homelab` vault. It does not print the credential. The Forgejo Kubernetes `ExternalSecret` reference remains a separate follow-up; after this document exists, point its 1Password item key at `forgejo-tunnel` and property at `credentials.json`.
+
+The Pulumi config registers the `forgejo.app.fieldsofbears.com` ingress, but does not create its DNS CNAME. DNS remains a separate action because the current Cloudflare stack configuration only documents Tunnel permissions; managing the zone record also requires the zone ID and DNS write permission. The provider also warns that the tunnel-config resource cannot be destroyed through its API; treat the configuration as persistent and review manual cleanup before retiring it.
+
 ### Required stack configuration
 
 `Pulumi.prod.yaml` contains the production configuration as an inline Pulumi ESC environment. It imports `faerun/1password`, which must expose `1passwordToken` as a secret; ESC uses that token to read the Cloudflare account ID and API token from the listed 1Password item. The nonsecret Argo CD tunnel ID, AWS region, and existing `faerun:weasel` values are also declared in the file.
