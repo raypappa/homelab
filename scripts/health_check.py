@@ -228,6 +228,24 @@ def _container_has_issues(pod: V1Pod) -> list[str]:
     return issues
 
 
+def _replicaset_owner_name(pod: V1Pod) -> str | None:
+    """Return the controller ReplicaSet name for a pod, if present."""
+    metadata = pod.metadata
+    owners = metadata.owner_references if metadata else None
+    if not owners:
+        return None
+
+    owner = next(
+        (
+            reference
+            for reference in owners
+            if reference.kind == "ReplicaSet" and reference.controller
+        ),
+        None,
+    )
+    return owner.name if owner else None
+
+
 def _safe_diagnostic(value: Any, limit: int = MAX_DIAGNOSTIC_CHARS) -> str:
     """Bound diagnostic text and redact common credential formats."""
     text = str(value).strip()
@@ -593,6 +611,7 @@ def check_app_pods(
     v1: client.CoreV1Api,
     config_apps: dict[str, dict[str, Any]],
     log_budget: LogBudget | None = None,
+    apps_v1: client.AppsV1Api | None = None,
 ) -> CheckResult:
     """Check pod readiness for each managed application namespace."""
     result = CheckResult(name="App Pods", status=Status.OK)
@@ -617,9 +636,42 @@ def check_app_pods(
             continue
 
         unhealthy_pods: list[V1Pod] = []
+        stale_failed_pods: list[V1Pod] = []
+        failed_replicaset_pods = [
+            pod
+            for pod in pods
+            if pod.status
+            and pod.status.phase == "Failed"
+            and _replicaset_owner_name(pod)
+        ]
+        inactive_replicasets: set[str] = set()
+        if failed_replicaset_pods and apps_v1:
+            try:
+                replica_sets = apps_v1.list_namespaced_replica_set(namespace=ns).items
+            except ApiException as exc:
+                result.status = Status.WARN
+                result.details.append(
+                    f"{ns}: could not check ReplicaSet owners "
+                    f"(API error: {exc.reason}); Failed pods remain reportable"
+                )
+            else:
+                inactive_replicasets = {
+                    replica_set.metadata.name
+                    for replica_set in replica_sets
+                    if replica_set.metadata
+                    and replica_set.metadata.name
+                    and replica_set.spec
+                    and replica_set.spec.replicas == 0
+                }
+
         for pod in pods:
             pod_status = pod.status
             phase = pod_status.phase if pod_status and pod_status.phase else "Unknown"
+            replica_set_owner = _replicaset_owner_name(pod)
+            if phase == "Failed" and replica_set_owner in inactive_replicasets:
+                stale_failed_pods.append(pod)
+                continue
+
             conditions = (
                 pod_status.conditions if pod_status and pod_status.conditions else []
             )
@@ -636,6 +688,12 @@ def check_app_pods(
             result.details.append(f"{ns}: {len(unhealthy_pods)} unhealthy pod(s)")
             for pod in unhealthy_pods:
                 result.details.extend(_pod_diagnostic_details(v1, ns, pod, budget))
+
+        if stale_failed_pods:
+            result.details.append(
+                f"{ns}: ignored {len(stale_failed_pods)} Failed pod(s) "
+                "owned by scaled-down ReplicaSet(s)"
+            )
 
     if not result.details:
         checked = len(namespaces)
@@ -770,6 +828,7 @@ def main() -> int:
     )
 
     v1 = client.CoreV1Api()
+    apps_v1 = client.AppsV1Api()
     custom_api = client.CustomObjectsApi()
 
     # Load config files for cross-referencing
@@ -795,7 +854,7 @@ def main() -> int:
     if not args.skip_argo:
         report.results.append(check_argo_apps(custom_api, config_apps))
 
-    report.results.append(check_app_pods(v1, config_apps, log_budget))
+    report.results.append(check_app_pods(v1, config_apps, log_budget, apps_v1))
     report.results.append(check_app_configs(config_apps))
 
     # Output

@@ -166,6 +166,8 @@ pyouroboros
 radarr
 rados
 readarr
+replicaset
+replicasets
 recyclarr
 rednoah
 rollouts
