@@ -36,7 +36,7 @@ Observed toolchain and versions/config:
   - root `.mise.toml` installs `node = latest` and `pnpm = 10.30.2`
   - `cdk/package.json` additionally declares `node 24.7.0` and `pnpm 10.30.2`
 - **Python**:
-  - root `pyproject.toml` requires `>=3.13,<4`
+  - root `pyproject.toml` requires `>=3.15,<3.16`
   - root uv workspace includes `pulumi`
 - **Formatting/linting** is enforced mostly via pre-commit, Biome, yamlfmt, yamllint, ansible-lint, cspell, and mdformat.
 
