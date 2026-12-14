@@ -49,11 +49,6 @@ env:
       secretKeyRef:
         name: sonarr-secret
         key: api_key
-  HOMEPAGE_VAR_PLEX_API_KEY:
-    valueFrom:
-      secretKeyRef:
-        name: plex-secret
-        key: api_key
   HOMEPAGE_VAR_PTERODACTYL_API_KEY:
     valueFrom:
       secretKeyRef:
@@ -194,12 +189,6 @@ config:
             description: Coder is a web/remote IDE
             app: coder
             icon: sh-coder.svg
-        - Gitea(coming soon):
-            href: https://gitea.fieldsofbears.com
-            namespace: gitea
-            description: Gitea is a git service
-            app: gitea
-            icon: sh-gitea.svg
         - IT Tools:
             description: Tools and services for IT
             href: https://it-tools.fieldsofbears.com/
@@ -222,20 +211,6 @@ config:
               url: http://homeassistant.stoneydavis.org:8123
               key: "{{HOMEPAGE_VAR_HOME_ASSISTANT_API_KEY}}"
     - Media:
-        - Plex:
-            href: https://potato.fieldsofbears.com/web/index.html#!/
-            icon: sh-plex.svg
-            namespace: plex
-            app: plex
-            description: Plex is a media server
-            widget:
-              type: plex
-              url: http://plex.plex.svc.cluster.local:32400
-              key: "{{HOMEPAGE_VAR_PLEX_API_KEY}}"
-              fields:
-                - movies
-                - tv
-                - albums
         - Immich:
             href: https://immich.fieldsofbears.com
             icon: sh-immich.svg
