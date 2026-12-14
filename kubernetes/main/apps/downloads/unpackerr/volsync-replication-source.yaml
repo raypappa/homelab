@@ -12,12 +12,12 @@ spec:
     copyMethod: Snapshot
     pruneIntervalDays: 7
     repository: unpackerr-config-volsync-backblaze-secret
-    volumeSnapshotClassName: ceph-block
+    volumeSnapshotClassName: ceph-filesystem
     cacheCapacity: 1Gi
     cacheStorageClassName: openebs-hostpath
     cacheAccessModes:
       - ReadWriteOnce
-    storageClassName: ceph-block
+    storageClassName: ceph-filesystem
     accessModes:
       - ReadWriteOnce
     moverSecurityContext:
