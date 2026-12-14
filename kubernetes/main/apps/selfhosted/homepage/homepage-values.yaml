@@ -189,6 +189,12 @@ config:
             description: Coder is a web/remote IDE
             app: coder
             icon: sh-coder.svg
+        - Forgejo(coming soon):
+            href: https://gitea.fieldsofbears.com
+            namespace: forgejo
+            description: Forgejo is a git service
+            app: forgejo
+            icon: sh-forgejo.svg
         - IT Tools:
             description: Tools and services for IT
             href: https://it-tools.fieldsofbears.com/

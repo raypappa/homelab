@@ -1,0 +1,230 @@
+---
+image:
+  registry: code.forgejo.org
+  repository: forgejo/forgejo
+  # renovate: datasource=docker depName=code.forgejo.org/forgejo/forgejo
+  tag: 15.0.12-rootless
+  rootless: true
+replicaCount: 1
+strategy:
+  type: Recreate
+podSecurityContext:
+  fsGroup: 1000
+  fsGroupChangePolicy: OnRootMismatch
+  runAsGroup: 1000
+  runAsNonRoot: true
+  runAsUser: 1000
+  seccompProfile:
+    type: RuntimeDefault
+containerSecurityContext:
+  allowPrivilegeEscalation: false
+  capabilities:
+    drop:
+      - ALL
+  readOnlyRootFilesystem: true
+  runAsGroup: 1000
+  runAsNonRoot: true
+  runAsUser: 1000
+  seccompProfile:
+    type: RuntimeDefault
+# The Forgejo chart retains the upstream Gitea values namespace.
+gitea:
+  admin:
+    username: cdavis
+  config:
+    APP_NAME: "Forgejo Homelab"
+    cron.resync_all_sshkeys:
+      ENABLED: true
+      RUN_AT_START: true
+    database:
+      DB_TYPE: postgres
+      HOST: postgres16-rw.databases.svc.cluster.local:5432
+      # Preserve the existing database name for a data-compatible migration.
+      NAME: gitea
+      SCHEMA: public
+      SSL_MODE: disable
+    server:
+      SSH_PORT: 222
+      SSH_DOMAIN: forgejo-ssh.internal.stoneydavis.com
+      ROOT_URL: https://gitea.app.fieldsofbears.com
+    repository:
+      DEFAULT_BRANCH: main
+      DEFAULT_PRIVATE: true
+    admin:
+      DISABLE_REGULAR_ORG_CREATION: true
+    security:
+      PASSWORD_COMPLEXITY: "lower,upper"
+      MIN_PASSWORD_LENGTH: 12
+    service:
+      DISABLE_REGISTRATION: true
+      REQUIRE_SIGNIN_VIEW: true
+    cron:
+      ENABLED: true
+    attachment:
+      STORAGE_TYPE: minio
+      MINIO_LOCATION: us-east-1
+      MINIO_ENDPOINT: s3.${SECRET_HOME_DOMAIN}
+      # Preserve the existing object-store buckets.
+      MINIO_BUCKET: gitea
+      MINIO_USE_SSL: true
+    storage:
+      STORAGE_TYPE: minio
+      MINIO_LOCATION: us-east-1
+      MINIO_ENDPOINT: s3.${SECRET_HOME_DOMAIN}
+      MINIO_BUCKET: gitea
+      MINIO_USE_SSL: true
+    mailer:
+      ENABLED: true
+      PROTOCOL: smtp
+      SMTP_ADDR: smtp-relay.default.svc.cluster.local
+      SMTP_PORT: 2525
+      FROM: "Forgejo <gitea@${SECRET_HOME_DOMAIN}>"
+    "storage.packages":
+      STORAGE_TYPE: minio
+    # webhook:
+    #   ALLOWED_HOST_LIST: drone.default.svc
+    cache:
+      ADAPTER: redis
+      HOST: redis://dragonfly.database.svc.cluster.local:6379/5
+    session:
+      PROVIDER: redis
+      PROVIDER_CONFIG: redis://dragonfly.database.svc.cluster.local:6379/5
+    queue:
+      TYPE: redis
+      CONN_STR: redis://dragonfly.database.svc.cluster.local:6379/5
+    openid:
+      ENABLE_OPENID_SIGNIN: false
+      ENABLE_OPENID_SIGNUP: true
+      WHITELISTED_URIS: "authelia.${SECRET_DOMAIN}"
+  oauth:
+    - name: cloudflare
+      provider: openidConnect
+      existingSecret: gitea-oauth-secret
+      autoDiscoverUrl: "https://faerun2005.cloudflareaccess.com/cdn-cgi/access/sso/oidc/bfe78be46152799b58188259431984aed5fd813a255b363cc684d311e264dd81/.well-known/openid-configuration"
+      groupClaimName: groups
+      adminGroup: admin
+      restrictedGroup: people
+  metrics:
+    enabled: true
+    serviceMonitor:
+      enabled: true
+  additionalConfigFromEnvs:
+    - name: FORGEJO__DATABASE__PASSWD
+      valueFrom:
+        secretKeyRef:
+          name: gitea-secret
+          key: POSTGRES_PASSWORD
+    - name: FORGEJO__DATABASE__USER
+      valueFrom:
+        secretKeyRef:
+          name: gitea-secret
+          key: POSTGRES_USERNAME
+    - name: FORGEJO__ATTACHMENT__MINIO_ACCESS_KEY_ID
+      valueFrom:
+        secretKeyRef:
+          name: gitea-secret
+          key: GITEA_AWS_S3_ACCESS_KEY
+    - name: FORGEJO__ATTACHMENT__MINIO_SECRET_ACCESS_KEY
+      valueFrom:
+        secretKeyRef:
+          name: gitea-secret
+          key: GITEA_AWS_S3_SECRET_KEY
+    - name: FORGEJO__STORAGE__MINIO_ACCESS_KEY_ID
+      valueFrom:
+        secretKeyRef:
+          name: gitea-secret
+          key: GITEA_AWS_S3_ACCESS_KEY
+    - name: FORGEJO__STORAGE__MINIO_SECRET_ACCESS_KEY
+      valueFrom:
+        secretKeyRef:
+          name: gitea-secret
+          key: GITEA_AWS_S3_SECRET_KEY
+persistence:
+  enabled: true
+  mount: true
+  create: false
+  # Preserve the existing application data volume.
+  claimName: gitea-config
+service:
+  http:
+    type: LoadBalancer
+    port: 80
+    externalTrafficPolicy: Cluster
+    annotations:
+      metallb.universe.tf/address-pool: metalpool
+      external-dns.kubernetes.io/hostname: forgejo.internal.stoneydavis.com
+      external-dns.kubernetes.io/ttl: "1800"
+      external-dns.kubernetes.io/webhook-comment: "k8s_managed"
+      external-dns.kubernetes.io/webhook-match-subdomain: "true"
+      external-dns.kubernetes.io/webhook-disabled: "false"
+  ssh:
+    type: LoadBalancer
+    annotations:
+      metallb.universe.tf/address-pool: metalpool
+      external-dns.kubernetes.io/hostname: forgejo-ssh.internal.stoneydavis.com
+      external-dns.kubernetes.io/ttl: "1800"
+      external-dns.kubernetes.io/webhook-comment: "k8s_managed"
+      external-dns.kubernetes.io/webhook-match-subdomain: "true"
+      external-dns.kubernetes.io/webhook-disabled: "false"
+    port: 222
+    externalTrafficPolicy: Cluster
+resources:
+  requests:
+    cpu: 10m
+    memory: 160Mi
+  limits:
+    memory: 160Mi
+test:
+  enabled: false
+extraContainers:
+  - name: tailscale
+    image: ghcr.io/tailscale/tailscale:v1.102.2
+    imagePullPolicy: IfNotPresent
+    env:
+      - name: TS_AUTHKEY
+        valueFrom:
+          secretKeyRef:
+            name: tailscale-auth
+            key: TS_AUTHKEY
+      - name: TS_EXTRA_ARGS
+        value: "--login-server=https://weasel.stoneydavis.com --hostname=forgejo"
+      - name: TS_KUBE_SECRET
+        value: ""
+      - name: TS_USERSPACE
+        value: "true"
+      - name: TS_STATE_DIR
+        value: /tmp/tailscale/state
+      - name: TS_SOCKET
+        value: /tmp/tailscale/run/tailscaled.sock
+      - name: TS_SERVE_CONFIG
+        value: /etc/tailscale/serve-config.json
+    securityContext:
+      allowPrivilegeEscalation: false
+      capabilities:
+        drop:
+          - ALL
+      readOnlyRootFilesystem: false
+      runAsGroup: 1000
+      runAsNonRoot: true
+      runAsUser: 1000
+      seccompProfile:
+        type: RuntimeDefault
+    resources:
+      requests:
+        cpu: 10m
+        memory: 64Mi
+      limits:
+        memory: 256Mi
+    volumeMounts:
+      - name: tailscale-state
+        mountPath: /tmp/tailscale
+      - name: tailscale-serve-config
+        mountPath: /etc/tailscale
+        readOnly: true
+extraVolumes:
+  - name: tailscale-state
+    emptyDir:
+      sizeLimit: 128Mi
+  - name: tailscale-serve-config
+    configMap:
+      name: tailscale-serve

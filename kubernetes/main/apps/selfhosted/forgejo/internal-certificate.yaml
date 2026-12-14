@@ -1,0 +1,13 @@
+---
+apiVersion: cert-manager.io/v1
+kind: Certificate
+metadata:
+  name: forgejo-internal-stoneydavis-com
+  namespace: forgejo
+spec:
+  secretName: forgejo-internal-stoneydavis-com-tls
+  dnsNames:
+    - forgejo.internal.stoneydavis.com
+  issuerRef:
+    name: letsencrypt-stoneydavis-production
+    kind: ClusterIssuer
