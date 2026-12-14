@@ -1,6 +1,7 @@
 {
   "destNamespace": "stirling-pdf",
   "appName": "stirling-pdf",
+  "project": "workloads",
   "serverSideApply": false,
   "ignoreDifferences": [],
   "group": "selfhosted",

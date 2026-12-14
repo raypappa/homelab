@@ -90,6 +90,16 @@ repos:
         types:
           - json
         files: "config(\\.disabled)?\\.json(\\.disabled)?$"
+      - id: local-app-project-check
+        name: Argo CD app project destinations check
+        pass_filenames: false
+        entry: scripts/app_project_check.py
+        additional_dependencies:
+          - pyyaml
+        language: python
+        types:
+          - file
+        files: "(config\\.json|kubernetes/main/bootstrap/argocd/.*\\.ya?ml)$"
   - repo: https://github.com/astral-sh/uv-pre-commit
     # uv version.
     rev: a4082238db3c89d91d857df2399780762c2cdf73 # frozen: 0.13.13

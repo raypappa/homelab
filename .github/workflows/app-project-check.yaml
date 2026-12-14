@@ -1,0 +1,50 @@
+---
+name: Argo CD AppProject Validation
+on: # yamllint disable-line rule:truthy
+  push:
+    branches:
+      - main
+    paths:
+      - ".github/workflows/app-project-check.yaml"
+      - "kubernetes/main/apps/**/config.json"
+      - "kubernetes/main/bootstrap/argocd/**"
+      - "pyproject.toml"
+      - "scripts/app_project_check.py"
+      - "tests/test_app_project_check.py"
+      - "uv.lock"
+  pull_request:
+    branches:
+      - main
+    paths:
+      - ".github/workflows/app-project-check.yaml"
+      - "kubernetes/main/apps/**/config.json"
+      - "kubernetes/main/bootstrap/argocd/**"
+      - "pyproject.toml"
+      - "scripts/app_project_check.py"
+      - "tests/test_app_project_check.py"
+      - "uv.lock"
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  validate:
+    name: Validate AppProject destinations
+    runs-on: ${{ vars.RUNS_ON }}
+    steps:
+      - uses: actions/checkout@v7
+      - name: Set up Python
+        uses: actions/setup-python@v7
+        with:
+          python-version: "3.15.2"
+          token: ${{ github.token }}
+      - name: Install uv
+        uses: astral-sh/setup-uv@v10.4.2
+        with:
+          version: "0.13.13"
+          github-token: ${{ github.token }}
+      - name: Install dependencies
+        run: uv sync --frozen
+      - name: Check app project destinations
+        run: uv run scripts/app_project_check.py
+      - name: Run AppProject validation tests
+        run: uv run python -m unittest tests.test_app_project_check --verbose
