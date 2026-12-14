@@ -1,4 +1,14 @@
 ---
+defaultPodOptions:
+  securityContext:
+    runAsUser: 101
+    runAsGroup: 101
+    fsGroup: 101
+    fsGroupChangePolicy: OnRootMismatch
+    runAsNonRoot: true
+    seccompProfile:
+      type: RuntimeDefault
+
 controllers:
   it-tools:
     annotations:
@@ -9,6 +19,13 @@ controllers:
           repository: ghcr.io/corentinth/it-tools
           # renovate: datasource=docker depName=ghcr.io/corentinth/it-tools
           tag: 2023.12.21-5ed3693
+        securityContext:
+          allowPrivilegeEscalation: false
+          capabilities:
+            drop:
+              - ALL
+            add:
+              - NET_BIND_SERVICE
         probes:
           liveness:
             enabled: false
@@ -30,6 +47,7 @@ controllers:
           digest: sha256:ea4fd7ab5a8dc6348c18240bd3546f355f8373cd8f112580f7d8bd8ff5a74772
           pullPolicy: IfNotPresent
         securityContext:
+          runAsNonRoot: true
           capabilities:
             drop:
               - ALL
@@ -108,3 +126,10 @@ persistence:
       it-tools:
         tls-proxy:
           - path: /tmp
+  app-run:
+    enabled: true
+    type: emptyDir
+    advancedMounts:
+      it-tools:
+        app:
+          - path: /var/run

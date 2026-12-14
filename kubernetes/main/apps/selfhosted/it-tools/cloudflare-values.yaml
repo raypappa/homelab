@@ -11,3 +11,6 @@ cloudflare:
       originRequest:
         originServerName: "it-tools.internal.stoneydavis.com"
         noTLSVerify: false
+podSecurityContext:
+  seccompProfile:
+    type: RuntimeDefault
