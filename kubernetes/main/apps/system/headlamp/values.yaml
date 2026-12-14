@@ -1,0 +1,87 @@
+---
+# yaml-language-server: $schema=https://raw.githubusercontent.com/kubernetes-sigs/headlamp/main/charts/headlamp/values.schema.json
+
+replicaCount: 1
+
+config:
+  inCluster: true
+  # Tailnet users share this identity; keep its permissions read-only.
+  unsafeUseServiceAccountToken: true
+  oidc:
+    secret:
+      create: false
+
+clusterRoleBinding:
+  create: true
+  clusterRoleName: view
+
+service:
+  type: ClusterIP
+
+podSecurityContext:
+  fsGroup: 10001
+
+securityContext:
+  allowPrivilegeEscalation: false
+  capabilities:
+    drop:
+      - ALL
+  readOnlyRootFilesystem: true
+  runAsGroup: 101
+  runAsNonRoot: true
+  runAsUser: 100
+  seccompProfile:
+    type: RuntimeDefault
+
+extraContainers:
+  - name: tailscale
+    image: ghcr.io/tailscale/tailscale:v1.102.2
+    imagePullPolicy: IfNotPresent
+    env:
+      - name: TS_AUTHKEY
+        valueFrom:
+          secretKeyRef:
+            name: tailscale-auth
+            key: TS_AUTHKEY
+      - name: TS_EXTRA_ARGS
+        value: "--login-server=https://weasel.stoneydavis.com --hostname=headlamp"
+      - name: TS_KUBE_SECRET
+        value: ""
+      - name: TS_USERSPACE
+        value: "true"
+      - name: TS_STATE_DIR
+        value: /tmp/tailscale/state
+      - name: TS_SOCKET
+        value: /tmp/tailscale/run/tailscaled.sock
+      - name: TS_SERVE_CONFIG
+        value: /etc/tailscale/serve-config.json
+    securityContext:
+      allowPrivilegeEscalation: false
+      capabilities:
+        drop:
+          - ALL
+      runAsGroup: 10001
+      runAsNonRoot: true
+      runAsUser: 10001
+      seccompProfile:
+        type: RuntimeDefault
+    resources:
+      requests:
+        cpu: 10m
+        memory: 64Mi
+      limits:
+        memory: 256Mi
+    volumeMounts:
+      - name: tailscale-state
+        mountPath: /tmp/tailscale
+      - name: tailscale-serve-config
+        mountPath: /etc/tailscale
+        readOnly: true
+
+volumes:
+  - name: tailscale-state
+    emptyDir:
+      sizeLimit: 128Mi
+  - name: tailscale-serve-config
+    configMap:
+      name: tailscale-serve
