@@ -48,49 +48,42 @@ provenance = "github-attestations"
 
 [[tools.fnox]]
 version = "1.51.0"
-backend = "github:jdx/fnox"
+backend = "packslip:github.com/jdx/fnox"
 
 [tools.fnox."platforms.linux-arm64"]
 checksum = "sha256:b3146b9a6fa997e7a009452e28bc3a40e1bfd5cf292a6a4887095f31037ef603"
 url = "https://github.com/jdx/fnox/releases/download/v1.51.0/fnox-aarch64-unknown-linux-gnu.tar.gz"
-url_api = "https://api.github.com/repos/jdx/fnox/releases/assets/823026682"
-provenance = "github-attestations"
+signer = "sigstore-oidc:https://github.com/jdx/fnox/.github/workflows/release.yml"
 
 [tools.fnox."platforms.linux-arm64-musl"]
 checksum = "sha256:a0f772d47161c885ca19ba143b3273ccea2dc9390668fc85a4fd9d708dbd49f9"
 url = "https://github.com/jdx/fnox/releases/download/v1.51.0/fnox-aarch64-unknown-linux-musl.tar.gz"
-url_api = "https://api.github.com/repos/jdx/fnox/releases/assets/823026706"
-provenance = "github-attestations"
+signer = "sigstore-oidc:https://github.com/jdx/fnox/.github/workflows/release.yml"
 
 [tools.fnox."platforms.linux-x64"]
 checksum = "sha256:4189a764686b6b0d1fef7c5001edb52f3f797fb66e7c64b2a8a2e6d1832e3fc9"
 url = "https://github.com/jdx/fnox/releases/download/v1.51.0/fnox-x86_64-unknown-linux-gnu.tar.gz"
-url_api = "https://api.github.com/repos/jdx/fnox/releases/assets/823027007"
-provenance = "github-attestations"
+signer = "sigstore-oidc:https://github.com/jdx/fnox/.github/workflows/release.yml"
 
 [tools.fnox."platforms.linux-x64-musl"]
 checksum = "sha256:8035a2284187a7bdeb357128edabf455bbb685145ed3dca6b4f3264f3a4d88fa"
 url = "https://github.com/jdx/fnox/releases/download/v1.51.0/fnox-x86_64-unknown-linux-musl.tar.gz"
-url_api = "https://api.github.com/repos/jdx/fnox/releases/assets/823027052"
-provenance = "github-attestations"
+signer = "sigstore-oidc:https://github.com/jdx/fnox/.github/workflows/release.yml"
 
 [tools.fnox."platforms.macos-arm64"]
 checksum = "sha256:1e76b65cdb5416b689b80269da1b3e08306064cac057cab527368d47f15ef299"
 url = "https://github.com/jdx/fnox/releases/download/v1.51.0/fnox-aarch64-apple-darwin.tar.gz"
-url_api = "https://api.github.com/repos/jdx/fnox/releases/assets/823026690"
-provenance = "github-attestations"
+signer = "sigstore-oidc:https://github.com/jdx/fnox/.github/workflows/release.yml"
 
 [tools.fnox."platforms.macos-x64"]
 checksum = "sha256:7dce016e0c25e1ce198f5237cb78cb0b0b4c986597c64f3665e0c1063f09b38e"
 url = "https://github.com/jdx/fnox/releases/download/v1.51.0/fnox-x86_64-apple-darwin.tar.gz"
-url_api = "https://api.github.com/repos/jdx/fnox/releases/assets/823026934"
-provenance = "github-attestations"
+signer = "sigstore-oidc:https://github.com/jdx/fnox/.github/workflows/release.yml"
 
 [tools.fnox."platforms.windows-x64"]
 checksum = "sha256:8b19915524c93a89923556c1420c5bda4424c0045183654deeba0df2502525ce"
 url = "https://github.com/jdx/fnox/releases/download/v1.51.0/fnox-x86_64-pc-windows-msvc.zip"
-url_api = "https://api.github.com/repos/jdx/fnox/releases/assets/823026991"
-provenance = "github-attestations"
+signer = "sigstore-oidc:https://github.com/jdx/fnox/.github/workflows/release.yml"
 
 [[tools."github:argoproj/argo-cd"]]
 version = "3.6.4"
