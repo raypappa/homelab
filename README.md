@@ -4,13 +4,12 @@ Infrastructure-as-code for a home network, managed through layered automation wi
 
 Built with: [AWS CDK](https://docs.aws.amazon.com/cdk/v2/guide/home.html), [Ansible](https://www.ansible.com/), [Kubernetes](https://kubernetes.io/), [Argo CD](https://argo-cd.readthedocs.io/en/stable/), [Taskfile](https://taskfile.dev/), [GitHub Actions](https://docs.github.com/en/actions), [Dependabot](https://docs.github.com/en/code-security/dependabot/working-with-dependabot), [Renovate](https://docs.renovatebot.com/), [Cloudflare](https://www.cloudflare.com/).
 
-For technical architecture and implementation details, see [AGENTS.md](./AGENTS.md).
+See [CONTRIBUTING.md](./CONTRIBUTING.md) for app and contributor conventions, and
+[AGENTS.md](./AGENTS.md) for concise OpenCode-specific repository guidance.
 
 ______________________________________________________________________
 
 ## Quick Start
-
-See [AGENTS.md](./AGENTS.md) for detailed command reference and architecture overview.
 
 Essential setup:
 
@@ -23,7 +22,10 @@ ______________________________________________________________________
 
 ## Kubernetes Deployment Strategy
 
-Ansible configures hosts, bootstraps Kubernetes (K3s), and deploys Argo CD. After bootstrap, Argo CD manages all application deployments.
+Ansible configures hosts, bootstraps Kubernetes (K3s), and deploys Argo CD. The
+Headscale play runs first: starting Tailscale agents before Headscale is
+available can break host bootstrap. After bootstrap, Argo CD manages application
+deployments.
 
 ### Argo CD
 
@@ -31,7 +33,7 @@ Ansible configures hosts, bootstraps Kubernetes (K3s), and deploys Argo CD. Afte
 
 Self-referential Argo CD Applications must live in the default `AppProject`. Deleting self-referential app-of-apps requires removing the finalizer after dependent resources are cleared.
 
-See [AGENTS.md](./AGENTS.md) for detailed app dependency, wave ordering, and ApplicationSet configuration.
+See [CONTRIBUTING.md](./CONTRIBUTING.md) for app dependency and wave conventions.
 
 ### Operational Notes
 
@@ -80,9 +82,13 @@ To maintain infrastructure-as-code discipline, **do not create resources in the 
 scripts/setup-tunnel.sh
 ```
 
-The script automates tunnel creation, credential management, and Kubernetes secret generation. **Note:** Cloudflare Application creation (authentication/authorization policy) is manual—not scripted.
+The script creates the tunnel, stores credentials in 1Password, and configures
+DNS routing. It calls `op.exe`, so run it where that executable is available.
+**Note:** Cloudflare Application creation (authentication/authorization policy)
+is manual—not scripted.
 
-See [AGENTS.md](./AGENTS.md) for detailed setup steps and configuration patterns.
+See [pulumi/README.md](./pulumi/README.md) before changing remotely managed
+Cloudflare tunnel configuration.
 
 ## GitHub Actions
 
@@ -147,7 +153,8 @@ ______________________________________________________________________
 
 ## Development
 
-See [AGENTS.md](./AGENTS.md) for detailed development guidance, command reference, and troubleshooting.
+See [CONTRIBUTING.md](./CONTRIBUTING.md) for contributor conventions and
+[AGENTS.md](./AGENTS.md) for focused OpenCode guidance.
 
 Setup:
 
