@@ -3,6 +3,7 @@
   "appName": "homepage",
   "project": "workloads",
   "serverSideApply": false,
+  "prune": true,
   "ignoreDifferences": [],
   "group": "selfhosted",
   "dependencies": ["cert-manager", "external-secrets"],

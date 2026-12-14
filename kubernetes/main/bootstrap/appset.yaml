@@ -86,3 +86,8 @@ spec:
   templatePatch: |-
     spec:
       ignoreDifferences: {{ .ignoreDifferences | toJson }}
+      {{- if index . "prune" }}
+      syncPolicy:
+        automated:
+          prune: true
+      {{- end }}
