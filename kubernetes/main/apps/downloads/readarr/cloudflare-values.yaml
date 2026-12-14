@@ -7,4 +7,12 @@ cloudflare:
   tunnelName: "faerun-readarr"
   ingress:
     - hostname: "readarr.fieldsofbears.com"
-      service: "http://readarr.readarr.svc.cluster.local:8787"
+      service: "https://readarr-lan.readarr.svc.cluster.local:443"
+      originRequest:
+        originServerName: "readarr.internal.stoneydavis.com"
+        noTLSVerify: false
+podSecurityContext:
+  runAsNonRoot: true
+  runAsUser: 65532
+  seccompProfile:
+    type: RuntimeDefault
