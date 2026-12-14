@@ -97,7 +97,7 @@ Configuration and secrets for CI/CD pipeline:
 | AWS_DEFAULT_REGION      | us-west-2          |
 | AWS_REGION              | us-west-2          |
 | NODE_VERSION            | 20                 |
-| PYTHON_VERSION          | 3.10.13            |
+| PYTHON_VERSION          | 3.15.2             |
 | RUNS_ON                 | ubuntu-latest      |
 | TASK_VERSION            | 3.31.0             |
 
