@@ -104,13 +104,8 @@ controllers:
 service:
   main:
     controller: main
-    type: ClusterIP
-    ports:
-      http:
-        port: *port
-  lan:
-    controller: main
     type: LoadBalancer
+    forceRename: whisparr
     annotations:
       metallb.io/address-pool: metalpool
       external-dns.kubernetes.io/hostname: whisparr.internal.stoneydavis.com

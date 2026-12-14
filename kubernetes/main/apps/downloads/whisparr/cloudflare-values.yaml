@@ -7,7 +7,7 @@ cloudflare:
   tunnelName: "faerun-whisparr"
   ingress:
     - hostname: "whisparr.fieldsofbears.com"
-      service: "https://whisparr-lan.whisparr.svc.cluster.local:443"
+      service: "https://whisparr.whisparr.svc.cluster.local:443"
       originRequest:
         originServerName: "whisparr.internal.stoneydavis.com"
         noTLSVerify: false
