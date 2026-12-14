@@ -190,7 +190,7 @@ config:
             app: coder
             icon: sh-coder.svg
         - Forgejo(coming soon):
-            href: https://gitea.fieldsofbears.com
+            href: https://forgejo.app.fieldsofbears.com
             namespace: forgejo
             description: Forgejo is a git service
             app: forgejo

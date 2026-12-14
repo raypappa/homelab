@@ -6,6 +6,7 @@
   "group": "selfhosted",
   "dependencies": [
     "external-secrets",
+    "cert-manager",
     "postgres",
     "dragonfly",
     "prometheus-operator",
