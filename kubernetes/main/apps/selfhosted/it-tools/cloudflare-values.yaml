@@ -7,4 +7,7 @@ cloudflare:
   tunnelName: "faerun-it-tools"
   ingress:
     - hostname: "it-tools.fieldsofbears.com"
-      service: "http://it-tools-app.it-tools.svc.cluster.local:80"
+      service: "https://it-tools.it-tools.svc.cluster.local:443"
+      originRequest:
+        originServerName: "it-tools.internal.stoneydavis.com"
+        noTLSVerify: false
