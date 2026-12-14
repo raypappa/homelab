@@ -191,6 +191,88 @@ class HealthCheckDiagnosticsTests(unittest.TestCase):
         self.assertEqual(result.status, health_check.Status.OK)
         api.read_namespaced_pod_log.assert_not_called()
 
+    def test_failed_pod_from_scaled_down_replicaset_is_ignored(self) -> None:
+        self.pod.metadata.owner_references = [
+            SimpleNamespace(kind="ReplicaSet", name="old-rs", controller=True)
+        ]
+        api = Mock()
+        api.list_namespaced_pod.return_value = SimpleNamespace(items=[self.pod])
+        apps_api = Mock()
+        apps_api.list_namespaced_replica_set.return_value = SimpleNamespace(
+            items=[
+                SimpleNamespace(
+                    metadata=SimpleNamespace(name="old-rs"),
+                    spec=SimpleNamespace(replicas=0),
+                )
+            ]
+        )
+
+        result = health_check.check_app_pods(
+            cast(Any, api),
+            {"jellyfin": {"destNamespace": "jellyfin"}},
+            apps_v1=cast(Any, apps_api),
+        )
+
+        self.assertEqual(result.status, health_check.Status.OK)
+        self.assertIn(
+            "jellyfin: ignored 1 Failed pod(s) owned by scaled-down ReplicaSet(s)",
+            result.details,
+        )
+        api.read_namespaced_pod_log.assert_not_called()
+
+    def test_failed_pod_from_active_replicaset_still_fails(self) -> None:
+        self.pod.metadata.owner_references = [
+            SimpleNamespace(kind="ReplicaSet", name="active-rs", controller=True)
+        ]
+        api = Mock()
+        api.list_namespaced_pod.return_value = SimpleNamespace(items=[self.pod])
+        apps_api = Mock()
+        apps_api.list_namespaced_replica_set.return_value = SimpleNamespace(
+            items=[
+                SimpleNamespace(
+                    metadata=SimpleNamespace(name="active-rs"),
+                    spec=SimpleNamespace(replicas=1),
+                )
+            ]
+        )
+
+        result = health_check.check_app_pods(
+            cast(Any, api),
+            {"jellyfin": {"destNamespace": "jellyfin"}},
+            apps_v1=cast(Any, apps_api),
+        )
+
+        self.assertEqual(result.status, health_check.Status.FAIL)
+        self.assertTrue(
+            any("phase=Failed owner=ReplicaSet/active-rs" in d for d in result.details)
+        )
+
+    def test_replicaset_lookup_error_keeps_failed_pod_reportable(self) -> None:
+        self.pod.metadata.owner_references = [
+            SimpleNamespace(kind="ReplicaSet", name="old-rs", controller=True)
+        ]
+        api = Mock()
+        api.list_namespaced_pod.return_value = SimpleNamespace(items=[self.pod])
+        apps_api = Mock()
+        apps_api.list_namespaced_replica_set.side_effect = ApiException(
+            status=403,
+            reason="Forbidden",
+        )
+
+        result = health_check.check_app_pods(
+            cast(Any, api),
+            {"jellyfin": {"destNamespace": "jellyfin"}},
+            apps_v1=cast(Any, apps_api),
+        )
+
+        self.assertEqual(result.status, health_check.Status.FAIL)
+        self.assertTrue(
+            any("Failed pods remain reportable" in detail for detail in result.details)
+        )
+        self.assertTrue(
+            any("phase=Failed owner=ReplicaSet/old-rs" in d for d in result.details)
+        )
+
 
 class HealthCheckEvaluationTests(unittest.TestCase):
     def test_report_failure_takes_precedence_over_warnings(self) -> None:
