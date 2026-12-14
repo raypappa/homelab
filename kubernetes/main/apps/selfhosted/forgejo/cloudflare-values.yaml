@@ -1,0 +1,10 @@
+---
+image:
+  # renovate: datasource=docker depName=cloudflare/cloudflared
+  tag: 2026.12.0
+cloudflare:
+  secretName: "forgejo-tunnel-credentials"
+  tunnelName: "faerun-gitea"
+  ingress:
+    - hostname: "gitea.app.fieldsofbears.com"
+      service: "http://forgejo-http.forgejo.svc.cluster.local:80"

@@ -2,6 +2,7 @@
 
 ## Deploy
 
+1. [Forgejo](https://forgejo.org/docs/latest/admin/installation/)
 1. kubernetes-dashboard
 1. [it-tools](https://github.com/CorentinTh/it-tools?tab=readme-ov-file) [it-tools helm release](https://github.com/ahinko/home-ops/blob/main/kubernetes/main/apps/dev/it-tools/app/helm-release.yaml)
 1. [coder](https://coder.com/docs/install/kubernetes)
