@@ -1,7 +1,10 @@
 """A homelab AWS and Cloudflare Pulumi program."""
 
 from stacks.cert_aws_creds import CertManagerAwsCreds
-from stacks.cloudflare_tunnels import register_cloudflare_tunnel_configs
+from stacks.cloudflare_tunnels import (
+    register_cloudflare_tunnel_configs,
+    register_forgejo_tunnel,
+)
 from stacks.github_actions_oidc import register_github_actions_oidc
 from stacks.home_assistant import HomeAssistant
 from stacks.weasel import Weasel
@@ -32,6 +35,7 @@ cert_creds = CertManagerAwsCreds(
     hosted_zone_name=primary_hosted_zone_name,
 )
 register_cloudflare_tunnel_configs()
+register_forgejo_tunnel()
 register_github_actions_oidc()
 pulumi.export("home_assistant_access_key_id", ha.access_key_id)
 pulumi.export("home_assistant_secret_access_key", ha.secret_access_key)
