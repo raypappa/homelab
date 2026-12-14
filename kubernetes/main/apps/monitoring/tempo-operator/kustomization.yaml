@@ -22,3 +22,13 @@ patches:
             securityContext:
               seccompProfile:
                 type: RuntimeDefault
+  - target:
+      version: v1
+      kind: Namespace
+      name: tempo-operator-system
+    patch: |-
+      $patch: delete
+      apiVersion: v1
+      kind: Namespace
+      metadata:
+        name: tempo-operator-system

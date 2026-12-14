@@ -20,8 +20,20 @@ patches:
         template:
           spec:
             securityContext:
+              runAsNonRoot: true
               seccompProfile:
                 type: RuntimeDefault
+            containers:
+              - name: manager
+                securityContext:
+                  allowPrivilegeEscalation: false
+                  capabilities:
+                    drop:
+                      - ALL
+            volumes:
+              - name: webhook-cert
+                secret:
+                  secretName: loki-operator-webhook-server-cert
   - target:
       group: apiextensions.k8s.io
       version: v1
@@ -31,6 +43,17 @@ patches:
       - op: replace
         path: /metadata/annotations/cert-manager.io~1inject-ca-from
         value: monitoring/loki-operator-serving-cert
+  - target:
+      group: cert-manager.io
+      version: v1
+      kind: Certificate
+      name: loki-operator-serving-cert
+    patch: |-
+      - op: replace
+        path: /spec/dnsNames
+        value:
+          - loki-operator-webhook-service.monitoring.svc
+          - loki-operator-webhook-service.monitoring.svc.cluster.local
   - target:
       group: admissionregistration.k8s.io
       version: v1
