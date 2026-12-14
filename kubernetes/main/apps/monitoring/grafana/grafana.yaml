@@ -9,6 +9,9 @@ metadata:
 spec:
   version: 12.3.1
   disableDefaultAdminSecret: true
+  # Authenticate operator API calls with its audience-scoped ServiceAccount token.
+  client:
+    useKubeAuth: true
   config:
     log:
       mode: console
@@ -20,6 +23,20 @@ spec:
       enabled: "false"
     auth.basic:
       enabled: "false"
+    auth.jwt:
+      enabled: "true"
+      header_name: Authorization
+      expect_claims: '{"aud": ["operator.grafana.com"]}'
+      username_claim: sub
+      email_claim: sub
+      auto_sign_up: "true"
+      role_attribute_strict: "true"
+      # Only the monitoring Grafana Operator ServiceAccount receives GrafanaAdmin.
+      role_attribute_path: "contains(sub, 'system:serviceaccount:monitoring:grafana-operator')
+        && 'GrafanaAdmin' || 'None'"
+      jwk_set_url: https://${KUBERNETES_SERVICE_HOST}:${KUBERNETES_SERVICE_PORT_HTTPS}/openid/v1/jwks
+      jwk_set_bearer_token_file: /var/run/secrets/kubernetes.io/serviceaccount/token
+      tls_client_ca: /var/run/secrets/kubernetes.io/serviceaccount/ca.crt
     explore:
       enabled: "true"
     news:
@@ -48,12 +65,12 @@ spec:
                   valueFrom:
                     secretKeyRef:
                       name: grafana-admin-secret
-                      key: admin-user
+                      key: GF_SECURITY_ADMIN_USER
                 - name: GF_SECURITY_ADMIN_PASSWORD
                   valueFrom:
                     secretKeyRef:
                       name: grafana-admin-secret
-                      key: admin-password
+                      key: GF_SECURITY_ADMIN_PASSWORD
                 - name: GF_ANALYTICS_CHECK_FOR_UPDATES
                   value: "false"
                 - name: GF_ANALYTICS_CHECK_FOR_PLUGIN_UPDATES

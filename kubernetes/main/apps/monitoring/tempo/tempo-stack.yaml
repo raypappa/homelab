@@ -14,6 +14,16 @@ spec:
     secret:
       name: tempo-storage
       type: s3
+  extraConfig:
+    tempo:
+      distributor:
+        receivers:
+          otlp:
+            protocols:
+              grpc:
+                endpoint: "0.0.0.0:4317"
+              http:
+                endpoint: "0.0.0.0:4318"
   template:
     gateway:
       enabled: false
@@ -25,13 +35,3 @@ spec:
         replicas: 1
       tls:
         enabled: false
-    extraConfig:
-      tempo:
-        distributor:
-          receivers:
-            otlp:
-              protocols:
-                grpc:
-                  endpoint: "0.0.0.0:4317"
-                http:
-                  endpoint: "0.0.0.0:4318"
