@@ -1,6 +1,7 @@
 ---
 apiVersion: kustomize.config.k8s.io/v1beta1
 kind: Kustomization
+namespace: sonarr
 helmCharts:
   - name: app-template
     # Ugh please replace this with using bjw-s
@@ -23,6 +24,7 @@ configMapGenerator:
       disableNameSuffixHash: true
 resources:
   - ./internal-certificate.yaml
+  - ./base/library-pvc.yaml
   - ./external-secret.yaml
   - ./pvc/config/volsync-replication-source.yaml
   - ./pvc/config/volsync-external-secret.yaml

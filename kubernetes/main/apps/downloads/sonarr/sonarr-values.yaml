@@ -5,14 +5,14 @@ controllers:
     annotations:
       reloader.stakater.com/auto: "true"
     pod:
-      nodeSelector:
-        kubernetes.io/hostname: puma
       securityContext:
         runAsUser: 1001
         runAsGroup: 1001
         runAsNonRoot: true
         fsGroup: 1001
         fsGroupChangePolicy: "OnRootMismatch"
+        seccompProfile:
+          type: RuntimeDefault
         supplementalGroups:
           - 65542 # gladius:external-services
     containers:
@@ -165,11 +165,10 @@ persistence:
       sonarr:
         app:
           - path: /tmp
-  media:
+  library:
     enabled: true
-    type: hostPath
-    hostPathType: Directory
-    hostPath: /library
+    type: persistentVolumeClaim
+    existingClaim: sonarr-library-nfs
     advancedMounts:
       sonarr:
         app:

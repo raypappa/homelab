@@ -7,4 +7,12 @@ cloudflare:
   tunnelName: "faerun-sonarr"
   ingress:
     - hostname: "sonarr.fieldsofbears.com"
-      service: "http://sonarr.sonarr.svc.cluster.local:8989"
+      service: "https://sonarr-lan.sonarr.svc.cluster.local:443"
+      originRequest:
+        originServerName: "sonarr.internal.stoneydavis.com"
+        noTLSVerify: false
+podSecurityContext:
+  runAsNonRoot: true
+  runAsUser: 65532
+  seccompProfile:
+    type: RuntimeDefault

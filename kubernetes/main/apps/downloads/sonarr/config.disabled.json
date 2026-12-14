@@ -1,6 +1,7 @@
 {
   "destNamespace": "sonarr",
   "appName": "sonarr",
+  "project": "workloads",
   "serverSideApply": false,
   "ignoreDifferences": [],
   "group": "downloads",
