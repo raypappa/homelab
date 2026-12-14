@@ -119,14 +119,10 @@ controllers:
             cpu: 100m
             memory: 64Mi
 service:
-  app:
-    controller: readarr
-    ports:
-      http:
-        port: *port
-  lan:
+  main:
     controller: readarr
     type: LoadBalancer
+    forceRename: readarr
     annotations:
       metallb.io/address-pool: metalpool
       external-dns.kubernetes.io/hostname: readarr.internal.stoneydavis.com,readarr.stoneydavis.internal
