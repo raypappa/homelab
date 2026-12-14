@@ -11,3 +11,6 @@ cloudflare:
       originRequest:
         originServerName: "stirling-pdf.internal.stoneydavis.com"
         noTLSVerify: false
+podSecurityContext:
+  seccompProfile:
+    type: RuntimeDefault
