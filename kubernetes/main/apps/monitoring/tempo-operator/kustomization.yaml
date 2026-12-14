@@ -32,3 +32,14 @@ patches:
       kind: Namespace
       metadata:
         name: tempo-operator-system
+  - target:
+      group: cert-manager.io
+      version: v1
+      kind: Certificate
+      name: tempo-operator-serving-cert
+    patch: |-
+      - op: replace
+        path: /spec/dnsNames
+        value:
+          - tempo-operator-webhook-service.monitoring.svc
+          - tempo-operator-webhook-service.monitoring.svc.cluster.local
