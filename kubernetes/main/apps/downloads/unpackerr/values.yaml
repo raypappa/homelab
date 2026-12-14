@@ -69,14 +69,14 @@ controllers:
           UN_READARR_0_TIMEOUT: 10s
           UN_READARR_0_DELETE_ORIG: "false"
           UN_READARR_0_DELETE_DELAY: 5m
-          UN_READARR_0_URL: http://readarr.readarr.svc.cluster.local:8787
+          UN_READARR_0_URL: https://readarr.internal.stoneydavis.com
           UN_READARR_0_API_KEY:
             valueFrom:
               secretKeyRef:
                 name: readarr-secret
                 key: api_key
           # Whisparr Config
-          UN_WHISPARR_0_URL: http://whisparr.whisparr.svc.cluster.local:6969
+          UN_WHISPARR_0_URL: https://whisparr.internal.stoneydavis.com
           UN_WHISPARR_0_API_KEY:
             valueFrom:
               secretKeyRef:
