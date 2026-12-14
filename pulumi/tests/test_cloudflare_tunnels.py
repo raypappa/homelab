@@ -6,6 +6,7 @@ from stacks.cloudflare_tunnels import (
     FORGEJO_TUNNEL_CONFIG,
     REMOTE_TUNNELS,
     access_policy_id_by_name,
+    tunnel_credentials_item_args,
     tunnel_identifiers,
     tunnel_credentials_json_from_token,
     validate_tunnel_config,
@@ -23,6 +24,32 @@ class CloudflareTunnelConfigTests(unittest.TestCase):
             tunnel_identifiers("argocd", config),
             ("account-id", "tunnel-id"),
         )
+
+    def test_create_tunnel_has_no_required_import_id(self):
+        config = {"accountId": "account-id"}
+
+        self.assertEqual(tunnel_identifiers("forgejo", config), ("account-id", None))
+
+    def test_remote_tunnels_declare_import_and_create_modes(self):
+        self.assertEqual(REMOTE_TUNNELS["argocd"]["mode"], "import")
+        self.assertEqual(REMOTE_TUNNELS["forgejo"]["mode"], "create")
+        self.assertFalse(REMOTE_TUNNELS["argocd"]["export_credentials"])
+        self.assertTrue(REMOTE_TUNNELS["forgejo"]["export_credentials"])
+
+    def test_credentials_use_concealed_field_in_secure_note(self):
+        args = tunnel_credentials_item_args(
+            title="forgejo-tunnel",
+            vault="Homelab",
+            credentials="credentials-json",
+        )
+        field = args["sections"][0]["fields"][0]
+
+        self.assertEqual(args["category"], "secure_note")
+        self.assertEqual(args["title"], "forgejo-tunnel")
+        self.assertEqual(args["vault"], "Homelab")
+        self.assertEqual(field["label"], "json")
+        self.assertEqual(field["type"], "CONCEALED")
+        self.assertEqual(field["value"], "credentials-json")
 
     def test_argocd_ingress_uses_verified_https_origin(self):
         argocd = REMOTE_TUNNELS["argocd"]

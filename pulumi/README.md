@@ -9,7 +9,7 @@ task pulumi:preview
 task pulumi:up
 ```
 
-Always review the complete preview before applying it. The next approved Pulumi update imports the existing `stoneydavis.com` Route 53 hosted zone and Argo CD tunnel configuration into Pulumi. The hosted zone import preserves its existing Terraform comment and tags, and does not change DNS records. This PR does not run `pulumi up` or change live AWS, Cloudflare, or cluster state.
+Always review the complete preview before applying it. The next approved Pulumi update imports the existing `stoneydavis.com` Route 53 hosted zone and Argo CD tunnel and configuration into Pulumi. The hosted zone import preserves its existing Terraform comment and tags, and does not change DNS records. This PR does not run `pulumi up` or change live AWS, Cloudflare, or cluster state.
 
 ## Cloudflare Tunnel configuration
 
@@ -21,19 +21,19 @@ The current Argo CD route preserves `argocd.fieldsofbears.com` and points to `ht
 
 ### Forgejo tunnel bootstrap
 
-Pulumi creates the new `faerun-forgejo` Cloudflare-managed tunnel, its HTTPS ingress configuration, a `forgejo-tunnel` Secure Note in the `Homelab` 1Password vault, and a Cloudflare Access application for `forgejo.fieldsofbears.com`. The note contains a concealed `json` field in a `credentials` section; the field value is the cloudflared `credentials.json` content and is marked secret in Pulumi state. The Access application attaches the existing reusable `AWS` policy by ID; Pulumi stops if there is not exactly one such policy. The 1Password provider uses the service account token from the existing `faerun/1password` ESC environment. Review `task pulumi:preview` before applying.
+Pulumi creates the new `faerun-forgejo` Cloudflare-managed tunnel, its HTTPS ingress configuration, a `forgejo-tunnel` Secure Note in the `Homelab` 1Password vault, and a Cloudflare Access application for `forgejo.fieldsofbears.com`. The note stores the cloudflared `credentials.json` content in a concealed `json` field, marked secret in Pulumi state. The `pulumi_onepassword` provider uses the service account token from the existing `faerun/1password` ESC environment. The Access application attaches the existing reusable `AWS` policy by ID; Pulumi stops if there is not exactly one such policy. The provider does not support uploading a Document, so credentials remain in a Secure Note for now. Review `task pulumi:preview` before applying.
 
-Tunnel creation, remote ingress configuration, and 1Password credential storage are encapsulated in the reusable `CloudflareTunnel` component. Child resource aliases preserve the original Forgejo tunnel/config/item URNs during this refactor.
+`CloudflareTunnels` iterates through `REMOTE_TUNNELS` and creates or imports each entry. Each `CloudFlareTunnel` component owns its tunnel, configuration, and optional credential Secure Note. Child resource aliases preserve the existing Cloudflare and 1Password resource URNs during this refactor.
 
-The Forgejo Kubernetes `ExternalSecret` reference remains a separate follow-up; after this item exists, point it at `forgejo-tunnel` and the `credentials.json` field path.
+The Forgejo Kubernetes `ExternalSecret` reference remains a separate follow-up; update it to consume the concealed `json` field in the `forgejo-tunnel` Secure Note after the note has been verified.
 
 The Pulumi config registers the `forgejo.fieldsofbears.com` ingress, but does not create its DNS CNAME. DNS remains a separate action because the current Cloudflare stack configuration only documents Tunnel permissions; managing the zone record also requires the zone ID and DNS write permission. The provider also warns that the tunnel-config resource cannot be destroyed through its API; treat the configuration as persistent and review manual cleanup before retiring it.
 
 ### Required stack configuration
 
-`Pulumi.prod.yaml` contains the production configuration as an inline Pulumi ESC environment. It imports `faerun/1password`, which must expose `1passwordToken` as a secret; ESC uses that token to read the Cloudflare account ID and API token from the listed 1Password item and to configure the 1Password provider. The nonsecret Argo CD tunnel ID, AWS region, and existing `faerun:weasel` values are also declared in the file.
+`Pulumi.prod.yaml` contains the production configuration as an inline Pulumi ESC environment. It imports `faerun/1password`, which must expose `1passwordToken` as a secret; ESC uses that token to read the Cloudflare account ID and API token from the listed 1Password item and configure the `pulumi_onepassword` provider. The nonsecret Argo CD tunnel ID, AWS region, and existing `faerun:weasel` values are also declared in the file.
 
-The values under `environment.values.pulumiConfig` become Pulumi stack configuration. The Cloudflare API token is passed as the provider's secret `cloudflare:apiToken`; it is resolved from 1Password at environment-open time and is not stored in the repository. The 1Password item paths are references, not secret values. The `1password-secrets` ESC provider is currently in preview.
+The values under `environment.values.pulumiConfig` become Pulumi stack configuration. The Cloudflare API token is passed as the provider's secret `cloudflare:apiToken`; it is resolved from 1Password at environment-open time and is not stored in the repository. The `onepassword:serviceAccountToken` secret configures the 1Password provider. The 1Password item paths are references, not secret values. The `1password-secrets` ESC provider is currently in preview.
 
 ESC integration requires the Pulumi Cloud backend. From `pulumi/`, select the production stack and preview:
 
@@ -42,7 +42,7 @@ pulumi stack select <ORG>/faerun/prod
 pulumi preview
 ```
 
-The Cloudflare API token should be scoped to the account that owns the tunnels and have **Cloudflare Tunnel Read/Write** and **Access Apps and Policies Read/Write** permissions. It does not need DNS permissions. The 1Password service account also needs permission to create items in the `Homelab` vault. Never paste a token into chat or commit its value to this repository.
+The Cloudflare API token should be scoped to the account that owns the tunnels and have **Cloudflare Tunnel Read/Write** and **Access Apps and Policies Read/Write** permissions. It does not need DNS permissions. The 1Password service account also needs permission to create and update items in the `Homelab` vault. Never paste a token into chat or commit its value to this repository.
 
 The Cloudflare provider imports the existing tunnel config using `<account_id>/<tunnel_id>`. Review the preview's import and route diff before the first apply. To add another remotely managed tunnel, add it to `REMOTE_TUNNELS`, give it a stack-config key for its tunnel ID in `Pulumi.prod.yaml`, and add tests for its complete ingress configuration.
 
