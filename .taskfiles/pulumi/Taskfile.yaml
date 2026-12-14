@@ -9,12 +9,6 @@ tasks:
     desc: Pulumi preview
     cmds:
       - uv run pulumi preview {{.CLI_ARGS}}
-  export-forgejo-tunnel-credentials:
-    desc: Save Forgejo tunnel credentials to the Homelab 1Password vault
-    cmds:
-      - uv run pulumi stack output --show-secrets forgejo_tunnel_credentials_json
-        | op.exe document create - --file-name credentials.json --title forgejo-tunnel
-        --vault Homelab
   destroy:
     desc: Pulumi destroy
     cmds:
