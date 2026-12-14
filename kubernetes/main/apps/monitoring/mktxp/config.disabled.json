@@ -1,6 +1,7 @@
 {
   "destNamespace": "monitoring",
   "appName": "mktxp",
+  "project": "platform",
   "serverSideApply": false,
   "ignoreDifferences": [],
   "group": "monitoring",
