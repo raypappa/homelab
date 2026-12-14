@@ -4,6 +4,6 @@
   "serverSideApply": false,
   "ignoreDifferences": [],
   "group": "selfhosted",
-  "dependencies": ["external-secrets", "cert-manager", "metallb"],
+  "dependencies": ["external-secrets", "cert-manager", "metallb", "volsync"],
   "wave": "4"
 }
