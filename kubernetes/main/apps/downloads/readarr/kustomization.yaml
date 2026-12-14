@@ -16,8 +16,15 @@ helmCharts:
     releaseName: readarr
     version: 5.3.0
     valuesFile: values.yaml
+configMapGenerator:
+  - name: readarr-tls-proxy-config
+    files:
+      - default.conf=readarr-tls-proxy.conf
+    options:
+      disableNameSuffixHash: true
 resources:
   - ./internal-certificate.yaml
+  - ./base/library-pvc.yaml
   - ./volsync-external-secret.yaml
   - ./volsync-replication-source.yaml
   - ./volsync-replication-destination.yaml
