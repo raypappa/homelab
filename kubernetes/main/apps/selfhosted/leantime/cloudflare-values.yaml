@@ -7,4 +7,7 @@ cloudflare:
   tunnelName: "faerun-leantime"
   ingress:
     - hostname: "lt.fieldsofbears.com"
-      service: "http://leantime-svc-main.leantime.svc.cluster.local:80"
+      service: "https://leantime-svc-main.leantime.svc.cluster.local:443"
+      originRequest:
+        originServerName: "leantime.internal.stoneydavis.com"
+        noTLSVerify: false
