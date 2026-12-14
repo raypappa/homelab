@@ -23,6 +23,8 @@ spec:
     - server: https://kubernetes.default.svc
       namespace: external-secrets
     - server: https://kubernetes.default.svc
+      namespace: headlamp
+    - server: https://kubernetes.default.svc
       namespace: kube-system
     - server: https://kubernetes.default.svc
       namespace: local-path-provisioner
@@ -58,6 +60,9 @@ spec:
     - group: ""
       kind: Namespace
       name: external-secrets
+    - group: ""
+      kind: Namespace
+      name: headlamp
     - group: ""
       kind: Namespace
       name: kube-system

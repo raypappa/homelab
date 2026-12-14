@@ -11,6 +11,12 @@ List each manifest from the app's root `kustomization.yaml` using paths such as
 `./base/resource.yaml`, alongside any Helm charts or other app-level resources.
 Keep chart values at the app root.
 
+When adding an application namespace, ensure its Argo CD `AppProject` allows
+that namespace in `spec.destinations`. If the ApplicationSet creates the
+namespace, also allow the named `Namespace` resource in
+`spec.clusterResourceWhitelist`. For apps in the `platform` project, update
+`kubernetes/main/bootstrap/argocd/base/platform-project.yaml`.
+
 Do not hand-edit `wave` values in `config.json`; the dependency graph script
 computes them from each app's `dependencies`.
 
