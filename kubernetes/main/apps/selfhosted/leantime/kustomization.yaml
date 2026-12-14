@@ -1,6 +1,7 @@
 ---
 apiVersion: kustomize.config.k8s.io/v1beta1
 kind: Kustomization
+namespace: leantime
 helmCharts:
   - name: app-template
     includeCRDs: true
@@ -23,3 +24,6 @@ configMapGenerator:
       disableNameSuffixHash: true
 resources:
   - ./internal-certificate.yaml
+  - ./volsync-external-secret.yaml
+  - ./volsync-replication-source.yaml
+  - ./volsync-replication-destination.yaml
