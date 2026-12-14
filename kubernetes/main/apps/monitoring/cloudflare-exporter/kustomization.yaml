@@ -4,6 +4,7 @@ kind: Kustomization
 namespace: monitoring
 resources:
   - deployment.yaml
+  - external-secret.yaml
   - service.yaml
   - service-monitor.yaml
   - network-policy.yaml

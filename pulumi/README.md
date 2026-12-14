@@ -46,6 +46,51 @@ The Cloudflare API token should be scoped to the account that owns the tunnels a
 
 The Cloudflare provider imports the existing tunnel config using `<account_id>/<tunnel_id>`. Review the preview's import and route diff before the first apply. To add another remotely managed tunnel, add it to `REMOTE_TUNNELS`, give it a stack-config key for its tunnel ID in `Pulumi.prod.yaml`, and add tests for its complete ingress configuration.
 
+## Cloudflare exporter credentials
+
+`stacks/cloudflare_exporter.py` can create the exporter API token and a
+1Password Secure Note named `cloudflare-exporter-credentials`. It stores the
+token in a concealed `CF_API_TOKEN` field and the zone ID in a `CF_ZONES` field.
+The Kubernetes ExternalSecret reads both fields into a Secret of the same name
+in the `monitoring` namespace. The token is passed to 1Password as a Pulumi
+secret and is not exported as a stack output.
+
+This feature is opt-in. `manage_cloudflare_exporter_token` is false in the
+production stack until the prerequisites below are ready:
+
+1. Create a separate bootstrap Cloudflare API token and expose it as the Pulumi
+   secret config `cloudflare:exporterTokenManagerApiToken`. It needs **API
+   Tokens Read** and **API Tokens Write** to discover permission-group IDs and
+   manage the exporter token. Do not reuse the tunnel-only API token for token
+   administration. The production ESC environment can read it from a 1Password
+   item through a non-secret `op://<vault>/<item>/credential` reference.
+1. Ensure the 1Password service account used by Pulumi has write access to the
+   Homelab vault. `onepassword:serviceAccountToken` is already sourced from the
+   existing `faerun/1password` ESC environment.
+1. Configure `cloudflare_exporter.zone_id` with the confirmed 32-character zone
+   ID and `cloudflare_exporter.expires_on` with a future RFC 3339 timestamp.
+   The generated token gets only the selectable zone-scoped Analytics Read
+   permission. The exporter may report authorization errors for account-level
+   collectors; add scopes only after reviewing the metrics actually required.
+1. Enable `manage_cloudflare_exporter_token` and review the Pulumi preview. Keep
+   the exporter Argo app disabled until the 1Password item exists and the
+   ExternalSecret is ready.
+
+For example, after the bootstrap credential and zone ID are configured, the
+production stack config has this shape:
+
+```yaml
+manage_cloudflare_exporter_token: true
+cloudflare_exporter:
+  zone_id: <confirmed 32-character zone ID>
+  expires_on: '2027-12-14T00:00:00Z'
+```
+
+Pulumi encrypts the token output in stack state, but anyone with state access
+should be treated as having credential access. Do not log, export, or copy the
+token value elsewhere. Do not apply a preview that creates, rotates, or revokes
+the token without explicit approval.
+
 ## Existing AWS resources
 
 The Pulumi project also manages AWS resources for Home Assistant, Route 53, and cert-manager credentials. Cloudflare and AWS resources share the existing Pulumi project and stack; previews therefore require both providers' credentials.

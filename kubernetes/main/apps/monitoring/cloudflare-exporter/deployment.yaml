@@ -38,7 +38,10 @@ spec:
             - name: SCRAPE_INTERVAL
               value: "60"
             - name: CF_ZONES
-              value: REPLACE_WITH_ZONE_ID
+              valueFrom:
+                secretKeyRef:
+                  name: cloudflare-exporter-credentials
+                  key: CF_ZONES
             - name: CF_TIMEOUT
               value: 10s
             - name: ENABLE_PPROF
