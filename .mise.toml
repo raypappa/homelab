@@ -49,7 +49,7 @@ version = "latest"
 version = "latest"
 
 [tools.helm]
-version = "latest"
+version = "4.3.2"
 [tools."pipx:yamllint"]
 version = "latest"
 [tools."github:google/yamlfmt"]
