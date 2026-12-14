@@ -10,15 +10,23 @@ spec:
   restic:
     repository: whisparr-config-volsync-backblaze-secret
     copyMethod: Snapshot
-    volumeSnapshotClassName: ceph-block
+    volumeSnapshotClassName: ceph-filesystem
     cacheStorageClassName: openebs-hostpath
     cacheAccessModes:
       - ReadWriteOnce
     cacheCapacity: 1Gi
-    storageClassName: ceph-block
+    storageClassName: ceph-filesystem
     accessModes:
       - ReadWriteOnce
     capacity: 5Gi
     moverResources:
       limits:
         memory: 1Gi
+    moverSecurityContext:
+      runAsUser: 65534
+      runAsGroup: 65534
+      fsGroup: 65534
+      fsGroupChangePolicy: OnRootMismatch
+      runAsNonRoot: true
+      seccompProfile:
+        type: RuntimeDefault

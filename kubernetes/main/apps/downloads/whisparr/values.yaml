@@ -1,12 +1,13 @@
 ---
-pod:
-  nodeSelector:
-    kubernetes.io/hostname: puma
 defaultPodOptions:
   securityContext:
     runAsUser: 0
     runAsGroup: 0
     fsGroup: 1001
+    seccompProfile:
+      type: RuntimeDefault
+    supplementalGroups:
+      - 65542 # gladius:external-services
 controllers:
   main:
     annotations:
@@ -131,15 +132,18 @@ persistence:
     storageClass: ceph-filesystem
     accessMode: ReadWriteOnce
     size: 5Gi
+    dataSourceRef:
+      kind: ReplicationDestination
+      apiGroup: volsync.backube
+      name: whisparr-config-dst
     advancedMounts:
       main:
         main:
           - path: /config
   library:
     enabled: true
-    type: hostPath
-    hostPathType: Directory
-    hostPath: /library
+    type: persistentVolumeClaim
+    existingClaim: whisparr-library-nfs
     advancedMounts:
       main:
         main:
