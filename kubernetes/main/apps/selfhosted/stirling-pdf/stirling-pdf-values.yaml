@@ -1,4 +1,7 @@
 ---
+deployment:
+  arbitraryUid: true
+
 containerSecurityContext:
   runAsNonRoot: true
   runAsUser: 1000
