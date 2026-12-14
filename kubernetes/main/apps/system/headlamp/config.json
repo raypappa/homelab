@@ -1,0 +1,10 @@
+{
+  "destNamespace": "headlamp",
+  "appName": "headlamp",
+  "project": "platform",
+  "serverSideApply": false,
+  "ignoreDifferences": [],
+  "group": "system",
+  "dependencies": ["external-secrets"],
+  "wave": "3"
+}
