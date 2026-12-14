@@ -267,7 +267,7 @@ config:
             description: Readarr is a ebook management system
             widget:
               type: readarr
-              url: http://readarr.readarr.svc.cluster.local:8787
+              url: https://readarr.internal.stoneydavis.com
               key: "{{HOMEPAGE_VAR_READARR_API_KEY}}"
               fields:
                 - wanted
