@@ -46,7 +46,7 @@ gitea:
     server:
       SSH_PORT: 222
       SSH_DOMAIN: forgejo-ssh.internal.stoneydavis.com
-      ROOT_URL: https://forgejo.app.fieldsofbears.com
+      ROOT_URL: https://forgejo.fieldsofbears.com
     repository:
       DEFAULT_BRANCH: main
       DEFAULT_PRIVATE: true
