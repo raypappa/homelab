@@ -108,4 +108,5 @@ spec:
             - name: grafana-plugins
               emptyDir: {}
   service:
-    type: ClusterIP
+    spec:
+      type: ClusterIP

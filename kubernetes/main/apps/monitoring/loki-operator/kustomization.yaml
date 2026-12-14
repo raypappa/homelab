@@ -25,6 +25,7 @@ patches:
                 type: RuntimeDefault
             containers:
               - name: manager
+                image: docker.io/grafana/loki-operator:0.12.0
                 securityContext:
                   allowPrivilegeEscalation: false
                   capabilities:
