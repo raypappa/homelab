@@ -40,7 +40,7 @@ REMOTE_TUNNELS = {
 FORGEJO_TUNNEL_CONFIG = {
     "ingresses": [
         {
-            "hostname": "forgejo.app.fieldsofbears.com",
+            "hostname": "forgejo.fieldsofbears.com",
             "service": "https://forgejo-https.forgejo.svc.cluster.local:443",
             "origin_request": {
                 "origin_server_name": "forgejo.internal.stoneydavis.com",
@@ -239,11 +239,11 @@ def register_forgejo_tunnel() -> None:
         account_id=account_id,
         name="Forgejo",
         type="self_hosted",
-        domain="forgejo.app.fieldsofbears.com",
+        domain="forgejo.fieldsofbears.com",
         destinations=[
             {
                 "type": "public",
-                "uri": "forgejo.app.fieldsofbears.com",
+                "uri": "forgejo.fieldsofbears.com",
             }
         ],
         policies=[

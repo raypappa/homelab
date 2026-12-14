@@ -49,7 +49,7 @@ class CloudflareTunnelConfigTests(unittest.TestCase):
     def test_forgejo_ingress_routes_to_cluster_service(self):
         route, catch_all = FORGEJO_TUNNEL_CONFIG["ingresses"]
 
-        self.assertEqual(route["hostname"], "forgejo.app.fieldsofbears.com")
+        self.assertEqual(route["hostname"], "forgejo.fieldsofbears.com")
         self.assertEqual(
             route["service"],
             "https://forgejo-https.forgejo.svc.cluster.local:443",

@@ -21,13 +21,13 @@ The current Argo CD route preserves `argocd.fieldsofbears.com` and points to `ht
 
 ### Forgejo tunnel bootstrap
 
-Pulumi creates the new `faerun-forgejo` Cloudflare-managed tunnel, its HTTPS ingress configuration, a `forgejo-tunnel` Secure Note in the `Homelab` 1Password vault, and a Cloudflare Access application for `forgejo.app.fieldsofbears.com`. The note contains a concealed `json` field in a `credentials` section; the field value is the cloudflared `credentials.json` content and is marked secret in Pulumi state. The Access application attaches the existing reusable `AWS` policy by ID; Pulumi stops if there is not exactly one such policy. The 1Password provider uses the service account token from the existing `faerun/1password` ESC environment. Review `task pulumi:preview` before applying.
+Pulumi creates the new `faerun-forgejo` Cloudflare-managed tunnel, its HTTPS ingress configuration, a `forgejo-tunnel` Secure Note in the `Homelab` 1Password vault, and a Cloudflare Access application for `forgejo.fieldsofbears.com`. The note contains a concealed `json` field in a `credentials` section; the field value is the cloudflared `credentials.json` content and is marked secret in Pulumi state. The Access application attaches the existing reusable `AWS` policy by ID; Pulumi stops if there is not exactly one such policy. The 1Password provider uses the service account token from the existing `faerun/1password` ESC environment. Review `task pulumi:preview` before applying.
 
 Tunnel creation, remote ingress configuration, and 1Password credential storage are encapsulated in the reusable `CloudflareTunnel` component. Child resource aliases preserve the original Forgejo tunnel/config/item URNs during this refactor.
 
 The Forgejo Kubernetes `ExternalSecret` reference remains a separate follow-up; after this item exists, point it at `forgejo-tunnel` and the `credentials.json` field path.
 
-The Pulumi config registers the `forgejo.app.fieldsofbears.com` ingress, but does not create its DNS CNAME. DNS remains a separate action because the current Cloudflare stack configuration only documents Tunnel permissions; managing the zone record also requires the zone ID and DNS write permission. The provider also warns that the tunnel-config resource cannot be destroyed through its API; treat the configuration as persistent and review manual cleanup before retiring it.
+The Pulumi config registers the `forgejo.fieldsofbears.com` ingress, but does not create its DNS CNAME. DNS remains a separate action because the current Cloudflare stack configuration only documents Tunnel permissions; managing the zone record also requires the zone ID and DNS write permission. The provider also warns that the tunnel-config resource cannot be destroyed through its API; treat the configuration as persistent and review manual cleanup before retiring it.
 
 ### Required stack configuration
 
