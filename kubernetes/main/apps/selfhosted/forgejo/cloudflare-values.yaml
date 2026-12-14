@@ -6,7 +6,7 @@ cloudflare:
   secretName: "forgejo-tunnel-credentials"
   tunnelName: "faerun-forgejo"
   ingress:
-    - hostname: "forgejo.app.fieldsofbears.com"
+    - hostname: "forgejo.fieldsofbears.com"
       service: "https://forgejo-https.forgejo.svc.cluster.local:443"
       originRequest:
         originServerName: "forgejo.internal.stoneydavis.com"

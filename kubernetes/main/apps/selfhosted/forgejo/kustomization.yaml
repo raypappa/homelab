@@ -21,9 +21,9 @@ configMapGenerator:
     options:
       disableNameSuffixHash: true
 resources:
-  - ./namespace.yaml
-  - ./forgejo-https-service.yaml
-  - ./internal-certificate.yaml
-  - ./external-secret.yaml
-  - ./tailscale-external-secret.yaml
-  - ./tailscale-serve-config.yaml
+  - ./base/namespace.yaml
+  - ./base/forgejo-https-service.yaml
+  - ./base/internal-certificate.yaml
+  - ./base/external-secret.yaml
+  - ./base/tailscale-external-secret.yaml
+  - ./base/tailscale-serve-config.yaml
