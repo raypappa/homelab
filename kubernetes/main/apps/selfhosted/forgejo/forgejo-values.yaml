@@ -46,7 +46,7 @@ gitea:
     server:
       SSH_PORT: 222
       SSH_DOMAIN: forgejo-ssh.internal.stoneydavis.com
-      ROOT_URL: https://gitea.app.fieldsofbears.com
+      ROOT_URL: https://forgejo.app.fieldsofbears.com
     repository:
       DEFAULT_BRANCH: main
       DEFAULT_PRIVATE: true
@@ -147,16 +147,8 @@ persistence:
   claimName: gitea-config
 service:
   http:
-    type: LoadBalancer
-    port: 80
-    externalTrafficPolicy: Cluster
-    annotations:
-      metallb.universe.tf/address-pool: metalpool
-      external-dns.kubernetes.io/hostname: forgejo.internal.stoneydavis.com
-      external-dns.kubernetes.io/ttl: "1800"
-      external-dns.kubernetes.io/webhook-comment: "k8s_managed"
-      external-dns.kubernetes.io/webhook-match-subdomain: "true"
-      external-dns.kubernetes.io/webhook-disabled: "false"
+    type: ClusterIP
+    port: 3000
   ssh:
     type: LoadBalancer
     annotations:
@@ -221,6 +213,53 @@ extraContainers:
       - name: tailscale-serve-config
         mountPath: /etc/tailscale
         readOnly: true
+  - name: tls-proxy
+    # renovate: datasource=docker depName=docker.io/nginx/nginx-unprivileged
+    image: docker.io/nginx/nginx-unprivileged:1.31.10@sha256:ea4fd7ab5a8dc6348c18240bd3546f355f8373cd8f112580f7d8bd8ff5a74772
+    imagePullPolicy: IfNotPresent
+    ports:
+      - name: https
+        containerPort: 8443
+    securityContext:
+      allowPrivilegeEscalation: false
+      capabilities:
+        drop:
+          - ALL
+      readOnlyRootFilesystem: true
+      runAsGroup: 101
+      runAsNonRoot: true
+      runAsUser: 101
+      seccompProfile:
+        type: RuntimeDefault
+    livenessProbe:
+      httpGet:
+        path: /healthz
+        port: 8443
+        scheme: HTTPS
+      periodSeconds: 20
+    readinessProbe:
+      httpGet:
+        path: /healthz
+        port: 8443
+        scheme: HTTPS
+      periodSeconds: 10
+    resources:
+      requests:
+        cpu: 10m
+        memory: 16Mi
+      limits:
+        cpu: 100m
+        memory: 64Mi
+    volumeMounts:
+      - name: forgejo-tls-proxy-config
+        mountPath: /etc/nginx/conf.d/default.conf
+        subPath: default.conf
+        readOnly: true
+      - name: forgejo-internal-tls
+        mountPath: /etc/nginx/certs
+        readOnly: true
+      - name: forgejo-tls-proxy-tmp
+        mountPath: /tmp
 extraVolumes:
   - name: tailscale-state
     emptyDir:
@@ -228,3 +267,12 @@ extraVolumes:
   - name: tailscale-serve-config
     configMap:
       name: tailscale-serve
+  - name: forgejo-tls-proxy-config
+    configMap:
+      name: forgejo-tls-proxy-config
+  - name: forgejo-internal-tls
+    secret:
+      secretName: forgejo-internal-stoneydavis-com-tls
+  - name: forgejo-tls-proxy-tmp
+    emptyDir:
+      sizeLimit: 64Mi

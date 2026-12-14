@@ -14,8 +14,15 @@ helmCharts:
     #   releaseName: forgejo
     #   namespace: forgejo
     #   valuesFile: cloudflare-values.yaml
+configMapGenerator:
+  - name: forgejo-tls-proxy-config
+    files:
+      - default.conf=tls-proxy.conf
+    options:
+      disableNameSuffixHash: true
 resources:
   - ./namespace.yaml
+  - ./forgejo-https-service.yaml
   - ./internal-certificate.yaml
   - ./external-secret.yaml
   - ./tailscale-external-secret.yaml
