@@ -531,6 +531,7 @@ dependencies = [
     { name = "pulumi" },
     { name = "pulumi-aws" },
     { name = "pulumi-cloudflare" },
+    { name = "pulumi-onepassword" },
     { name = "pulumi-std" },
 ]
 
@@ -539,6 +540,7 @@ requires-dist = [
     { name = "pulumi", specifier = ">=3.0.0,<4.0.0" },
     { name = "pulumi-aws", specifier = ">=7.0.0,<8.0.0" },
     { name = "pulumi-cloudflare", specifier = ">=6.24.0,<7" },
+    { name = "pulumi-onepassword", specifier = ">=1.2.1,<2.0.0" },
     { name = "pulumi-std", specifier = ">=2.2.0" },
 ]
 
@@ -970,6 +972,15 @@ wheels = [
 ]
 
 [[package]]
+name = "parver"
+version = "1.0.1.post0"
+source = { registry = "https://pypi.org/simple" }
+sdist = { url = "https://files.pythonhosted.org/packages/9a/63/fe1b2d9f19ce47e4a0da6d33ea19a20d7bd1632da432d8e32b20724c741a/parver-1.0.1.post0.tar.gz", hash = "sha256:1bfb9c3f13d5daccaa10eb605679b5dbd4bf2e15b4f5fa1bdf178c5c3f065a2c", size = 105980, upload-time = "2026-07-30T12:32:19.754Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/8b/ad/92776e7199caee67944945fb2c3988443060d318782d8c25d9bb9f8d235d/parver-1.0.1.post0-py3-none-any.whl", hash = "sha256:81f5cbe349da9939749ece40b70ef97b94a346f750750ed49f3ebbf1a40f1195", size = 20853, upload-time = "2026-07-30T12:32:18.289Z" },
+]
+
+[[package]]
 name = "pathspec"
 version = "1.1.1"
 source = { registry = "https://pypi.org/simple" }
@@ -1122,6 +1133,17 @@ sdist = { url = "https://files.pythonhosted.org/packages/90/56/a4353cbeaa723bb68
 wheels = [
     { url = "https://files.pythonhosted.org/packages/51/a3/7f3e037ae522c4f4713239b9ebdc63939cb91d4906bf5f3c6930785c0f52/pulumi_cloudflare-6.24.0-py3-none-any.whl", hash = "sha256:9c8f3b5884bd81808f76166ad8f301dab3ab2705feb50bbe3bab38a727a81a67", size = 3344440, upload-time = "2026-11-12T07:45:08.593Z" },
 ]
+
+[[package]]
+name = "pulumi-onepassword"
+version = "1.2.1"
+source = { registry = "https://pypi.org/simple" }
+dependencies = [
+    { name = "parver" },
+    { name = "pulumi" },
+    { name = "semver" },
+]
+sdist = { url = "https://files.pythonhosted.org/packages/f9/48/63f1303401227fc949e4761d0e2ef4da1341cb98b3f996285d848c0a90c4/pulumi_onepassword-1.2.1.tar.gz", hash = "sha256:df3846b66e0e3a392015489d022f98ede52b979897743a0cebce4c0a4cbb2808", size = 18665, upload-time = "2026-10-22T21:49:10.867Z" }
 
 [[package]]
 name = "pulumi-std"

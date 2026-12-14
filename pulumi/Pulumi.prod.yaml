@@ -5,6 +5,7 @@ environment:
   values:
     pulumiConfig:
       "cloudflare:apiToken": ${1password.cloudflare_api_token}
+      "onepassword:serviceAccountToken": ${1passwordToken}
       cloudflare_tunnels:
         accountId: ${1password.cloudflare_account_id}
         argocd:

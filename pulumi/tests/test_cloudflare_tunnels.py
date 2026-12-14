@@ -5,6 +5,7 @@ import unittest
 from stacks.cloudflare_tunnels import (
     FORGEJO_TUNNEL_CONFIG,
     REMOTE_TUNNELS,
+    access_policy_id_by_name,
     tunnel_identifiers,
     tunnel_credentials_json_from_token,
     validate_tunnel_config,
@@ -51,8 +52,13 @@ class CloudflareTunnelConfigTests(unittest.TestCase):
         self.assertEqual(route["hostname"], "forgejo.app.fieldsofbears.com")
         self.assertEqual(
             route["service"],
-            "http://forgejo-http.forgejo.svc.cluster.local:80",
+            "https://forgejo-https.forgejo.svc.cluster.local:443",
         )
+        self.assertEqual(
+            route["origin_request"]["origin_server_name"],
+            "forgejo.internal.stoneydavis.com",
+        )
+        self.assertFalse(route["origin_request"]["no_tls_verify"])
         self.assertEqual(catch_all, {"service": "http_status:404"})
         validate_tunnel_config("forgejo", FORGEJO_TUNNEL_CONFIG)
 
@@ -74,6 +80,37 @@ class CloudflareTunnelConfigTests(unittest.TestCase):
 
         with self.assertRaisesRegex(ValueError, "missing credential fields"):
             tunnel_credentials_json_from_token(token)
+
+    def test_access_policy_lookup_returns_the_named_reusable_policy(self):
+        policy = type(
+            "Policy",
+            (),
+            {"name": "AWS", "id": "policy-id", "reusable": True},
+        )()
+
+        self.assertEqual(access_policy_id_by_name([policy], "AWS"), "policy-id")
+
+    def test_access_policy_lookup_rejects_missing_or_ambiguous_names(self):
+        policy = type(
+            "Policy",
+            (),
+            {"name": "AWS", "id": "policy-id", "reusable": True},
+        )()
+
+        with self.assertRaisesRegex(ValueError, "found 0"):
+            access_policy_id_by_name([], "AWS")
+        with self.assertRaisesRegex(ValueError, "found 2"):
+            access_policy_id_by_name([policy, policy], "AWS")
+
+    def test_access_policy_lookup_rejects_non_reusable_policy(self):
+        policy = type(
+            "Policy",
+            (),
+            {"name": "AWS", "id": "policy-id", "reusable": False},
+        )()
+
+        with self.assertRaisesRegex(ValueError, "not reusable"):
+            access_policy_id_by_name([policy], "AWS")
 
     def test_tunnel_config_allows_top_level_origin_request_and_path_route(self):
         config = {

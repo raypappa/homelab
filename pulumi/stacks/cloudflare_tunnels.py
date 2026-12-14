@@ -9,6 +9,7 @@ import binascii
 import json
 
 import pulumi_cloudflare as cloudflare
+import pulumi_onepassword as onepassword
 
 import pulumi
 
@@ -40,7 +41,11 @@ FORGEJO_TUNNEL_CONFIG = {
     "ingresses": [
         {
             "hostname": "forgejo.app.fieldsofbears.com",
-            "service": "http://forgejo-http.forgejo.svc.cluster.local:80",
+            "service": "https://forgejo-https.forgejo.svc.cluster.local:443",
+            "origin_request": {
+                "origin_server_name": "forgejo.internal.stoneydavis.com",
+                "no_tls_verify": False,
+            },
         },
         {"service": "http_status:404"},
     ],
@@ -103,6 +108,19 @@ def tunnel_credentials_json_from_token(token: str) -> str:
     )
 
 
+def access_policy_id_by_name(policies: list, policy_name: str) -> str:
+    """Resolve one existing reusable Access policy by its exact name."""
+    matches = [policy for policy in policies if policy.name == policy_name]
+    if len(matches) != 1:
+        raise ValueError(
+            f"Expected exactly one reusable Cloudflare Access policy "
+            f"named {policy_name!r}; found {len(matches)}"
+        )
+    if not matches[0].reusable:
+        raise ValueError(f"Cloudflare Access policy {policy_name!r} is not reusable")
+    return matches[0].id
+
+
 def register_cloudflare_tunnel_configs() -> None:
     """Adopt and manage the declared Cloudflare dashboard tunnel configs."""
     config = pulumi.Config()
@@ -124,7 +142,7 @@ def register_cloudflare_tunnel_configs() -> None:
 
 
 def register_forgejo_tunnel() -> None:
-    """Create the Forgejo tunnel and export its credentials as a Pulumi secret."""
+    """Create the Forgejo tunnel and save its credentials in 1Password."""
     config = pulumi.Config()
     tunnel_config = config.require_object("cloudflare_tunnels")
     account_id = tunnel_config["accountId"]
@@ -151,8 +169,51 @@ def register_forgejo_tunnel() -> None:
         lambda value: tunnel_credentials_json_from_token(value.token)
     )
 
-    pulumi.export("forgejo_tunnel_id", tunnel.id)
-    pulumi.export(
-        "forgejo_tunnel_credentials_json",
-        pulumi.Output.secret(credentials),
+    credentials_item = onepassword.Item(
+        "forgejo-tunnel-credentials",
+        category="secure_note",
+        title="forgejo-tunnel",
+        vault=onepassword.get_vault_output(name="Homelab").uuid,
+        sections=[
+            {
+                "label": "credentials",
+                "fields": [
+                    {
+                        "label": "json",
+                        "type": "CONCEALED",
+                        "value": pulumi.Output.secret(credentials),
+                    }
+                ],
+            }
+        ],
     )
+
+    access_policies = cloudflare.get_zero_trust_access_policies_output(
+        account_id=account_id,
+    )
+    aws_policy_id = access_policies.apply(
+        lambda result: access_policy_id_by_name(result.results, "AWS")
+    )
+    access_application = cloudflare.ZeroTrustAccessApplication(
+        "forgejo-access-application",
+        account_id=account_id,
+        name="Forgejo",
+        type="self_hosted",
+        domain="forgejo.app.fieldsofbears.com",
+        destinations=[
+            {
+                "type": "public",
+                "uri": "forgejo.app.fieldsofbears.com",
+            }
+        ],
+        policies=[
+            {
+                "id": aws_policy_id,
+                "precedence": 1,
+            }
+        ],
+    )
+
+    pulumi.export("forgejo_tunnel_id", tunnel.id)
+    pulumi.export("forgejo_tunnel_credentials_item_uuid", credentials_item.uuid)
+    pulumi.export("forgejo_access_application_id", access_application.id)
