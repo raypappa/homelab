@@ -7,4 +7,7 @@ cloudflare:
   tunnelName: "faerun-stirling-pdf"
   ingress:
     - hostname: "stirling.fieldsofbears.com"
-      service: "http://stirling-pdf-stirling-pdf-chart.stirling-pdf.svc.cluster.local:8080"
+      service: "https://stirling-pdf-lan-proxy.stirling-pdf.svc.cluster.local:443"
+      originRequest:
+        originServerName: "stirling-pdf.internal.stoneydavis.com"
+        noTLSVerify: false
