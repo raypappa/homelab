@@ -12,7 +12,7 @@ helmCharts:
   - name: cloudflare-tunnel
     repo: https://cloudflare.github.io/helm-charts
     version: 0.3.2
-    releaseName: homepage
+    releaseName: ollama-tunnel
     namespace: ollama
     valuesFile: cloudflare-values.yaml
   - name: app-template
@@ -31,3 +31,8 @@ configMapGenerator:
 resources:
   - ./internal-certificate.yaml
   - ./external-secret.yaml
+  - ./volsync-external-secret.yaml
+  - ./volsync-replication-source.yaml
+  - ./volsync-replication-destination.yaml
+  - ./pvc/open-webui.yaml
+  - ./pvc/pipelines.yaml
