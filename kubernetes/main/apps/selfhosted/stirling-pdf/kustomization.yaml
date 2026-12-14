@@ -8,6 +8,7 @@ helmCharts:
     version: 4.0.0
     namespace: stirling-pdf
     releaseName: stirling-pdf
+    valuesFile: stirling-pdf-values.yaml
   - name: cloudflare-tunnel
     repo: https://cloudflare.github.io/helm-charts
     version: 0.3.2
