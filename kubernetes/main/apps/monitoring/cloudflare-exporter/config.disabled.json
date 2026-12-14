@@ -1,6 +1,7 @@
 {
   "destNamespace": "monitoring",
   "appName": "cloudflare-exporter",
+  "project": "platform",
   "serverSideApply": false,
   "ignoreDifferences": [],
   "group": "monitoring",
