@@ -11,5 +11,4 @@ helmCharts:
     namespace: headlamp
     valuesFile: values.yaml
 resources:
-  - ./tailscale-external-secret.yaml
-  - ./tailscale-serve-config.yaml
+  - ./base
