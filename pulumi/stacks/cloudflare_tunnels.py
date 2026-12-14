@@ -121,6 +121,80 @@ def access_policy_id_by_name(policies: list, policy_name: str) -> str:
     return matches[0].id
 
 
+class CloudflareTunnel(pulumi.ComponentResource):
+    """Create a remote Cloudflare tunnel, its config, and a 1Password credential item."""
+
+    tunnel_id: pulumi.Output
+    credentials_item_uuid: pulumi.Output
+
+    def __init__(
+        self,
+        name: str,
+        account_id: pulumi.Input[str],
+        tunnel_name: str,
+        config: dict,
+        credentials_vault: str = "Homelab",
+        opts: pulumi.ResourceOptions = None,
+    ) -> None:
+        super().__init__("faerun:cloudflare:CloudflareTunnel", name, None, opts)
+        validate_tunnel_config(tunnel_name, config)
+
+        # These resources were originally registered at the stack root. Keep
+        # their old URNs so this component refactor adopts existing state.
+        root_alias = [pulumi.Alias(parent=pulumi.ROOT_STACK_RESOURCE)]
+        tunnel = cloudflare.ZeroTrustTunnelCloudflared(
+            f"{tunnel_name}-tunnel",
+            account_id=account_id,
+            name=tunnel_name,
+            config_src="cloudflare",
+            opts=pulumi.ResourceOptions(parent=self, aliases=root_alias),
+        )
+        cloudflare.ZeroTrustTunnelCloudflaredConfig(
+            f"{tunnel_name}-tunnel-config",
+            account_id=account_id,
+            tunnel_id=tunnel.id,
+            source="cloudflare",
+            config=config,
+            opts=pulumi.ResourceOptions(parent=self, aliases=root_alias),
+        )
+
+        tunnel_token = cloudflare.get_zero_trust_tunnel_cloudflared_token_output(
+            account_id=account_id,
+            tunnel_id=tunnel.id,
+        )
+        credentials = tunnel_token.apply(
+            lambda value: tunnel_credentials_json_from_token(value.token)
+        )
+        credentials_item = onepassword.Item(
+            f"{name}-tunnel-credentials",
+            category="secure_note",
+            title=f"{name}-tunnel",
+            vault=onepassword.get_vault_output(name=credentials_vault).uuid,
+            sections=[
+                {
+                    "label": "credentials",
+                    "fields": [
+                        {
+                            "label": "json",
+                            "type": "CONCEALED",
+                            "value": pulumi.Output.secret(credentials),
+                        }
+                    ],
+                }
+            ],
+            opts=pulumi.ResourceOptions(parent=self, aliases=root_alias),
+        )
+
+        self.tunnel_id = tunnel.id
+        self.credentials_item_uuid = credentials_item.uuid
+        self.register_outputs(
+            {
+                "tunnel_id": self.tunnel_id,
+                "credentials_item_uuid": self.credentials_item_uuid,
+            }
+        )
+
+
 def register_cloudflare_tunnel_configs() -> None:
     """Adopt and manage the declared Cloudflare dashboard tunnel configs."""
     config = pulumi.Config()
@@ -146,46 +220,12 @@ def register_forgejo_tunnel() -> None:
     config = pulumi.Config()
     tunnel_config = config.require_object("cloudflare_tunnels")
     account_id = tunnel_config["accountId"]
-    validate_tunnel_config("forgejo", FORGEJO_TUNNEL_CONFIG)
 
-    tunnel = cloudflare.ZeroTrustTunnelCloudflared(
-        "faerun-forgejo-tunnel",
+    tunnel = CloudflareTunnel(
+        "forgejo",
         account_id=account_id,
-        name="faerun-forgejo",
-        config_src="cloudflare",
-    )
-    cloudflare.ZeroTrustTunnelCloudflaredConfig(
-        "faerun-forgejo-tunnel-config",
-        account_id=account_id,
-        tunnel_id=tunnel.id,
-        source="cloudflare",
+        tunnel_name="faerun-forgejo",
         config=FORGEJO_TUNNEL_CONFIG,
-    )
-    token = cloudflare.get_zero_trust_tunnel_cloudflared_token_output(
-        account_id=account_id,
-        tunnel_id=tunnel.id,
-    )
-    credentials = token.apply(
-        lambda value: tunnel_credentials_json_from_token(value.token)
-    )
-
-    credentials_item = onepassword.Item(
-        "forgejo-tunnel-credentials",
-        category="secure_note",
-        title="forgejo-tunnel",
-        vault=onepassword.get_vault_output(name="Homelab").uuid,
-        sections=[
-            {
-                "label": "credentials",
-                "fields": [
-                    {
-                        "label": "json",
-                        "type": "CONCEALED",
-                        "value": pulumi.Output.secret(credentials),
-                    }
-                ],
-            }
-        ],
     )
 
     access_policies = cloudflare.get_zero_trust_access_policies_output(
@@ -214,6 +254,9 @@ def register_forgejo_tunnel() -> None:
         ],
     )
 
-    pulumi.export("forgejo_tunnel_id", tunnel.id)
-    pulumi.export("forgejo_tunnel_credentials_item_uuid", credentials_item.uuid)
+    pulumi.export("forgejo_tunnel_id", tunnel.tunnel_id)
+    pulumi.export(
+        "forgejo_tunnel_credentials_item_uuid",
+        tunnel.credentials_item_uuid,
+    )
     pulumi.export("forgejo_access_application_id", access_application.id)
