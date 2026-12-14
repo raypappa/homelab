@@ -2,7 +2,6 @@
 
 ## Deploy
 
-1. [gitea](https://github.com/elcattivo66/home-ops/blob/main/kubernetes/main/apps/default/gitea/app/helmrelease.yaml)
 1. kubernetes-dashboard
 1. [it-tools](https://github.com/CorentinTh/it-tools?tab=readme-ov-file) [it-tools helm release](https://github.com/ahinko/home-ops/blob/main/kubernetes/main/apps/dev/it-tools/app/helm-release.yaml)
 1. [coder](https://coder.com/docs/install/kubernetes)

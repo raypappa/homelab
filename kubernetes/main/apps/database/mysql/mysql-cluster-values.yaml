@@ -3,8 +3,5 @@ credentials:
   root:
     user: root
     host: "%"
-  gitea:
-    user: gitea
-    host: "%"
 tls:
   useSelfSigned: false
