@@ -104,9 +104,68 @@ spec:
               volumeMounts:
                 - name: grafana-plugins
                   mountPath: /var/lib/grafana/plugins
+            - name: tailscale
+              image: ghcr.io/tailscale/tailscale:v1.102.2
+              imagePullPolicy: IfNotPresent
+              env:
+                - name: TS_AUTHKEY
+                  valueFrom:
+                    secretKeyRef:
+                      name: tailscale-auth
+                      key: TS_AUTHKEY
+                - name: TS_EXTRA_ARGS
+                  value: "--login-server=https://weasel.stoneydavis.com --hostname=grafana"
+                - name: TS_KUBE_SECRET
+                  value: ""
+                - name: TS_USERSPACE
+                  value: "true"
+                - name: TS_STATE_DIR
+                  value: /tmp/tailscale/state
+                - name: TS_SOCKET
+                  value: /tmp/tailscale/run/tailscaled.sock
+                - name: TS_SERVE_CONFIG
+                  value: /etc/tailscale/serve-config.json
+              securityContext:
+                allowPrivilegeEscalation: false
+                capabilities:
+                  drop:
+                    - ALL
+                readOnlyRootFilesystem: false
+                runAsGroup: 10001
+                runAsNonRoot: true
+                runAsUser: 10001
+                seccompProfile:
+                  type: RuntimeDefault
+              volumeMounts:
+                - name: tailscale-state
+                  mountPath: /tmp/tailscale
+                - name: tailscale-serve-config
+                  mountPath: /etc/tailscale
+                  readOnly: true
           volumes:
             - name: grafana-plugins
               emptyDir: {}
+            - name: tailscale-state
+              emptyDir:
+                sizeLimit: 128Mi
+            - name: tailscale-serve-config
+              configMap:
+                name: tailscale-serve
+          securityContext:
+            fsGroup: 10001
   service:
+    metadata:
+      annotations:
+        metallb.io/address-pool: metalpool
+        external-dns.kubernetes.io/hostname: grafana.internal.stoneydavis.com
+        external-dns.kubernetes.io/ttl: "1800"
+        external-dns.kubernetes.io/webhook-comment: "k8s_managed"
+        external-dns.kubernetes.io/webhook-match-subdomain: "true"
+        external-dns.kubernetes.io/webhook-disabled: "false"
     spec:
-      type: ClusterIP
+      ports:
+        - name: http
+          port: 80
+          protocol: TCP
+          targetPort: 3000
+      type: LoadBalancer

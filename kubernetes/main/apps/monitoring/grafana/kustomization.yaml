@@ -5,6 +5,8 @@ kind: Kustomization
 namespace: monitoring
 resources:
   - ./externalsecret.yaml
+  - ./tailscale-external-secret.yaml
+  - ./tailscale-serve-config.yaml
   - grafana.yaml
   - datasources.yaml
   - dashboard
