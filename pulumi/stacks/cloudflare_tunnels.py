@@ -13,6 +13,20 @@ import pulumi_onepassword as onepassword
 
 import pulumi
 
+FORGEJO_TUNNEL_CONFIG = {
+    "ingresses": [
+        {
+            "hostname": "forgejo.fieldsofbears.com",
+            "service": "https://forgejo-https.forgejo.svc.cluster.local:443",
+            "origin_request": {
+                "origin_server_name": "forgejo.internal.stoneydavis.com",
+                "no_tls_verify": False,
+            },
+        },
+        {"service": "http_status:404"},
+    ],
+}
+
 # Add tunnels incrementally after reviewing their complete live API config.
 # The provider config below can also include top-level ``origin_request``.
 # Cloudflare v6.24.0 does not model the API's ``warp-routing`` field. The
@@ -20,6 +34,10 @@ import pulumi
 # the provider can represent that setting.
 REMOTE_TUNNELS = {
     "argocd": {
+        "mode": "import",
+        "tunnel_name": "faerun-argocd",
+        "config_resource_name": "argocd-cloudflare-tunnel-config",
+        "config_key": "argocd",
         "config": {
             "ingresses": [
                 {
@@ -34,21 +52,20 @@ REMOTE_TUNNELS = {
             ],
         },
         "observed_unsupported_config": {"warp-routing": {"enabled": False}},
+        "export_credentials": False,
     },
-}
-
-FORGEJO_TUNNEL_CONFIG = {
-    "ingresses": [
-        {
-            "hostname": "forgejo.fieldsofbears.com",
-            "service": "https://forgejo-https.forgejo.svc.cluster.local:443",
-            "origin_request": {
-                "origin_server_name": "forgejo.internal.stoneydavis.com",
-                "no_tls_verify": False,
-            },
+    "forgejo": {
+        "mode": "create",
+        "tunnel_name": "faerun-forgejo",
+        "config_resource_name": "faerun-forgejo-tunnel-config",
+        "config": FORGEJO_TUNNEL_CONFIG,
+        "export_credentials": True,
+        "access_application": {
+            "name": "Forgejo",
+            "domain": "forgejo.fieldsofbears.com",
+            "policy_name": "AWS",
         },
-        {"service": "http_status:404"},
-    ],
+    },
 }
 
 
@@ -75,10 +92,10 @@ def validate_tunnel_config(tunnel_name: str, config: dict) -> None:
         )
 
 
-def tunnel_identifiers(tunnel_name: str, config: dict) -> tuple[str, str]:
-    """Read the account and tunnel IDs from the tunnel-specific config object."""
+def tunnel_identifiers(tunnel_name: str, config: dict) -> tuple[str, str | None]:
+    """Read account and optional import tunnel IDs from stack config."""
     account_id = config["accountId"]
-    tunnel_id = config[tunnel_name]["tunnelId"]
+    tunnel_id = config.get(tunnel_name, {}).get("tunnelId")
     return account_id, tunnel_id
 
 
@@ -121,72 +138,136 @@ def access_policy_id_by_name(policies: list, policy_name: str) -> str:
     return matches[0].id
 
 
-class CloudflareTunnel(pulumi.ComponentResource):
-    """Create a remote Cloudflare tunnel, its config, and a 1Password credential item."""
+def tunnel_credentials_item_args(
+    title: str,
+    vault: pulumi.Input[str],
+    credentials: pulumi.Input[str],
+) -> dict:
+    """Build Secure Note fields; callers must pass the credentials as a secret."""
+    return {
+        "category": "secure_note",
+        "title": title,
+        "vault": vault,
+        "sections": [
+            {
+                "label": "credentials",
+                "fields": [
+                    {
+                        "label": "json",
+                        "type": "CONCEALED",
+                        "value": credentials,
+                    }
+                ],
+            }
+        ],
+    }
+
+
+class CloudFlareTunnel(pulumi.ComponentResource):
+    """Import or create a remote tunnel, its config, and optional credentials note."""
 
     tunnel_id: pulumi.Output
-    credentials_item_uuid: pulumi.Output
+    credentials_item_uuid: pulumi.Output | None
 
     def __init__(
         self,
         name: str,
         account_id: pulumi.Input[str],
-        tunnel_name: str,
-        config: dict,
+        tunnel_spec: dict,
+        imported_tunnel_id: pulumi.Input[str] | None = None,
         credentials_vault: str = "Homelab",
         opts: pulumi.ResourceOptions = None,
     ) -> None:
-        super().__init__("faerun:cloudflare:CloudflareTunnel", name, None, opts)
-        validate_tunnel_config(tunnel_name, config)
+        opts = pulumi.ResourceOptions.merge(
+            opts,
+            pulumi.ResourceOptions(
+                aliases=[pulumi.Alias(parent=pulumi.ROOT_STACK_RESOURCE)]
+            ),
+        )
+        super().__init__("faerun:cloudflare:CloudflareTunnel", name, {}, opts)
+        tunnel_name = tunnel_spec["tunnel_name"]
+        tunnel_config = tunnel_spec["config"]
+        mode = tunnel_spec["mode"]
+        if mode not in {"create", "import"}:
+            raise ValueError(f"Tunnel {name!r} has unsupported mode {mode!r}")
+        if mode == "import" and not imported_tunnel_id:
+            raise ValueError(f"Tunnel {name!r} requires an imported tunnel ID")
+        validate_tunnel_config(name, tunnel_config)
 
         # These resources were originally registered at the stack root. Keep
         # their old URNs so this component refactor adopts existing state.
-        root_alias = [pulumi.Alias(parent=pulumi.ROOT_STACK_RESOURCE)]
-        tunnel = cloudflare.ZeroTrustTunnelCloudflared(
+        previous_component_urn = pulumi.create_urn(
+            name,
+            "faerun:cloudflare:CloudflareTunnel",
+            parent=pulumi.ROOT_STACK_RESOURCE,
+        )
+        child_aliases = [
+            pulumi.Alias(parent=previous_component_urn),
+            pulumi.Alias(parent=pulumi.ROOT_STACK_RESOURCE),
+        ]
+        tunnel_opts = pulumi.ResourceOptions(parent=self, aliases=child_aliases)
+        config_opts = pulumi.ResourceOptions(parent=self, aliases=child_aliases)
+        if mode == "import":
+            import_id = f"{account_id}/{imported_tunnel_id}"
+            tunnel_opts = pulumi.ResourceOptions(
+                parent=self,
+                aliases=child_aliases,
+                import_=import_id,
+            )
+            config_opts = pulumi.ResourceOptions(
+                parent=self,
+                aliases=child_aliases,
+                import_=import_id,
+            )
+
+        tunnel_resource = cloudflare.ZeroTrustTunnelCloudflared(
             f"{tunnel_name}-tunnel",
             account_id=account_id,
             name=tunnel_name,
             config_src="cloudflare",
-            opts=pulumi.ResourceOptions(parent=self, aliases=root_alias),
+            opts=tunnel_opts,
         )
         cloudflare.ZeroTrustTunnelCloudflaredConfig(
-            f"{tunnel_name}-tunnel-config",
+            tunnel_spec["config_resource_name"],
             account_id=account_id,
-            tunnel_id=tunnel.id,
+            tunnel_id=tunnel_resource.id,
             source="cloudflare",
-            config=config,
-            opts=pulumi.ResourceOptions(parent=self, aliases=root_alias),
+            config=tunnel_config,
+            opts=config_opts,
         )
 
-        tunnel_token = cloudflare.get_zero_trust_tunnel_cloudflared_token_output(
-            account_id=account_id,
-            tunnel_id=tunnel.id,
-        )
-        credentials = tunnel_token.apply(
-            lambda value: tunnel_credentials_json_from_token(value.token)
-        )
-        credentials_item = onepassword.Item(
-            f"{name}-tunnel-credentials",
-            category="secure_note",
-            title=f"{name}-tunnel",
-            vault=onepassword.get_vault_output(name=credentials_vault).uuid,
-            sections=[
-                {
-                    "label": "credentials",
-                    "fields": [
-                        {
-                            "label": "json",
-                            "type": "CONCEALED",
-                            "value": pulumi.Output.secret(credentials),
-                        }
+        self.tunnel_id = tunnel_resource.id
+        self.credentials_item_uuid = None
+        if tunnel_spec.get("export_credentials", False):
+            tunnel_token = cloudflare.get_zero_trust_tunnel_cloudflared_token_output(
+                account_id=account_id,
+                tunnel_id=tunnel_resource.id,
+            )
+            credentials = tunnel_token.apply(
+                lambda value: tunnel_credentials_json_from_token(value.token)
+            )
+            previous_component_urn = pulumi.create_urn(
+                name,
+                "faerun:cloudflare:CloudflareTunnel",
+                parent=pulumi.ROOT_STACK_RESOURCE,
+            )
+            credentials_item = onepassword.Item(
+                f"{name}-tunnel-credentials",
+                **tunnel_credentials_item_args(
+                    title=f"{name}-tunnel",
+                    vault=onepassword.get_vault_output(name=credentials_vault).uuid,
+                    credentials=pulumi.Output.secret(credentials),
+                ),
+                opts=pulumi.ResourceOptions(
+                    parent=self,
+                    aliases=[
+                        pulumi.Alias(parent=previous_component_urn),
+                        pulumi.Alias(parent=pulumi.ROOT_STACK_RESOURCE),
                     ],
-                }
-            ],
-            opts=pulumi.ResourceOptions(parent=self, aliases=root_alias),
-        )
+                ),
+            )
+            self.credentials_item_uuid = credentials_item.uuid
 
-        self.tunnel_id = tunnel.id
-        self.credentials_item_uuid = credentials_item.uuid
         self.register_outputs(
             {
                 "tunnel_id": self.tunnel_id,
@@ -195,68 +276,97 @@ class CloudflareTunnel(pulumi.ComponentResource):
         )
 
 
-def register_cloudflare_tunnel_configs() -> None:
-    """Adopt and manage the declared Cloudflare dashboard tunnel configs."""
-    config = pulumi.Config()
-    tunnel_configs = config.require_object("cloudflare_tunnels")
+class CloudflareTunnels(pulumi.ComponentResource):
+    """Create or import every declared remote tunnel and configure Access apps."""
 
-    for name, tunnel in REMOTE_TUNNELS.items():
-        account_id, tunnel_id = tunnel_identifiers(name, tunnel_configs)
-        tunnel_config = tunnel["config"]
-        validate_tunnel_config(name, tunnel_config)
+    def __init__(
+        self,
+        name: str,
+        credentials_vault: str = "Homelab",
+        opts: pulumi.ResourceOptions = None,
+    ) -> None:
+        super().__init__("faerun:cloudflare:CloudflareTunnels", name, {}, opts)
+        stack_config = pulumi.Config().require_object("cloudflare_tunnels")
+        account_id = stack_config["accountId"]
+        self.tunnels: dict[str, CloudFlareTunnel] = {}
+        self.access_applications: dict[str, cloudflare.ZeroTrustAccessApplication] = {}
 
-        cloudflare.ZeroTrustTunnelCloudflaredConfig(
-            f"{name}-cloudflare-tunnel-config",
-            account_id=account_id,
-            tunnel_id=tunnel_id,
-            source="cloudflare",
-            config=tunnel_config,
-            opts=pulumi.ResourceOptions(import_=f"{account_id}/{tunnel_id}"),
+        for tunnel_name, tunnel_config in REMOTE_TUNNELS.items():
+            _, imported_tunnel_id = tunnel_identifiers(
+                tunnel_config.get("config_key", tunnel_name),
+                stack_config,
+            )
+            tunnel = CloudFlareTunnel(
+                tunnel_name,
+                account_id=account_id,
+                tunnel_spec=tunnel_config,
+                imported_tunnel_id=imported_tunnel_id,
+                credentials_vault=credentials_vault,
+                opts=pulumi.ResourceOptions(parent=self),
+            )
+            self.tunnels[tunnel_name] = tunnel
+
+            access_config = tunnel_config.get("access_application")
+            if access_config:
+                policies = cloudflare.get_zero_trust_access_policies_output(
+                    account_id=account_id,
+                )
+                policy_name = access_config["policy_name"]
+                policy_id = policies.apply(
+                    lambda result, policy_name=policy_name: access_policy_id_by_name(
+                        result.results, policy_name
+                    )
+                )
+                access_opts = pulumi.ResourceOptions(
+                    parent=self,
+                    aliases=[
+                        pulumi.Alias(parent=pulumi.ROOT_STACK_RESOURCE),
+                    ],
+                )
+                application = cloudflare.ZeroTrustAccessApplication(
+                    f"{tunnel_name}-access-application",
+                    account_id=account_id,
+                    name=access_config["name"],
+                    type="self_hosted",
+                    domain=access_config["domain"],
+                    destinations=[
+                        {
+                            "type": "public",
+                            "uri": access_config["domain"],
+                        }
+                    ],
+                    policies=[
+                        {
+                            "id": policy_id,
+                            "precedence": 1,
+                        }
+                    ],
+                    opts=access_opts,
+                )
+                self.access_applications[tunnel_name] = application
+
+        self.register_outputs(
+            {
+                "tunnels": {
+                    tunnel_name: {
+                        "tunnel_id": tunnel.tunnel_id,
+                        "credentials_item_uuid": tunnel.credentials_item_uuid,
+                    }
+                    for tunnel_name, tunnel in self.tunnels.items()
+                },
+                "access_applications": {
+                    tunnel_name: application.id
+                    for tunnel_name, application in self.access_applications.items()
+                },
+            }
         )
 
-
-def register_forgejo_tunnel() -> None:
-    """Create the Forgejo tunnel and save its credentials in 1Password."""
-    config = pulumi.Config()
-    tunnel_config = config.require_object("cloudflare_tunnels")
-    account_id = tunnel_config["accountId"]
-
-    tunnel = CloudflareTunnel(
-        "forgejo",
-        account_id=account_id,
-        tunnel_name="faerun-forgejo",
-        config=FORGEJO_TUNNEL_CONFIG,
-    )
-
-    access_policies = cloudflare.get_zero_trust_access_policies_output(
-        account_id=account_id,
-    )
-    aws_policy_id = access_policies.apply(
-        lambda result: access_policy_id_by_name(result.results, "AWS")
-    )
-    access_application = cloudflare.ZeroTrustAccessApplication(
-        "forgejo-access-application",
-        account_id=account_id,
-        name="Forgejo",
-        type="self_hosted",
-        domain="forgejo.fieldsofbears.com",
-        destinations=[
-            {
-                "type": "public",
-                "uri": "forgejo.fieldsofbears.com",
-            }
-        ],
-        policies=[
-            {
-                "id": aws_policy_id,
-                "precedence": 1,
-            }
-        ],
-    )
-
-    pulumi.export("forgejo_tunnel_id", tunnel.tunnel_id)
-    pulumi.export(
-        "forgejo_tunnel_credentials_item_uuid",
-        tunnel.credentials_item_uuid,
-    )
-    pulumi.export("forgejo_access_application_id", access_application.id)
+        for tunnel_name, tunnel in self.tunnels.items():
+            pulumi.export(f"{tunnel_name}_tunnel_id", tunnel.tunnel_id)
+            if tunnel.credentials_item_uuid is not None:
+                pulumi.export(
+                    f"{tunnel_name}_tunnel_credentials_item_uuid",
+                    tunnel.credentials_item_uuid,
+                )
+        for tunnel_name, application in self.access_applications.items():
+            pulumi.export(f"{tunnel_name}_access_application_id", application.id)
