@@ -7,4 +7,4 @@ cloudflare:
   tunnelName: "faerun-ollama"
   ingress:
     - hostname: "ai.fieldsofbears.com"
-      service: "http://open-webui.ollama.svc.cluster.local:8080"
+      service: "http://open-webui.ollama.svc.cluster.local:80"
