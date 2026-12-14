@@ -1,6 +1,7 @@
 {
   "destNamespace": "it-tools",
   "appName": "it-tools",
+  "project": "workloads",
   "serverSideApply": false,
   "ignoreDifferences": [],
   "group": "selfhosted",
