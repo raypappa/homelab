@@ -133,3 +133,11 @@ persistence:
       it-tools:
         app:
           - path: /var/run
+  app-cache:
+    enabled: true
+    type: emptyDir
+    sizeLimit: 64Mi
+    advancedMounts:
+      it-tools:
+        app:
+          - path: /var/cache/nginx
