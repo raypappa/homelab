@@ -33,7 +33,7 @@ Observed toolchain and versions/config:
 - **uv** is the Python environment/dependency manager (`task configure:uv`, `uv sync --all-packages`).
 - **pnpm** is used for Node dependencies; workspace members are `.` and `cdk` (`pnpm-workspace.yaml`).
 - **Node/pnpm**:
-  - root `.mise.toml` installs `node = latest` and `pnpm = 10.30.2`
+  - root `mise.toml` installs `node = latest` and `pnpm = 10.30.2`
   - `cdk/package.json` additionally declares `node 24.7.0` and `pnpm 10.30.2`
 - **Python**:
   - root `pyproject.toml` requires `>=3.15,<3.16`
@@ -378,11 +378,11 @@ Always open a PR instead: `gh pr create -f`. Preferred merge command: `gh pr mer
 
 `scripts/setup-tunnel.sh` handles most tunnel setup steps, but **not** the Cloudflare Application creation (auth/authorization policy). The script also uses 1Password CLI (`op.exe`), so it assumes that tooling environment.
 
-### `.mise.toml` entries use the table form
+### `mise.toml` entries use the table form
 
-Every tool entry in `.mise.toml` is a `[tools.<name>]` table with a `version` field; do not introduce the bare short form (`name = "X.Y.Z"` at the top of `[tools]`). New tools added with `mise use` come out as the short form by default — convert to table form before committing, so subsequent `mise use` calls on the same tool preserve the form. The pre-existing `pulumi`, `taplo`, `fnox`, `age` entries were migrated from short to table form in the same change that introduced this rule; do not undo that.
+Every tool entry in `mise.toml` is a `[tools.<name>]` table with a `version` field; do not introduce the bare short form (`name = "X.Y.Z"` at the top of `[tools]`). New tools added with `mise use` come out as the short form by default — convert to table form before committing, so subsequent `mise use` calls on the same tool preserve the form. The pre-existing `pulumi`, `taplo`, `fnox`, `age` entries were migrated from short to table form in the same change that introduced this rule; do not undo that.
 
-### Adding a tool to `.mise.toml` requires a pinned version
+### Adding a tool to `mise.toml` requires a pinned version
 
 `[settings].pin = true` rejects `latest` and bare names without a version; CI fails the install step. Use `mise use pypi:foo` (or `mise use pypi:foo@latest` to be explicit) — under `pin = true`, mise resolves the current version and writes the pin into the config for you, so you do not have to look it up by hand. Follow the table-form rule above for the form of the new entry. Then run `mise trust` (first time only for new checkouts) and `mise lock` — `mise.lock` is committed.
 
@@ -390,7 +390,7 @@ Every tool entry in `.mise.toml` is a `[tools.<name>]` table with a `version` fi
 
 ### cspell flags new tool names
 
-The pre-commit `cspell` hook runs over `.mise.toml` and similar config. When adding a tool whose name is not in any of the `cspell` dictionaries (`@cspell/dict-*` plus the local `.cspell-dictionaries/*.txt`), add the bare term to `.cspell-dictionaries/homelab.txt` (one per line, sorted along with the other tool names near the bottom of the file). Run `pre-commit run --files <changed files>` to confirm before committing.
+The pre-commit `cspell` hook runs over `mise.toml` and similar config. When adding a tool whose name is not in any of the `cspell` dictionaries (`@cspell/dict-*` plus the local `.cspell-dictionaries/*.txt`), add the bare term to `.cspell-dictionaries/homelab.txt` (one per line, sorted along with the other tool names near the bottom of the file). Run `pre-commit run --files <changed files>` to confirm before committing.
 
 ### Topic branches live in worktrees, not the main checkout
 
