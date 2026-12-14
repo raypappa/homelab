@@ -20,8 +20,18 @@ namespace, also allow the named `Namespace` resource in
 Do not hand-edit `wave` values in `config.json`; the dependency graph script
 computes them from each app's `dependencies`.
 
+For internal DNS, annotate the app's Service or Ingress for External-DNS.
+External-DNS watches those resources, so consumers do not need an
+`external-dns` app dependency.
+
 Validate Kubernetes changes with:
 
 ```bash
 kustomize build --enable-helm kubernetes/main/apps/<category>/<app>
 ```
+
+## Repository tooling
+
+Tool entries in `mise.toml` use `[tools.<name>]` tables; follow that form when
+adding tools. If cspell flags a new tool name, add it to
+`.cspell-dictionaries/homelab.txt`.
