@@ -178,39 +178,45 @@ url_api = "https://api.github.com/repos/astral-sh/ruff/releases/assets/768307328
 provenance = "github-attestations"
 
 [[tools."github:darksworm/argonaut"]]
-version = "2.20.0"
+version = "2.20.1"
 backend = "github:darksworm/argonaut"
 unsupported_platforms = ["windows-x64"]
 
 [tools."github:darksworm/argonaut"."platforms.linux-arm64"]
-checksum = "sha256:52135b9e144d56d06b7705939e679b722bdf64c73a8b06ce12d449678f13c4c5"
-url = "https://github.com/darksworm/argonaut/releases/download/v2.20.0/argonaut-2.20.0-linux-arm64.tar.gz"
-url_api = "https://api.github.com/repos/darksworm/argonaut/releases/assets/585750729"
+checksum = "sha256:f10b4c17b1bbf7fdd244d06166a6e24fedf6a527588fcaf97f0493ebcab11d1f"
+checksum_source = "mise-versions"
+url = "https://github.com/darksworm/argonaut/releases/download/v2.20.1/argonaut-2.20.1-linux-arm64.tar.gz"
+url_api = "https://api.github.com/repos/darksworm/argonaut/releases/assets/866822837"
 
 [tools."github:darksworm/argonaut"."platforms.linux-arm64-musl"]
-checksum = "sha256:52135b9e144d56d06b7705939e679b722bdf64c73a8b06ce12d449678f13c4c5"
-url = "https://github.com/darksworm/argonaut/releases/download/v2.20.0/argonaut-2.20.0-linux-arm64.tar.gz"
-url_api = "https://api.github.com/repos/darksworm/argonaut/releases/assets/585750729"
+checksum = "sha256:f10b4c17b1bbf7fdd244d06166a6e24fedf6a527588fcaf97f0493ebcab11d1f"
+checksum_source = "mise-versions"
+url = "https://github.com/darksworm/argonaut/releases/download/v2.20.1/argonaut-2.20.1-linux-arm64.tar.gz"
+url_api = "https://api.github.com/repos/darksworm/argonaut/releases/assets/866822837"
 
 [tools."github:darksworm/argonaut"."platforms.linux-x64"]
-checksum = "sha256:ca0a9db61f5f9e6b8b03b2ddd556cecb74da8512cf6af3a4c2af7ce0d4ca4a8c"
-url = "https://github.com/darksworm/argonaut/releases/download/v2.20.0/argonaut-2.20.0-linux-amd64.tar.gz"
-url_api = "https://api.github.com/repos/darksworm/argonaut/releases/assets/585750728"
+checksum = "sha256:9b77ab3c823405bedea156c05de989468623f31e3940117a129087400edaba83"
+checksum_source = "mise-versions"
+url = "https://github.com/darksworm/argonaut/releases/download/v2.20.1/argonaut-2.20.1-linux-amd64.tar.gz"
+url_api = "https://api.github.com/repos/darksworm/argonaut/releases/assets/866822824"
 
 [tools."github:darksworm/argonaut"."platforms.linux-x64-musl"]
-checksum = "sha256:ca0a9db61f5f9e6b8b03b2ddd556cecb74da8512cf6af3a4c2af7ce0d4ca4a8c"
-url = "https://github.com/darksworm/argonaut/releases/download/v2.20.0/argonaut-2.20.0-linux-amd64.tar.gz"
-url_api = "https://api.github.com/repos/darksworm/argonaut/releases/assets/585750728"
+checksum = "sha256:9b77ab3c823405bedea156c05de989468623f31e3940117a129087400edaba83"
+checksum_source = "mise-versions"
+url = "https://github.com/darksworm/argonaut/releases/download/v2.20.1/argonaut-2.20.1-linux-amd64.tar.gz"
+url_api = "https://api.github.com/repos/darksworm/argonaut/releases/assets/866822824"
 
 [tools."github:darksworm/argonaut"."platforms.macos-arm64"]
-checksum = "sha256:d1c4ad691bd8f36481535fb19ed8a8365c7318b19cd1436a6dcd929a87d0589b"
-url = "https://github.com/darksworm/argonaut/releases/download/v2.20.0/argonaut-2.20.0-darwin-arm64.tar.gz"
-url_api = "https://api.github.com/repos/darksworm/argonaut/releases/assets/585750730"
+checksum = "sha256:d404efca5d9702cfc4b33b131937cad3f72a72704f007dfd8c4e4843a4959f86"
+checksum_source = "mise-versions"
+url = "https://github.com/darksworm/argonaut/releases/download/v2.20.1/argonaut-2.20.1-darwin-arm64.tar.gz"
+url_api = "https://api.github.com/repos/darksworm/argonaut/releases/assets/866822828"
 
 [tools."github:darksworm/argonaut"."platforms.macos-x64"]
-checksum = "sha256:d37651302554948836f3efd28bf8fb51d7cbceb54480a4ee9e68efa29517694f"
-url = "https://github.com/darksworm/argonaut/releases/download/v2.20.0/argonaut-2.20.0-darwin-amd64.tar.gz"
-url_api = "https://api.github.com/repos/darksworm/argonaut/releases/assets/585750732"
+checksum = "sha256:fa385a68fe8217144a1e8f13fa5467c01e8b54ccb30aca84cdff2cd9400930e3"
+checksum_source = "mise-versions"
+url = "https://github.com/darksworm/argonaut/releases/download/v2.20.1/argonaut-2.20.1-darwin-amd64.tar.gz"
+url_api = "https://api.github.com/repos/darksworm/argonaut/releases/assets/866822826"
 
 [[tools."github:derailed/k9s"]]
 version = "0.60.0"
