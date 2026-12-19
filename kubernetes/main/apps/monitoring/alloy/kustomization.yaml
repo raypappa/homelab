@@ -6,7 +6,7 @@ namespace: monitoring
 helmCharts:
   - name: alloy
     repo: https://grafana.github.io/helm-charts
-    version: 1.16.0
+    version: 1.16.1
     namespace: monitoring
     releaseName: alloy
     valuesFile: alloy-values.yaml
