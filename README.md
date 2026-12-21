@@ -169,6 +169,10 @@ task check
 uv run pre-commit run -a
 ```
 
+JSON, JSONC, and JSON5 files are formatted with dprint; run `dprint fmt` to
+format them and `dprint check` to verify formatting. Files with other
+extensions (for example `*.json.disabled`) are not included.
+
 ______________________________________________________________________
 
 ## Resources & Thanks

@@ -264,6 +264,52 @@ checksum_source = "mise-versions"
 url = "https://github.com/derailed/k9s/releases/download/v0.60.0/k9s_Windows_amd64.zip"
 url_api = "https://api.github.com/repos/derailed/k9s/releases/assets/841831083"
 
+[[tools."github:dprint/dprint"]]
+version = "0.67.1"
+backend = "github:dprint/dprint"
+
+[tools."github:dprint/dprint"."platforms.linux-arm64"]
+checksum = "sha256:dc0552cdc704d35a2e107ea6fcc4be29204f591186ac23db0b9c24c7c6e8addd"
+url = "https://github.com/dprint/dprint/releases/download/0.67.1/dprint-aarch64-unknown-linux-gnu.zip"
+url_api = "https://api.github.com/repos/dprint/dprint/releases/assets/872117670"
+provenance = "github-attestations"
+
+[tools."github:dprint/dprint"."platforms.linux-arm64-musl"]
+checksum = "sha256:5a6e9839d32578c2e723d847408343ca887c6c9795c7421b39384f9fe239112c"
+url = "https://github.com/dprint/dprint/releases/download/0.67.1/dprint-aarch64-unknown-linux-musl.zip"
+url_api = "https://api.github.com/repos/dprint/dprint/releases/assets/872117662"
+provenance = "github-attestations"
+
+[tools."github:dprint/dprint"."platforms.linux-x64"]
+checksum = "sha256:86871d5d944a9bd8d8827226ccf9620aa02c8e8165f98c1e6199a301ebb6e44b"
+url = "https://github.com/dprint/dprint/releases/download/0.67.1/dprint-x86_64-unknown-linux-gnu.zip"
+url_api = "https://api.github.com/repos/dprint/dprint/releases/assets/872117657"
+provenance = "github-attestations"
+
+[tools."github:dprint/dprint"."platforms.linux-x64-musl"]
+checksum = "sha256:a93bcc0748dbcbed274d123bbbee415247e06a118157963e54e069588ca8bbb0"
+url = "https://github.com/dprint/dprint/releases/download/0.67.1/dprint-x86_64-unknown-linux-musl.zip"
+url_api = "https://api.github.com/repos/dprint/dprint/releases/assets/872117673"
+provenance = "github-attestations"
+
+[tools."github:dprint/dprint"."platforms.macos-arm64"]
+checksum = "sha256:49ff75bcaf8060fe291b9b10cb96ccf1e1aacaaf91e3a6c532a37620b0ef3dba"
+url = "https://github.com/dprint/dprint/releases/download/0.67.1/dprint-aarch64-apple-darwin.zip"
+url_api = "https://api.github.com/repos/dprint/dprint/releases/assets/872117663"
+provenance = "github-attestations"
+
+[tools."github:dprint/dprint"."platforms.macos-x64"]
+checksum = "sha256:21e7ff13f76fd3655713705a5dbfd188b9bc45f998a274093c4f38e774c7e1b7"
+url = "https://github.com/dprint/dprint/releases/download/0.67.1/dprint-x86_64-apple-darwin.zip"
+url_api = "https://api.github.com/repos/dprint/dprint/releases/assets/872117659"
+provenance = "github-attestations"
+
+[tools."github:dprint/dprint"."platforms.windows-x64"]
+checksum = "sha256:4445c286bcd014c72f2798f0a2390063caa6fbb78f49d7e54fa74b8c6f296073"
+url = "https://github.com/dprint/dprint/releases/download/0.67.1/dprint-x86_64-pc-windows-msvc.zip"
+url_api = "https://api.github.com/repos/dprint/dprint/releases/assets/872117677"
+provenance = "github-attestations"
+
 [[tools."github:go-task/task"]]
 version = "3.55.0"
 backend = "github:go-task/task"
