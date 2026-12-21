@@ -8,10 +8,10 @@
         "**/dprint.json"
       ],
       "matchStrings": [
-        "npm:@dprint/json@(?<currentValue>[^\"\\s]+)"
+        "https://plugins\\.dprint\\.dev/json-(?<currentValue>[^\"/]+)\\.wasm"
       ],
-      "depNameTemplate": "@dprint/json",
-      "datasourceTemplate": "npm"
+      "depNameTemplate": "dprint/dprint-plugin-json",
+      "datasourceTemplate": "github-releases"
     },
     {
       "description": "Keep the dprint GitHub Action version aligned with the CLI",

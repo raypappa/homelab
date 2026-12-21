@@ -7,5 +7,5 @@
     "packageJson.applyConventions": false,
     "trailingCommas": "maintain"
   },
-  "plugins": ["npm:@dprint/json@0.28.3"]
+  "plugins": ["https://plugins.dprint.dev/json-0.28.3.wasm"]
 }
