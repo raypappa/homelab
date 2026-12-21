@@ -28,10 +28,6 @@ version = "latest"
 [tools.age]
 version = "latest"
 
-[tools.node]
-version = "26.15.0"
-[tools."npm:pnpm"]
-version = "12.27.0"
 [tools."github:astral-sh/ruff"]
 version = "latest"
 [tools.uv]
