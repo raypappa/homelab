@@ -20,11 +20,11 @@ configMapGenerator:
     files:
       - default.conf=tls-proxy.conf
 resources:
-  - ./internal-certificate.yaml
+  - ./base/internal-certificate.yaml
   - ./base/external-secret.yaml
-  - ./base/pvc/config/volsync-replication-source.yaml
-  - ./base/pvc/config/volsync-external-secret.yaml
-  - ./base/pvc/config/volsync-replication-destination.yaml
+  - ./base/pvc-config-volsync-replication-source.yaml
+  - ./base/pvc-config-volsync-external-secret.yaml
+  - ./base/pvc-config-volsync-replication-destination.yaml
   - ./base/library-pvc.yaml
-  - ./tailscale-serve-config.yaml
-  - ./tailscale-external-secret.yaml
+  - ./base/tailscale-serve-config.yaml
+  - ./base/tailscale-external-secret.yaml

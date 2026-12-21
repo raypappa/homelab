@@ -21,7 +21,7 @@ configMapGenerator:
     files:
       - default.conf=radarr-tls-proxy.conf
 resources:
-  - ./radarr-internal-certificate.yaml
+  - ./base/radarr-internal-certificate.yaml
   - ./base/library-pvc.yaml
   - ./base/volsync-external-secret.yaml
   - ./base/volsync-replication-source.yaml
