@@ -9,6 +9,19 @@ helmCharts:
     namespace: volsync
     releaseName: volsync
     version: 0.17.0
+    apiVersions:
+      - monitoring.coreos.com/v1/ServiceMonitor
     valuesFile: values.yaml
 resources:
   - ./base/prometheus-rule.yaml
+  - ./base/metrics-reader-binding.yaml
+patches:
+  - target:
+      group: monitoring.coreos.com
+      version: v1
+      kind: ServiceMonitor
+      name: volsync
+    patch: |-
+      - op: add
+        path: /spec/endpoints/0/bearerTokenFile
+        value: /var/run/secrets/kubernetes.io/serviceaccount/token
