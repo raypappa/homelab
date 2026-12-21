@@ -24,6 +24,7 @@ jobs:
           token: ${{ github.token }}
           files: |
             ansible/**
+            .github/workflows/ansible.yaml
             .github/workflows/ansible-scheduled.yaml
             pyproject.toml
             uv.lock
@@ -44,5 +45,5 @@ jobs:
       contents: read # apparently setting permissions is holistic rather than additive.
     needs: check
     if: github.secret_source != 'Dependabot' && needs.check.outputs.execute == 'true'
-    uses: raypappa/homelab/.github/workflows/ansible-scheduled.yaml@main
+    uses: ./.github/workflows/ansible-scheduled.yaml
     secrets: inherit
