@@ -20,7 +20,7 @@
   },
   "dependencies": {
     "aws-cdk": "2.1150.0",
-    "aws-cdk-lib": "2.278.0",
+    "aws-cdk-lib": "2.279.0",
     "constructs": "^10.3.0",
     "source-map-support": "^0.5.21"
   },
