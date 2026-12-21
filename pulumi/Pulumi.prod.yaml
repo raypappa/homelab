@@ -21,8 +21,6 @@ environment:
           serviceAccountToken: ${1passwordToken}
         get:
           cloudflare_account_id:
-            # cspell:disable-next-line
             ref: "op://ncwe4f2fq55zulbsdlldlc7kmi/4w3n52a2o73v74hf34duplnbyq/account-id"
           cloudflare_api_token:
-            # cspell:disable-next-line
             ref: "op://ncwe4f2fq55zulbsdlldlc7kmi/4w3n52a2o73v74hf34duplnbyq/credential"

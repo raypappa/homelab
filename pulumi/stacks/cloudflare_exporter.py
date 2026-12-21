@@ -10,7 +10,6 @@ import pulumi_onepassword as onepassword
 
 ZONE_SCOPE = "com.cloudflare.api.account.zone"
 EXPORTER_ITEM_TITLE = "cloudflare-exporter-credentials"
-# cspell:disable-next-line
 ANALYTICS_PERMISSION_CATEGORY = "analyticsandlogs"
 
 
