@@ -161,6 +161,39 @@ cd /path/to/worktree && lazyworktree delete --silent
 
 ______________________________________________________________________
 
+## Pull Request Completion
+
+When the user asks to merge a PR and clean up its worktree, use this order:
+
+1. Identify the PR branch and worktree. Check PR status/checks and confirm the
+   change is committed and pushed. Never remove a dirty worktree or discard
+   uncommitted changes; stop and ask how to handle them.
+1. Verify the PR is open and required checks have passed. Do not merge while
+   checks are pending or failing.
+1. If this session is inside the PR worktree, move the session to the main
+   checkout before removing the worktree. Otherwise, ensure the shell/tool
+   working directory is outside it.
+1. Remove the clean worktree before merging. This avoids leaving the PR branch
+   checked out locally, which can prevent GitHub CLI from deleting the local
+   branch during merge.
+1. Merge using a method allowed by repository settings. Do not assume merge,
+   squash, or rebase is enabled; if a method is rejected, inspect repository
+   policy and try an allowed method.
+1. Verify GitHub reports the PR as merged. GitHub normally deletes the remote
+   branch on merge; confirm rather than manually deleting it unless it remains.
+1. Delete the local PR branch only after the worktree is removed and the PR is
+   confirmed merged. Prefer safe deletion; if Git's local merge-base check
+   rejects a rebased PR branch, verify the PR's merged commit and branch status
+   before using a forced local deletion.
+1. Verify the PR is merged, the worktree is absent, and the local branch is
+   absent. Report any cleanup step that could not be completed.
+
+Removing the worktree before merge is safe only after its work is committed
+and pushed, and only when it is clean. The merge is the durable completion;
+cleanup is part of the task, not an optional afterthought.
+
+______________________________________________________________________
+
 ## Workflow Instructions
 
 When the user asks to **create a worktree**:
