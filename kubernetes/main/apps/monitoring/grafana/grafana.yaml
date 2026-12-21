@@ -19,6 +19,8 @@ spec:
       check_for_updates: "false"
       check_for_plugin_updates: "false"
       reporting_enabled: "false"
+    server:
+      root_url: https://grafana.internal.stoneydavis.com/
     auth.anonymous:
       enabled: "false"
     auth.basic:
@@ -53,8 +55,8 @@ spec:
       template:
         metadata:
           annotations:
-            configmap.reloader.stakater.com/reload: grafana
-            secret.reloader.stakater.com/reload: grafana-admin-secret
+            configmap.reloader.stakater.com/reload: grafana,grafana-tls-proxy
+            secret.reloader.stakater.com/reload: grafana-admin-secret,grafana-internal-stoneydavis-com-tls
         spec:
           containers:
             - name: grafana
@@ -142,6 +144,56 @@ spec:
                 - name: tailscale-serve-config
                   mountPath: /etc/tailscale
                   readOnly: true
+            - name: tls-proxy
+              image: docker.io/nginx/nginx-unprivileged:1.31.10@sha256:ea4fd7ab5a8dc6348c18240bd3546f355f8373cd8f112580f7d8bd8ff5a74772
+              imagePullPolicy: IfNotPresent
+              ports:
+                - name: http
+                  containerPort: 8080
+                  protocol: TCP
+                - name: https
+                  containerPort: 8443
+                  protocol: TCP
+              securityContext:
+                allowPrivilegeEscalation: false
+                capabilities:
+                  drop:
+                    - ALL
+                readOnlyRootFilesystem: true
+                runAsGroup: 101
+                runAsNonRoot: true
+                runAsUser: 101
+                seccompProfile:
+                  type: RuntimeDefault
+              livenessProbe:
+                httpGet:
+                  path: /healthz
+                  port: 8443
+                  scheme: HTTPS
+                periodSeconds: 20
+              readinessProbe:
+                httpGet:
+                  path: /healthz
+                  port: 8443
+                  scheme: HTTPS
+                periodSeconds: 10
+              resources:
+                requests:
+                  cpu: 10m
+                  memory: 16Mi
+                limits:
+                  cpu: 100m
+                  memory: 64Mi
+              volumeMounts:
+                - name: grafana-tls-proxy-config
+                  mountPath: /etc/nginx/conf.d/default.conf
+                  subPath: default.conf
+                  readOnly: true
+                - name: grafana-internal-tls
+                  mountPath: /etc/nginx/certs
+                  readOnly: true
+                - name: tls-proxy-tmp
+                  mountPath: /tmp
           volumes:
             - name: grafana-plugins
               emptyDir: {}
@@ -151,6 +203,15 @@ spec:
             - name: tailscale-serve-config
               configMap:
                 name: tailscale-serve
+            - name: grafana-tls-proxy-config
+              configMap:
+                name: grafana-tls-proxy
+            - name: grafana-internal-tls
+              secret:
+                secretName: grafana-internal-stoneydavis-com-tls
+            - name: tls-proxy-tmp
+              emptyDir:
+                sizeLimit: 64Mi
           securityContext:
             fsGroup: 10001
   service:
@@ -167,5 +228,9 @@ spec:
         - name: http
           port: 80
           protocol: TCP
-          targetPort: 3000
+          targetPort: 8080
+        - name: https
+          port: 443
+          protocol: TCP
+          targetPort: 8443
       type: LoadBalancer

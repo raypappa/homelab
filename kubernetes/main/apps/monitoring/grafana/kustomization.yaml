@@ -7,6 +7,8 @@ resources:
   - ./externalsecret.yaml
   - ./tailscale-external-secret.yaml
   - ./tailscale-serve-config.yaml
+  - ./internal-certificate.yaml
+  - ./tls-proxy-config.yaml
   - grafana.yaml
   - datasources.yaml
   - dashboard
