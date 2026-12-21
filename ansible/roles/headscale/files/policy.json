@@ -94,6 +94,12 @@
     },
     {
       "action": "accept",
+      "src": ["tag:ci"],
+      "dst": ["tag:home-assistant"],
+      "users": ["root"]
+    },
+    {
+      "action": "accept",
       "src": ["autogroup:member"],
       "dst": ["autogroup:self"],
       "users": ["autogroup:nonroot", "root"]
