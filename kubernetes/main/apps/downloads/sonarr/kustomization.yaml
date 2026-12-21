@@ -23,12 +23,12 @@ configMapGenerator:
     options:
       disableNameSuffixHash: true
 resources:
-  - ./internal-certificate.yaml
+  - ./base/internal-certificate.yaml
   - ./base/library-pvc.yaml
-  - ./external-secret.yaml
-  - ./pvc/config/volsync-replication-source.yaml
-  - ./pvc/config/volsync-external-secret.yaml
-  - ./pvc/config/pvc.yaml
-  - ./pvc/config/volsync-replication-destination.yaml
-  - ./tailscale-serve-config.yaml
-  - ./tailscale-external-secret.yaml
+  - ./base/external-secret.yaml
+  - ./base/pvc-config-volsync-replication-source.yaml
+  - ./base/pvc-config-volsync-external-secret.yaml
+  - ./base/pvc-config-pvc.yaml
+  - ./base/pvc-config-volsync-replication-destination.yaml
+  - ./base/tailscale-serve-config.yaml
+  - ./base/tailscale-external-secret.yaml

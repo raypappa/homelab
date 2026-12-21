@@ -22,5 +22,5 @@ configMapGenerator:
     options:
       disableNameSuffixHash: true
 resources:
-  - ./internal-certificate.yaml
-  - ./external-secret.yaml
+  - ./base/internal-certificate.yaml
+  - ./base/external-secret.yaml

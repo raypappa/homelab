@@ -23,7 +23,7 @@ configMapGenerator:
     options:
       disableNameSuffixHash: true
 resources:
-  - ./internal-certificate.yaml
-  - ./volsync-external-secret.yaml
-  - ./volsync-replication-source.yaml
-  - ./volsync-replication-destination.yaml
+  - ./base/internal-certificate.yaml
+  - ./base/volsync-external-secret.yaml
+  - ./base/volsync-replication-source.yaml
+  - ./base/volsync-replication-destination.yaml

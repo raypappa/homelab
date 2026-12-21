@@ -29,10 +29,10 @@ configMapGenerator:
     options:
       disableNameSuffixHash: true
 resources:
-  - ./internal-certificate.yaml
-  - ./external-secret.yaml
-  - ./volsync-external-secret.yaml
-  - ./volsync-replication-source.yaml
-  - ./volsync-replication-destination.yaml
-  - ./pvc/open-webui.yaml
-  - ./pvc/pipelines.yaml
+  - ./base/internal-certificate.yaml
+  - ./base/external-secret.yaml
+  - ./base/volsync-external-secret.yaml
+  - ./base/volsync-replication-source.yaml
+  - ./base/volsync-replication-destination.yaml
+  - ./base/pvc-open-webui.yaml
+  - ./base/pvc-pipelines.yaml
