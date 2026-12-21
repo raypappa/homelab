@@ -24,15 +24,44 @@ weasel (`tag:headscale`), without granting other users additional SSH access.
 
 The current tag layout:
 
-| Tag                    | Purpose                                                  |
-| ---------------------- | -------------------------------------------------------- |
-| `tag:headscale`        | the headscale host itself (weasel)                       |
-| `tag:homelab-server`   | non-k8s homelab nodes (storage, homeassistant, ...)      |
-| `tag:k8s-controlplane` | k3s control plane nodes                                  |
-| `tag:k8s-agent`        | k3s agent nodes (panda)                                  |
-| `tag:k8s-service`      | services running on k8s (advertised via subnet routes)   |
-| `tag:ci`               | GitHub Action runners                                    |
-| `tag:ssh-target`       | legacy single-tag for the existing SSH rule (deprecated) |
+| Tag                    | Purpose                                                |
+| ---------------------- | ------------------------------------------------------ |
+| `tag:headscale`        | the headscale host itself (weasel)                     |
+| `tag:home-assistant`   | Home Assistant Green Tailscale app; approved exit node |
+| `tag:homelab-server`   | non-k8s homelab nodes (storage, ...)                   |
+| `tag:k8s-controlplane` | k3s control plane nodes                                |
+| `tag:k8s-agent`        | k3s agent nodes (panda)                                |
+| `tag:k8s-service`      | services running on k8s (advertised via subnet routes) |
+| `tag:ci`               | GitHub Action runners                                  |
+| `tag:ssh-target`       | OpenSSH targets, including Home Assistant Green        |
+
+## Home Assistant Green
+
+The Tailscale app configuration is managed in Home Assistant, not by this
+Ansible role. Keep its existing Headscale `login_server`, and set these app
+options:
+
+```yaml
+advertise_tags:
+  - tag:home-assistant
+  - tag:ssh-target
+advertise_exit_node: true
+```
+
+The existing ops-owned login is authorized by `tagOwners` to apply
+`tag:home-assistant`. Once tagged, Headscale treats the node as a tagged
+device rather than leaving it owned by a personal user. The `tag:ssh-target`
+tag preserves the existing CI/OpenSSH access. `advertise_exit_node` makes
+Green offer itself as an exit node; Headscale automatically approves those
+routes only for nodes tagged `tag:home-assistant`.
+
+Save and restart the app. Then verify `homeassistant` appears with both tags
+and its exit-node routes are approved in Headscale. The Tailscale app sends
+`advertise_tags` itself, so do not pair these settings with a pre-auth key
+that already has the tags baked in. If the app must be reauthenticated, do so
+through its UI; never store the key in this repository.
+
+See the [Tailscale app configuration docs](https://github.com/hassio-addons/app-tailscale/blob/main/tailscale/DOCS.md).
 
 ## Pre-auth keys
 

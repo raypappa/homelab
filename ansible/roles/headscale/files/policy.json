@@ -2,12 +2,16 @@
   "randomizeClientPort": false,
   "tagOwners": {
     "tag:headscale": ["group:ops", "homelab@", "tagged-devices@"],
+    "tag:home-assistant": ["group:ops"],
     "tag:homelab-server": ["group:ops", "homelab@", "tagged-devices@"],
     "tag:k8s-controlplane": ["group:ops", "homelab@", "tagged-devices@"],
     "tag:k8s-agent": ["group:ops", "homelab@", "tagged-devices@"],
     "tag:k8s-service": ["tag:k8s-controlplane", "tag:k8s-agent"],
     "tag:ci": ["group:ops", "homelab@", "ci-node@"],
     "tag:ssh-target": ["group:ops", "homelab@", "home-assistant@"]
+  },
+  "autoApprovers": {
+    "exitNode": ["tag:home-assistant"]
   },
   "groups": {
     "group:ops": ["stoney@", "cdavis@stoneydavis.com"]
