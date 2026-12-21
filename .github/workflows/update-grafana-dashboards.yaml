@@ -1,0 +1,29 @@
+---
+name: Update Grafana Dashboards
+on: # yamllint disable-line rule:truthy
+  workflow_dispatch:
+  schedule:
+    - cron: "23 8 * * 1" # weekly on Monday
+permissions:
+  contents: read
+jobs:
+  update:
+    runs-on: ${{ vars.RUNS_ON }}
+    permissions:
+      contents: write
+      pull-requests: write
+    steps:
+      - uses: actions/checkout@v7
+      - name: Refresh vendored Grafana dashboards
+        run: python scripts/update_grafana_dashboards.py
+      - name: Create or update dashboard refresh PR
+        uses: peter-evans/create-pull-request@v8
+        with:
+          commit-message: "chore(grafana): update vendored dashboards"
+          title: "chore(grafana): update vendored dashboards"
+          body: |
+            Refresh the vendored Grafana.com dashboard JSON to the latest published revisions.
+
+            Updated by the scheduled Grafana dashboard refresh workflow.
+          branch: automation/update-grafana-dashboards
+          delete-branch: true
