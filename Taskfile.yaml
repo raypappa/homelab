@@ -33,7 +33,7 @@ tasks:
     cmds:
       - uv sync --all-packages
   configure:
-    desc: Configure project including installing dependencies from npm/uv
+    desc: Configure project using uv and Ansible
     silent: true
     cmds:
       - task: configure:uv

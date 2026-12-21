@@ -40,13 +40,6 @@ jobs:
           github-token: ${{ github.token }}
       - name: Install 1Password CLI
         uses: 1password/install-cli-action@v4
-      - name: Install pnpm
-        uses: pnpm/action-setup@v6
-      - name: Use Node.js
-        uses: actions/setup-node@v7.2.0
-        with:
-          token: ${{ github.token }}
-          cache: "pnpm"
       - run: task configure
       - name: Create extra vars file
         run: echo "${{ secrets.ANSIBLE_EXTRA_VAR_JSON }}" |base64 -d > ansible/ansible_extra_vars.json

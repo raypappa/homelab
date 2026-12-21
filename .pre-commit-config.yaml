@@ -61,14 +61,13 @@ repos:
           - --force-exclude
   - hooks:
       - id: yamlfmt
-        exclude: pnpm-lock\.yaml$
     repo: https://github.com/google/yamlfmt
     rev: 21ca5323a9c87ee37a434e0ca908efc0a89daa07 # frozen: v0.21.0
   - repo: https://github.com/adrienverge/yamllint.git
     rev: cba56bcde1fdd01c1deb3f945e69764c291a6530 # frozen: v1.38.0
     hooks:
       - id: yamllint
-        exclude: '(\.github/workflows|pnpm-lock\.yaml$)'
+        exclude: '\.github/workflows'
         args:
           - --no-warnings
   - repo: local

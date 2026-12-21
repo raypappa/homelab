@@ -12,7 +12,6 @@
     'github>raypappa/homelab//.github/renovate/customManagers.json5',
     'github>raypappa/homelab//.github/renovate/semanticCommits.json5',
     'github>raypappa/homelab//.github/renovate/commitMessage.json5',
-    'group:nodeJs',
     'group:jestPlusTSJest',
     'group:jestPlusTypes',
     'group:kubernetesMonorepo',
@@ -65,9 +64,6 @@
       automergeType: 'pr',
       automergeStrategy: 'squash',
     },
-  ],
-  postUpdateOptions: [
-    'pnpmDedupe',
   ],
   lockFileMaintenance: {
     enabled: true,
