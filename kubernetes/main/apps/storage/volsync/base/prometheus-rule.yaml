@@ -10,12 +10,15 @@ spec:
   groups:
     - name: volsync.rules
       rules:
-        - alert: VolSyncComponentAbsent
+        - alert: VolSyncMetricsUnavailable
           annotations:
-            summary: VolSync component has disappeared from Prometheus target discovery.
+            summary: Prometheus cannot scrape VolSync metrics.
+            description: >-
+              The VolSync metrics target is missing or failing to scrape. Check
+              the ServiceMonitor, Prometheus RBAC, and the VolSync metrics endpoint.
           expr: |
-            absent(up{job="volsync-metrics"})
-          for: 15m
+            absent(up{job="volsync-metrics"}) or up{job="volsync-metrics"} == 0
+          for: 5m
           labels:
             severity: critical
         - alert: VolSyncVolumeOutOfSync
@@ -23,8 +26,73 @@ spec:
             summary: >-
               {{ $labels.obj_namespace }}/{{ $labels.obj_name }} volume is out of
               sync.
+            description: >-
+              The scheduled VolSync replication has been out of sync for 15 minutes.
+              Inspect the ReplicationSource or ReplicationDestination status and
+              its mover Job logs.
           expr: |
             volsync_volume_out_of_sync == 1
           for: 15m
           labels:
             severity: critical
+        - alert: VolSyncMissedInterval
+          annotations:
+            summary: >-
+              {{ $labels.obj_namespace }}/{{ $labels.obj_name }} missed a VolSync
+              interval.
+            description: >-
+              A scheduled replication did not complete before its next scheduled
+              start. Inspect the replication status and mover Job logs.
+          expr: |
+            increase(volsync_missed_intervals_total[24h]) > 0
+          for: 5m
+          labels:
+            severity: critical
+        - alert: VolSyncMoverRetrying
+          annotations:
+            summary: >-
+              VolSync mover {{ $labels.namespace }}/{{ $labels.job_name }} has
+              failed attempts and is still active.
+            description: >-
+              kube-state-metrics reports {{ $value }} failed mover pod attempt(s).
+              Inspect the Job and its logs; VolSync may remove failed Pods quickly.
+          expr: |
+            kube_job_status_failed{job_name=~"volsync-(src|dst)-.*"} > 0
+              and on (namespace, job_name)
+            kube_job_status_active{job_name=~"volsync-(src|dst)-.*"} > 0
+          for: 5m
+          labels:
+            severity: warning
+        - alert: VolSyncMoverJobFailed
+          annotations:
+            summary: >-
+              VolSync mover {{ $labels.namespace }}/{{ $labels.job_name }} failed.
+            description: >-
+              The mover Job has a terminal Failed condition. Inspect the Job and
+              its logs. A saved snapshot does not necessarily mean the full mover
+              operation, including repository maintenance, succeeded.
+          expr: |
+            kube_job_failed{
+              condition="true",
+              job_name=~"volsync-(src|dst)-.*"
+            } == 1
+          labels:
+            severity: critical
+        - alert: VolSyncMoverRunningTooLong
+          annotations:
+            summary: >-
+              VolSync mover {{ $labels.namespace }}/{{ $labels.job_name }} has been
+              active for over two hours.
+            description: >-
+              Check whether the mover is making progress or repeatedly retrying.
+              Review the Job, active Pods, and mover logs.
+          expr: |
+            (
+              time() - kube_job_status_start_time{job_name=~"volsync-(src|dst)-.*"}
+                > 2 * 60 * 60
+            )
+              and on (namespace, job_name)
+            kube_job_status_active{job_name=~"volsync-(src|dst)-.*"} > 0
+          for: 5m
+          labels:
+            severity: warning
