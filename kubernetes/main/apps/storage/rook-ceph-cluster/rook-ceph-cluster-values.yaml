@@ -1,6 +1,7 @@
 ---
 monitoring:
   enabled: true
+  metricsDisabled: false
   createPrometheusRules: true
 toolbox:
   enabled: true
