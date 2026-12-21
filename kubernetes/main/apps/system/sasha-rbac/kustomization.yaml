@@ -3,14 +3,14 @@ apiVersion: kustomize.config.k8s.io/v1beta1
 kind: Kustomization
 # Resources declare their own namespaces; the health-check Role targets argocd.
 resources:
-  - ./service-account.yaml
-  - ./cluster-role.yaml
-  - ./cluster-role-binding.yaml
-  - ./cluster-resource-reader-role.yaml
-  - ./cluster-resource-reader-rolebinding.yaml
-  - ./monitoring-reader-role.yaml
-  - ./monitoring-reader-rolebinding.yaml
-  - ./grafana-viewer-token-reader-role.yaml
-  - ./grafana-viewer-token-reader-rolebinding.yaml
-  - ./bootstrap-token.yaml
-  - ./push-secret.yaml
+  - ./base/service-account.yaml
+  - ./base/cluster-role.yaml
+  - ./base/cluster-role-binding.yaml
+  - ./base/cluster-resource-reader-role.yaml
+  - ./base/cluster-resource-reader-rolebinding.yaml
+  - ./base/monitoring-reader-role.yaml
+  - ./base/monitoring-reader-rolebinding.yaml
+  - ./base/grafana-viewer-token-reader-role.yaml
+  - ./base/grafana-viewer-token-reader-rolebinding.yaml
+  - ./base/bootstrap-token.yaml
+  - ./base/push-secret.yaml
