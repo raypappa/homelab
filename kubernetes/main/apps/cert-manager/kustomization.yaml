@@ -17,3 +17,5 @@ resources:
   - ./lets-encrypt-staging.yaml
   - ./puma-stoneydavis-com.yaml
   - ./idrac-puma-internal-stoneydavis-com.yaml
+  - ./homeassistant-internal-stoneydavis-com.yaml
+  - ./homeassistant-certificate-push-secret.yaml
