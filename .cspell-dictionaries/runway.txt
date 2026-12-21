@@ -1,4 +1,0 @@
-Millis
-cfngin
-cfnlintrc
-mktemp

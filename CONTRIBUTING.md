@@ -33,5 +33,5 @@ kustomize build --enable-helm kubernetes/main/apps/<category>/<app>
 ## Repository tooling
 
 Tool entries in `mise.toml` use `[tools.<name>]` tables; follow that form when
-adding tools. If cspell flags a new tool name, add it to
-`.cspell-dictionaries/homelab.txt`.
+adding tools. If typos flags a valid term, add it to `.typos.toml` under
+`[default.extend-words]` or `[default.extend-identifiers]`, as appropriate.

@@ -10,7 +10,6 @@ GITHUB_REPOSITORY_SUBJECT = "repo:raypappa/homelab:*"
 GITHUB_OIDC_PROVIDER_ARN = (
     "arn:aws:iam::297921527378:oidc-provider/token.actions.githubusercontent.com"
 )
-# cspell:ignore ABCC
 GITHUB_DEPLOY_ROLE_NAME = "GithubOIDC-Role1ABCC5F0-GwRXdWyF8x98"
 ADMINISTRATOR_ACCESS_POLICY_ARN = "arn:aws:iam::aws:policy/AdministratorAccess"
 

@@ -53,10 +53,12 @@ repos:
         id: mdformat
     repo: https://github.com/hukkin/mdformat
     rev: 82912cdaea4fb830f751504486a7879c70526547 # frozen: 1.0.0
-  - repo: https://github.com/streetsidesoftware/cspell-cli
-    rev: 511d45e2dfb5339e0f29567751f0e5aca69336ae # frozen: v10.7.0
+  - repo: https://github.com/crate-ci/typos
+    rev: v1.53.0
     hooks:
-      - id: cspell
+      - id: typos
+        args:
+          - --force-exclude
   - hooks:
       - id: yamlfmt
         exclude: pnpm-lock\.yaml$

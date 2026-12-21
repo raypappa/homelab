@@ -22,7 +22,6 @@ class GitHubActionsOidcTests(unittest.TestCase):
             "arn:aws:iam::297921527378:oidc-provider/"
             "token.actions.githubusercontent.com",
         )
-        # cspell:ignore ABCC
         self.assertEqual(
             GITHUB_DEPLOY_ROLE_NAME, "GithubOIDC-Role1ABCC5F0-GwRXdWyF8x98"
         )
