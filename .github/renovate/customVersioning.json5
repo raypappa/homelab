@@ -45,18 +45,5 @@
       "groupName": "rook-ceph",
       "matchPackagePatterns": ["rook-ceph", "rook-ceph-cluster"]
     },
-    {
-      "extends": [
-        "monorepo:aws-cdk"
-      ],
-      "groupName": "aws-cdk monorepo",
-      "matchPackageNames": ["aws-cdk", "@aws-cdk/aws-lambda-python-alpha"],
-      "matchUpdateTypes": [
-        "digest",
-        "patch",
-        "minor",
-        "major"
-      ]
-    },
   ]
 }
