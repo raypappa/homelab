@@ -1,0 +1,11 @@
+{
+  "indentWidth": 2,
+  "lineWidth": 80,
+  "newLineKind": "lf",
+  "useTabs": false,
+  "json": {
+    "packageJson.applyConventions": false,
+    "trailingCommas": "maintain"
+  },
+  "plugins": ["npm:@dprint/json@0.28.3"]
+}

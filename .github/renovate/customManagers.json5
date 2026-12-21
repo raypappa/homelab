@@ -2,16 +2,28 @@
   "$schema": "https://docs.renovatebot.com/renovate-schema.json",
   "customManagers": [
     {
-      "description": "Keep the Biome GitHub Action CLI version aligned with the npm package",
+      "description": "Update the dprint JSON plugin",
       "customType": "regex",
       "managerFilePatterns": [
-        "**/.github/workflows/biome.yaml"
+        "**/dprint.json"
       ],
       "matchStrings": [
-        "uses: biomejs/setup-biome@[^\\s]+\\s+with:\\s+version:\\s*(?<currentValue>[^\\s#]+)"
+        "npm:@dprint/json@(?<currentValue>[^\"\\s]+)"
       ],
-      "depNameTemplate": "@biomejs/biome",
+      "depNameTemplate": "@dprint/json",
       "datasourceTemplate": "npm"
+    },
+    {
+      "description": "Keep the dprint GitHub Action version aligned with the CLI",
+      "customType": "regex",
+      "managerFilePatterns": [
+        "**/.github/workflows/formatting.yaml"
+      ],
+      "matchStrings": [
+        "uses: dprint/check@[^\\s]+\\s+with:\\s+dprint-version:\\s*(?<currentValue>[^\\s#]+)"
+      ],
+      "depNameTemplate": "dprint/dprint",
+      "datasourceTemplate": "github-releases"
     },
     {
       "customType": "regex",

@@ -52,8 +52,6 @@ reviews:
       enabled: true
       enabled_only: false
       level: default
-    biome:
-      enabled: true
     hadolint:
       enabled: true
     swiftlint:
