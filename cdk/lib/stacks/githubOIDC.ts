@@ -1,4 +1,11 @@
-import { aws_iam, Duration, Stack, type StackProps } from "aws-cdk-lib";
+import {
+  aws_iam,
+  type CfnResource,
+  Duration,
+  RemovalPolicy,
+  Stack,
+  type StackProps,
+} from "aws-cdk-lib";
 import type { Construct } from "constructs";
 
 // import * as sqs from 'aws-cdk-lib/aws-sqs';
@@ -15,6 +22,8 @@ export class GithubOIDCStack extends Stack {
       url: `https://${githubDomain}`,
       clientIds: ["sts.amazonaws.com"],
     });
+    const cfnProvider = provider.node.defaultChild as CfnResource;
+    cfnProvider.applyRemovalPolicy(RemovalPolicy.RETAIN);
     const githubMappings: GitHubMap = this.node.tryGetContext("githubMap");
     const repos = Object.keys(githubMappings).flatMap((org) => {
       return githubMappings[org].map((repo) => {
@@ -28,7 +37,7 @@ export class GithubOIDCStack extends Stack {
     };
     const principal = new aws_iam.OpenIdConnectPrincipal(provider, conditions);
 
-    new aws_iam.Role(this, "Role", {
+    const role = new aws_iam.Role(this, "Role", {
       assumedBy: principal,
       managedPolicies: [
         aws_iam.ManagedPolicy.fromAwsManagedPolicyName("AdministratorAccess"),
@@ -37,5 +46,7 @@ export class GithubOIDCStack extends Stack {
         "This role is used via GitHub Actions to deploy with AWS CDK or Terraform on the target AWS account",
       maxSessionDuration: Duration.hours(1),
     });
+    const cfnRole = role.node.defaultChild as CfnResource;
+    cfnRole.applyRemovalPolicy(RemovalPolicy.RETAIN);
   }
 }
