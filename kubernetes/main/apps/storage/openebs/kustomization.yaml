@@ -12,4 +12,4 @@ helmCharts:
     namespace: openebs
 
 resources:
-  - ./namespace.yaml
+  - ./base/namespace.yaml

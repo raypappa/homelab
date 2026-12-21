@@ -11,4 +11,4 @@ helmCharts:
     version: 0.17.0
     valuesFile: values.yaml
 resources:
-  - prometheus-rule.yaml
+  - ./base/prometheus-rule.yaml

@@ -16,7 +16,7 @@ helmCharts:
     #   valuesFile: mysql-cluster-values.yaml
 
 resources:
-  - cert.yaml
+  - ./base/cert.yaml
 
 patches:
   - path: ./patches/mysql-operator.yaml

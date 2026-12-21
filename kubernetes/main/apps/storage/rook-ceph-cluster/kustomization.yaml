@@ -30,7 +30,7 @@ configMapGenerator:
     options:
       disableNameSuffixHash: true
 resources:
-  - ./internal-certificate.yaml
-  - ./dashboard-external-http.yaml
-  - ./external-secret.yaml
-  - ./volume-group-snapshot-class.yaml
+  - ./base/internal-certificate.yaml
+  - ./base/dashboard-external-http.yaml
+  - ./base/external-secret.yaml
+  - ./base/volume-group-snapshot-class.yaml
