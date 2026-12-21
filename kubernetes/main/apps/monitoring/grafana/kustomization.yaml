@@ -4,11 +4,11 @@ apiVersion: kustomize.config.k8s.io/v1beta1
 kind: Kustomization
 namespace: monitoring
 resources:
-  - ./externalsecret.yaml
-  - ./tailscale-external-secret.yaml
-  - ./tailscale-serve-config.yaml
-  - ./internal-certificate.yaml
-  - ./tls-proxy-config.yaml
-  - grafana.yaml
-  - datasources.yaml
+  - ./base/externalsecret.yaml
+  - ./base/tailscale-external-secret.yaml
+  - ./base/tailscale-serve-config.yaml
+  - ./base/internal-certificate.yaml
+  - ./base/tls-proxy-config.yaml
+  - ./base/grafana.yaml
+  - ./base/datasources.yaml
   - dashboard
