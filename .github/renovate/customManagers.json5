@@ -14,13 +14,13 @@
       "datasourceTemplate": "github-releases"
     },
     {
-      "description": "Keep the dprint GitHub Action version aligned with the CLI",
+      "description": "Keep the dprint CLI version aligned with the workflow",
       "customType": "regex",
       "managerFilePatterns": [
         "**/.github/workflows/formatting.yaml"
       ],
       "matchStrings": [
-        "uses: dprint/check@[^\\s]+\\s+with:\\s+dprint-version:\\s*(?<currentValue>[^\\s#]+)"
+        "https://dprint\\.dev/install\\.sh \\| sh -s (?<currentValue>[^\\s#]+)"
       ],
       "depNameTemplate": "dprint/dprint",
       "datasourceTemplate": "github-releases"

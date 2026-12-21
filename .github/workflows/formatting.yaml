@@ -13,8 +13,7 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v7
+      - name: Install dprint
+        run: curl -fsSL https://dprint.dev/install.sh | sh -s 0.67.1 > /dev/null 2>&1
       - name: Check formatting
-        uses: dprint/check@v2
-        with:
-          dprint-version: 0.67.1
-          cache: true
+        run: $HOME/.dprint/bin/dprint check
