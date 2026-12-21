@@ -4,7 +4,7 @@ The cert-manager app issues `homeassistant.internal.stoneydavis.com` and pushes
 the TLS Secret into the `homeassistant-internal-stoneydavis-com-tls` item in the
 Homelab 1Password vault.
 
-The Ansible inventory host `homeassistant.stoneydavis.org:2224` is the official
+The Ansible inventory host `homeassistant.stoneydavis.org:22` is the official
 Terminal & SSH app on the Headscale tailnet, not the Home Assistant OS host
 shell. The app maps `/ssl` read/write and supports SFTP. Add `python3` to the
 app's `apks` option so Ansible modules can run, and authorize the existing
