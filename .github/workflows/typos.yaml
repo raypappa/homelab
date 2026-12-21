@@ -1,0 +1,23 @@
+---
+name: Spelling
+on: # yamllint disable-line rule:truthy
+  push:
+    branches:
+      - main
+  pull_request:
+    branches:
+      - main
+permissions:
+  contents: read
+jobs:
+  spelling:
+    name: Spell Check with Typos
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+      - name: Spell Check Repo
+        uses: crate-ci/typos@v1.53.0
+        with:
+          config: .typos.toml
+          write_changes: false
