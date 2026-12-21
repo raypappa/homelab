@@ -15,6 +15,6 @@ generatorOptions:
   disableNameSuffixHash: true
   annotations:
     kustomize.toolkit.fluxcd.io/substitute: disabled
-    app.kubernetes.io/managed-by: grafana-operator
   labels:
+    app.kubernetes.io/managed-by: grafana-operator
     grafana_dashboard: "true"
