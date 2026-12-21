@@ -2,10 +2,15 @@
 # yaml-language-server: $schema=https://json.schemastore.org/kustomization
 apiVersion: kustomize.config.k8s.io/v1beta1
 kind: Kustomization
+resources:
+  - grafanadashboards.yaml
 configMapGenerator:
   - name: grafana-dashboard
     files:
       - home.json
+      - vendor/12132-node-exporter-full.json
+      - vendor/15398-kubernetes-monitor.json
+      - vendor/2842-ceph-cluster.json
 generatorOptions:
   disableNameSuffixHash: true
   annotations:
