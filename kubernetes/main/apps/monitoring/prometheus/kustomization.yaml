@@ -7,5 +7,6 @@ resources:
   - ./instance.yaml
   - ./service-account.yaml
   - ./rbac.yaml
+  - ./kubelet-service-monitor.yaml
   - ./alerts
   - ./prometheusrules
