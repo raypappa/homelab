@@ -4,7 +4,7 @@ kind: Kustomization
 helmCharts:
   - name: immich
     repo: oci://ghcr.io/immich-app/immich-charts
-    version: 0.13.1
+    version: 0.14.0
     namespace: immich
     releaseName: immich
     valuesFile: immich-values.yaml
