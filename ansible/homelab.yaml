@@ -13,7 +13,7 @@
     - ovh
     - headscale
 - name: Common
-  hosts: all
+  hosts: "all:!home_assistant"
   tags:
     - common
   roles:
@@ -91,3 +91,10 @@
     - never # not part of `task ansible:deploy`; opt in with `-t mikrotik`
   roles:
     - mikrotik
+- name: Home Assistant certificate
+  hosts: home_assistant
+  gather_facts: false
+  tags:
+    - home_assistant_certificate
+  roles:
+    - home-assistant-certificate

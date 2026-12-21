@@ -1,0 +1,5 @@
+---
+- name: Restart Home Assistant Core
+  ansible.builtin.command:
+    cmd: ha core restart
+  changed_when: true
