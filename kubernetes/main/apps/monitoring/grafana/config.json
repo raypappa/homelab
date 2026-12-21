@@ -2,7 +2,7 @@
   "destNamespace": "monitoring",
   "appName": "grafana",
   "project": "platform",
-  "serverSideApply": false,
+  "serverSideApply": true,
   "ignoreDifferences": [],
   "group": "monitoring",
   "dependencies": [
