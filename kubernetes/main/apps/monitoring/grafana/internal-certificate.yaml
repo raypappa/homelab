@@ -1,0 +1,13 @@
+---
+apiVersion: cert-manager.io/v1
+kind: Certificate
+metadata:
+  name: grafana-internal-stoneydavis-com
+  namespace: monitoring
+spec:
+  secretName: grafana-internal-stoneydavis-com-tls
+  dnsNames:
+    - grafana.internal.stoneydavis.com
+  issuerRef:
+    name: letsencrypt-stoneydavis-production
+    kind: ClusterIssuer
