@@ -4,6 +4,6 @@ apiVersion: kustomize.config.k8s.io/v1beta1
 kind: Kustomization
 namespace: monitoring
 resources:
-  - external-secret.yaml
-  - tempo-stack.yaml
-  - service-monitor.yaml
+  - ./base/external-secret.yaml
+  - ./base/tempo-stack.yaml
+  - ./base/service-monitor.yaml

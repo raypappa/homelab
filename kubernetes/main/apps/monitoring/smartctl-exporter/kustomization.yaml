@@ -11,4 +11,4 @@ helmCharts:
     releaseName: smartctl-exporter
     valuesFile: smartctl-exporter-values.yaml
 resources:
-  - ./prometheusRule.yaml
+  - ./base/prometheusRule.yaml
