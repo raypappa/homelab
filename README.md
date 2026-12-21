@@ -2,7 +2,7 @@
 
 Infrastructure-as-code for a home network, managed through layered automation with no hand-holding.
 
-Built with: [AWS CDK](https://docs.aws.amazon.com/cdk/v2/guide/home.html), [Ansible](https://www.ansible.com/), [Kubernetes](https://kubernetes.io/), [Argo CD](https://argo-cd.readthedocs.io/en/stable/), [Taskfile](https://taskfile.dev/), [GitHub Actions](https://docs.github.com/en/actions), [Dependabot](https://docs.github.com/en/code-security/dependabot/working-with-dependabot), [Renovate](https://docs.renovatebot.com/), [Cloudflare](https://www.cloudflare.com/).
+Built with: [Ansible](https://www.ansible.com/), [Kubernetes](https://kubernetes.io/), [Argo CD](https://argo-cd.readthedocs.io/en/stable/), [Taskfile](https://taskfile.dev/), [GitHub Actions](https://docs.github.com/en/actions), [Dependabot](https://docs.github.com/en/code-security/dependabot/working-with-dependabot), [Renovate](https://docs.renovatebot.com/), [Cloudflare](https://www.cloudflare.com/).
 
 See [CONTRIBUTING.md](./CONTRIBUTING.md) for app and contributor conventions, and
 [AGENTS.md](./AGENTS.md) for concise OpenCode-specific repository guidance.

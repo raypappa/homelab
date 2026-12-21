@@ -6,9 +6,6 @@ includes:
   ansible:
     taskfile: .taskfiles/ansible/Taskfile.yaml
     dir: ansible
-  cdk:
-    taskfile: .taskfiles/cdk/Taskfile.yaml
-    dir: cdk
   argocd:
     taskfile: .taskfiles/argocd/Taskfile.yaml
     dir: kubernetes
@@ -39,7 +36,6 @@ tasks:
     desc: Configure project including installing dependencies from npm/uv
     silent: true
     cmds:
-      - task: cdk:configure
       - task: configure:uv
       - task: ansible:configure
   argocd:install:

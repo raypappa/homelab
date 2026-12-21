@@ -21,7 +21,6 @@
     'group:socketio',
     'group:pulumi',
     'group:linters',
-    'group:aws-cdkMonorepo',
     'group:githubArtifactActions',
     ':automergePatch',
     'mergeConfidence:all-badges',
