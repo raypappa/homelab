@@ -25,6 +25,12 @@ headscale:
 turn_stun:
   hosts:
     weasel.stoneydavis.com:
+home_assistant:
+  hosts:
+    homeassistant.stoneydavis.org:
+      ansible_port: 2224
+      ansible_user: root
+      ansible_python_interpreter: /usr/bin/python3
 
 # Mikrotik devices. Inventory hostnames match the role's files/ subdirs
 # (e.g. inventory_hostname=rb5009 → files/rb5009/*.rsc applied).

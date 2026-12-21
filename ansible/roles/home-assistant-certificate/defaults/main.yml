@@ -1,0 +1,5 @@
+---
+home_assistant_certificate_1password_item: homeassistant-internal-stoneydavis-com-tls
+home_assistant_certificate_1password_vault: Homelab
+home_assistant_certificate_fullchain_path: /ssl/homeassistant-internal-fullchain.pem
+home_assistant_certificate_private_key_path: /ssl/homeassistant-internal-privkey.pem

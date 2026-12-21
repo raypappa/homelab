@@ -1,0 +1,36 @@
+---
+- name: Install Home Assistant certificate chain
+  ansible.builtin.copy:
+    content: >-
+      {{
+        lookup(
+          'community.general.onepassword',
+          home_assistant_certificate_1password_item,
+          field='fullchain.pem',
+          vault=home_assistant_certificate_1password_vault
+        )
+      }}
+    dest: "{{ home_assistant_certificate_fullchain_path }}"
+    owner: root
+    group: root
+    mode: "0644"
+  no_log: true
+  notify: Restart Home Assistant Core
+
+- name: Install Home Assistant private key
+  ansible.builtin.copy:
+    content: >-
+      {{
+        lookup(
+          'community.general.onepassword',
+          home_assistant_certificate_1password_item,
+          field='privkey.pem',
+          vault=home_assistant_certificate_1password_vault
+        )
+      }}
+    dest: "{{ home_assistant_certificate_private_key_path }}"
+    owner: root
+    group: root
+    mode: "0600"
+  no_log: true
+  notify: Restart Home Assistant Core
