@@ -5,7 +5,7 @@ kind: Kustomization
 helmCharts:
   - name: app-template
     repo: https://bjw-s-labs.github.io/helm-charts
-    version: 5.3.0
+    version: 5.4.0
     namespace: flux
     releaseName: flux
     valuesFile: values.yaml
