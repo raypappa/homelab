@@ -53,12 +53,12 @@
 - name: ArgoCD | Create deploy key
   become: false
   community.crypto.openssh_keypair:
-    path: "{{ (ansible_user_dir, '.ssh', 'argocd') | path_join }}"
+    path: "{{ (ansible_facts['user_dir'], '.ssh', 'argocd') | path_join }}"
     type: ed25519
     mode: "0400"
 - name: ArgoCD | Slurp ssh key
   ansible.builtin.slurp:
-    src: "{{ (ansible_user_dir, '.ssh', 'argocd') | path_join }}"
+    src: "{{ (ansible_facts['user_dir'], '.ssh', 'argocd') | path_join }}"
   register: k3s_controlplane_argocd_ssh_key
 # Note: This makes argocd able to use the above ssh key, but the ssh key still needs to be added by hand as a deploy key to the github repo.
 - name: ArgoCD | Configure ArgoCD with SSH Key
