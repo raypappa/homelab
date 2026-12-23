@@ -1,7 +1,7 @@
 ---
 name: restic-lock-recovery
 description: Use when diagnosing or explicitly recovering stale locks in a Restic repository. Identify the repository and every possible writer before removing stale locks; preserve backup data and stop when ownership is ambiguous.
-version: 0.2.0
+version: 0.3.0
 author: Craig (raypappa), Hermes Agent
 license: MIT
 platforms: [linux, macos, windows]
@@ -58,14 +58,16 @@ and do not improvise recovery for a damaged repository.
 1. Confirm no active backup, restore, `forget`, `prune`, or other Restic
    process is using the repository. Check both controller status and actual
    active jobs/pods; a failed health check or a failed Job alone does not prove
-   all writers have stopped.
+   all writers have stopped. A retrying Job with `active: 0` can start another
+   attempt, so it is not quiescent until it is suspended or terminal.
 1. Inspect lock IDs with `restic list locks -q`. Inspect each candidate with
    `restic cat lock <lock-id>` and compare its time, host, PID, and UID/GID
    with the owner workload and available logs.
-1. A timestamp alone is not proof of staleness. Restic's stale-lock logic
-   considers locks older than 30 minutes stale; for locks created on a
-   different host, that age check may not be able to verify whether the
-   original process is still alive. Confirm quiescence independently.
+1. A timestamp alone is not proof of staleness. Restic considers locks older
+   than 30 minutes stale. A lock created by a recently terminated mover may be
+   less than 30 minutes old; plain `restic unlock` can remove older stale locks
+   and leave this fresh lock behind. Do not force-remove it. Confirm quiescence
+   independently, let the lock age, then run plain `restic unlock` again.
 1. Report uncertainty rather than automatically clearing a lock.
 
 ## Kubernetes/VolSync Helper
@@ -94,27 +96,44 @@ effect before running it.
 
 ## Explicit Stale-Lock Removal
 
-Only after the user authorizes recovery, the source is quiescent, and all
-repository clients are accounted for:
+Only after the user authorizes recovery and all repository clients are
+accounted for. If the mover is actively retrying and the user explicitly
+authorizes interruption, the helper can suspend its generated Job and wait for
+the mover Pod to stop. Suspending may interrupt a backup and leave a fresh
+lock; the helper leaves the Job suspended and does not resume it automatically.
 
 ```bash
-bash scripts/restic-lock-recovery.sh unlock --source <namespace>/<source>
+bash scripts/restic-lock-recovery.sh unlock --source <namespace>/<source> \
+  --suspend-mover --wait-for-stale-locks
 ```
 
-The script repeats its preflight, prints the lock metadata, and asks for an
-interactive confirmation. It then runs plain `restic unlock`, which removes
-locks Restic considers stale; it does not pass `--remove-all` or delete
-backend objects directly. Plain `unlock` can remove *all* stale locks in the
-repository, not only the IDs shown during inspection, so repository
-exclusivity is a required precondition. The helper does not pause the
-ReplicationSource schedule; choose a safe maintenance window.
+The script asks for explicit confirmation before suspending Jobs and a second
+confirmation before unlocking. It verifies the target Job remains suspended,
+has no active count, and its mover Pods are terminal before accessing the
+repository. It also checks the ReplicationSource identity and Secret reference
+again before each repository write. The Job remains suspended after recovery;
+resume it deliberately after reviewing the result. Suspending a Job does not
+pause the ReplicationSource schedule.
 
-After unlock, verify that no locks remain and that `restic snapshots --latest 1` can read the repository. Then let the normal scheduled backup run and
-confirm the orchestrator reports success and an updated last-sync time.
+The script runs plain `restic unlock`, which removes only locks Restic considers
+stale; it never passes `--remove-all` or deletes backend objects directly.
+Plain `unlock` can remove *all* stale locks in the repository, not only the IDs
+shown during inspection, so repository exclusivity is a required precondition.
+If the terminated mover left a fresh lock, the first unlock may remove older
+locks and leave the fresh one. With `--wait-for-stale-locks`, the helper waits
+up to 30 minutes, rechecks that the mover is still quiescent, then runs plain
+unlock at most once more. Without that option, it stops and tells the operator
+to retry after the lock is at least 30 minutes old. It never uses force unlock.
 
-If unlock fails, a lock remains, snapshots cannot be read, or the next backup
-fails, stop. Do not retry with `--remove-all`, run `prune`, or manually remove
-repository objects. Report the exact error and ask before broader repair.
+After unlock, verify that no locks remain and that `restic snapshots --latest 1`
+can read the repository. Then deliberately resume the suspended Job or otherwise
+restore the normal backup schedule, and confirm the orchestrator reports
+success and an updated last-sync time.
+
+If unlock fails, locks remain after the one permitted stale-lock retry, snapshots
+cannot be read, or the next backup fails, stop. Do not retry with
+`--remove-all`, run `prune`, or manually remove repository objects. Report the
+exact error and ask before broader repair.
 
 ## References
 
