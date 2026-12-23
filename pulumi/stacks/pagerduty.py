@@ -5,6 +5,13 @@ import pulumi_pagerduty as pagerduty
 
 SERVER_OPS_ID = "PE8OXUM"
 SERVER_OPS_NAME = "Server Ops"
+GRAFANA_INTEGRATION_SUMMARY = "Grafana"
+EVENTS_API_V2_INTEGRATION_TYPE = "events_api_v2_inbound_integration"
+
+
+def _timeout_config(value: int | None) -> str:
+    """Keep the imported PagerDuty timeout unchanged, including disabled values."""
+    return "null" if value is None else str(value)
 
 
 def register_server_ops_service() -> pagerduty.Service:
@@ -19,6 +26,30 @@ def register_server_ops_service() -> pagerduty.Service:
     return pagerduty.Service(
         "server-ops",
         name=existing_service.name,
+        acknowledgement_timeout=_timeout_config(
+            existing_service.acknowledgement_timeout
+        ),
+        auto_resolve_timeout=_timeout_config(existing_service.auto_resolve_timeout),
+        description=existing_service.description or "",
         escalation_policy=existing_service.escalation_policy,
         opts=pulumi.ResourceOptions(import_=SERVER_OPS_ID, protect=True),
+    )
+
+
+def register_grafana_events_api(service_id: pulumi.Input[str]):
+    """Import Grafana's existing Events API integration without rotating its key."""
+    existing_integration = pagerduty.get_service_integration(
+        service_name=SERVER_OPS_NAME,
+        integration_summary=GRAFANA_INTEGRATION_SUMMARY,
+    )
+
+    return pagerduty.ServiceIntegration(
+        "server-ops-grafana-events-api",
+        name=existing_integration.integration_summary,
+        service=service_id,
+        type=EVENTS_API_V2_INTEGRATION_TYPE,
+        opts=pulumi.ResourceOptions(
+            import_=f"{SERVER_OPS_ID}.{existing_integration.id}",
+            protect=True,
+        ),
     )
