@@ -39,7 +39,7 @@ collections:
     version: "1.2.1"
   # renovate: datasource=galaxy-collection packageName=community.crypto
   - name: community.crypto
-    version: "3.0.4"
+    version: "3.6.1"
   # renovate: datasource=galaxy-collection packageName=kubernetes.core
   - name: kubernetes.core
     version: "7.0.0"
