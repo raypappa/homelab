@@ -536,6 +536,7 @@ dependencies = [
     { name = "pulumi-aws" },
     { name = "pulumi-cloudflare" },
     { name = "pulumi-onepassword" },
+    { name = "pulumi-pagerduty" },
     { name = "pulumi-std" },
 ]
 
@@ -545,6 +546,7 @@ requires-dist = [
     { name = "pulumi-aws", specifier = ">=7.0.0,<8.0.0" },
     { name = "pulumi-cloudflare", specifier = ">=6.24.0,<7" },
     { name = "pulumi-onepassword", specifier = ">=1.2.1,<2.0.0" },
+    { name = "pulumi-pagerduty", specifier = ">=4.38.0,<5.0.0" },
     { name = "pulumi-std", specifier = ">=2.2.0" },
 ]
 
@@ -1148,6 +1150,20 @@ dependencies = [
     { name = "semver" },
 ]
 sdist = { url = "https://files.pythonhosted.org/packages/f9/48/63f1303401227fc949e4761d0e2ef4da1341cb98b3f996285d848c0a90c4/pulumi_onepassword-1.2.1.tar.gz", hash = "sha256:df3846b66e0e3a392015489d022f98ede52b979897743a0cebce4c0a4cbb2808", size = 18665, upload-time = "2026-10-22T21:49:10.867Z" }
+
+[[package]]
+name = "pulumi-pagerduty"
+version = "4.38.0"
+source = { registry = "https://pypi.org/simple" }
+dependencies = [
+    { name = "packaging" },
+    { name = "pulumi" },
+    { name = "semver" },
+]
+sdist = { url = "https://files.pythonhosted.org/packages/52/fb/dbde2ffa2483ec4e2c1cfe5b757bea248e9f0f42cd6f24a0ad930f1bc435/pulumi_pagerduty-4.38.0.tar.gz", hash = "sha256:1e7e173ff8c8db78a0c3e7a70632af47294b763ac567fe0f86ba4015c9c88864", size = 227318, upload-time = "2026-12-19T03:42:16.679Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/a8/86/3a06eb6fbbfc87eb33f9f7d09f2fd9b47fe5c4607e2b92081580d5bc2ee5/pulumi_pagerduty-4.38.0-py3-none-any.whl", hash = "sha256:6a5727d70a12a5c72792f4d1809d2dc6ff22b2cb542dc981c6a3c5f47c4edee3", size = 340607, upload-time = "2026-12-19T03:42:15.09Z" },
+]
 
 [[package]]
 name = "pulumi-std"

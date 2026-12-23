@@ -1,6 +1,6 @@
 # Pulumi
 
-The Python Pulumi project manages the homelab's AWS resources and remotely managed Cloudflare Tunnel configurations. The checked-in Cloudflare registry currently adopts the Argo CD tunnel; other Cloudflare UI-managed tunnels can be added incrementally.
+The Python Pulumi project manages the homelab's AWS resources, remotely managed Cloudflare Tunnel configurations, and PagerDuty services. The checked-in Cloudflare registry currently adopts the Argo CD tunnel; other Cloudflare UI-managed tunnels can be added incrementally.
 
 ## Preview and apply
 
@@ -94,6 +94,12 @@ the token without explicit approval.
 ## Existing AWS resources
 
 The Pulumi project also manages AWS resources for Home Assistant, Route 53, and cert-manager credentials. Cloudflare and AWS resources share the existing Pulumi project and stack; previews therefore require both providers' credentials.
+
+## PagerDuty
+
+`stacks/pagerduty.py` imports the existing `Server Ops` service (`PE8OXUM`) and protects it from accidental deletion. The PagerDuty provider uses the existing App OAuth client: `pp_id` supplies the client ID, `credential` the client secret, and `domain` the account subdomain. These values are loaded from the `Homelab` 1Password vault through the production ESC environment under `pagerduty:useAppOauthScopedToken`; the client secret is passed as a Pulumi secret. The service integration credential intended for Grafana's contact point is separate and is not used for management. The provider uses the default US API endpoint, not the account's UI URL as an API URL override.
+
+Review the first preview carefully: it should import the existing service, not create or replace it. The import is declared in code and this change does not apply Pulumi updates or alter the live PagerDuty service.
 
 ## Tear down
 

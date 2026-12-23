@@ -6,6 +6,10 @@ environment:
     pulumiConfig:
       "cloudflare:apiToken": ${1password.cloudflare_api_token}
       "onepassword:serviceAccountToken": ${1passwordToken}
+      "pagerduty:useAppOauthScopedToken":
+        pdClientSecret: ${1password.pagerduty_client_secret}
+        pdClientId: ${1password.pagerduty_client_id}
+        pdSubdomain: ${1password.pagerduty_client_domain}
       cloudflare_tunnels:
         accountId: ${1password.cloudflare_account_id}
         argocd:
@@ -24,3 +28,9 @@ environment:
             ref: "op://ncwe4f2fq55zulbsdlldlc7kmi/4w3n52a2o73v74hf34duplnbyq/account-id"
           cloudflare_api_token:
             ref: "op://ncwe4f2fq55zulbsdlldlc7kmi/4w3n52a2o73v74hf34duplnbyq/credential"
+          pagerduty_client_secret:
+            ref: "op://ncwe4f2fq55zulbsdlldlc7kmi/g5l3gmoil22kry6eaoqummqcu4/credential"
+          pagerduty_client_id:
+            ref: "op://ncwe4f2fq55zulbsdlldlc7kmi/g5l3gmoil22kry6eaoqummqcu4/pp_id"
+          pagerduty_client_domain:
+            ref: "op://ncwe4f2fq55zulbsdlldlc7kmi/g5l3gmoil22kry6eaoqummqcu4/domain"
