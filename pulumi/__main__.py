@@ -6,6 +6,7 @@ from stacks.cloudflare_tunnels import CloudflareTunnels
 from stacks.github_actions_oidc import register_github_actions_oidc
 from stacks.home_assistant import HomeAssistant
 from stacks.pagerduty import (
+    create_grafana_login_item,
     register_grafana_events_api,
     register_server_ops_service,
 )
@@ -41,6 +42,7 @@ register_cloudflare_exporter_token()
 register_github_actions_oidc()
 server_ops = register_server_ops_service()
 register_grafana_events_api(server_ops.id)
+create_grafana_login_item()
 pulumi.export("home_assistant_access_key_id", ha.access_key_id)
 pulumi.export("home_assistant_secret_access_key", ha.secret_access_key)
 pulumi.export("cert_manager_aws_creds_access_key_id", cert_creds.access_key_id)
