@@ -97,7 +97,7 @@ The Pulumi project also manages AWS resources for Home Assistant, Route 53, and 
 
 ## PagerDuty
 
-`stacks/pagerduty.py` imports the existing `Server Ops` service (`PE8OXUM`) and protects it from accidental deletion. It creates a new `Grafana Events API` v2 integration and a protected 1Password Login item containing that integration's generated key in the concealed `password` field. The key is passed as a Pulumi secret and is not exported. The prior API Credential item and integration are not changed or deleted.
+`stacks/pagerduty.py` imports the existing `Server Ops` service (`PE8OXUM`) and protects it from accidental deletion. It creates a new `Grafana Events API` v2 integration and a protected 1Password Login item whose URL is `https://events.pagerduty.com/v2/enqueue` and whose concealed `password` field contains that integration's generated key. The key is passed as a Pulumi secret and is not exported. The prior API Credential item and integration are not changed or deleted.
 
 The Grafana contact point is not updated automatically. After the new integration and Login item are applied, update the contact point to use the Login item's `password` field.
 
