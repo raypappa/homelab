@@ -1,0 +1,20 @@
+---
+apiVersion: grafana.integreatly.org/v1beta1
+kind: GrafanaContactPoint
+metadata:
+  name: pagerduty
+spec:
+  name: PagerDuty
+  instanceSelector:
+    matchLabels:
+      dashboards: "grafana"
+  receivers:
+    - type: pagerduty
+      settings:
+        severity: critical
+      valuesFrom:
+        - targetPath: integrationKey
+          valueFrom:
+            secretKeyRef:
+              name: grafana-pagerduty
+              key: integrationKey
