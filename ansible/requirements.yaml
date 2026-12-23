@@ -54,4 +54,4 @@ collections:
     version: "2.2.2"
   # renovate: datasource=galaxy-collection packageName=community.routeros
   - name: community.routeros
-    version: "3.5.0"
+    version: "3.24.1"
