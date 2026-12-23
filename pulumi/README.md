@@ -97,7 +97,7 @@ The Pulumi project also manages AWS resources for Home Assistant, Route 53, and 
 
 ## PagerDuty
 
-`stacks/pagerduty.py` imports the existing `Server Ops` service (`PE8OXUM`) and protects it from accidental deletion. The PagerDuty provider uses the existing App OAuth client: `pp_id` supplies the client ID, `credential` the client secret, and `domain` the account subdomain. These values are loaded from the `Homelab` 1Password vault through the production ESC environment under `pagerduty:useAppOauthScopedToken`; the client secret is passed as a Pulumi secret. The service integration credential intended for Grafana's contact point is separate and is not used for management. The provider uses the default US API endpoint, not the account's UI URL as an API URL override.
+`stacks/pagerduty.py` imports the existing `Server Ops` service (`PE8OXUM`) and protects it from accidental deletion. The PagerDuty provider uses the existing App OAuth client: `app_id` supplies the client ID, `credential` the client secret, and `domain` the account subdomain. These values are loaded from the `Homelab` 1Password vault through the production ESC environment under `pagerduty:useAppOauthScopedToken`; the client secret is passed as a Pulumi secret. The service integration credential intended for Grafana's contact point is separate and is not used for management. The provider uses the default US API endpoint, not the account's UI URL as an API URL override.
 
 Review the first preview carefully: it should import the existing service, not create or replace it. The import is declared in code and this change does not apply Pulumi updates or alter the live PagerDuty service.
 
