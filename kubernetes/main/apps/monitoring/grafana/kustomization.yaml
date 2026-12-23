@@ -5,10 +5,12 @@ kind: Kustomization
 namespace: monitoring
 resources:
   - ./base/externalsecret.yaml
+  - ./base/pagerduty-external-secret.yaml
   - ./base/tailscale-external-secret.yaml
   - ./base/tailscale-serve-config.yaml
   - ./base/internal-certificate.yaml
   - ./base/tls-proxy-config.yaml
   - ./base/grafana.yaml
+  - ./base/pagerduty-contact-point.yaml
   - ./base/datasources.yaml
   - dashboard
