@@ -28,7 +28,7 @@ roles:
 collections:
   # renovate: datasource=galaxy-collection packageName=community.general
   - name: community.general
-    version: "10.7.0"
+    version: "12.6.8"
   - name: https://github.com/stoneydavis/ansible-collection-pterodactyl.git
     type: git
   # renovate: datasource=galaxy-collection packageName=community.docker
