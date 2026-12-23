@@ -51,7 +51,7 @@ collections:
     type: git
   # renovate: datasource=galaxy-collection packageName=ansible.posix
   - name: ansible.posix
-    version: "2.1.0"
+    version: "2.2.2"
   # renovate: datasource=galaxy-collection packageName=community.routeros
   - name: community.routeros
     version: "3.5.0"
