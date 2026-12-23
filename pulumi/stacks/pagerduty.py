@@ -2,11 +2,14 @@
 
 import pulumi
 import pulumi_pagerduty as pagerduty
+import pulumi_onepassword as onepassword
 
 SERVER_OPS_ID = "PE8OXUM"
 SERVER_OPS_NAME = "Server Ops"
 GRAFANA_INTEGRATION_SUMMARY = "Grafana"
 EVENTS_API_V2_INTEGRATION_TYPE = "events_api_v2_inbound_integration"
+GRAFANA_SOURCE_ITEM_UUID = "6e4f6tspwea2pzqonfit3wrcsa"
+GRAFANA_LOGIN_ITEM_TITLE = "Pagerduty - Server Ops - Grafana Login"
 
 
 def _timeout_config(value: int | None) -> str:
@@ -52,4 +55,22 @@ def register_grafana_events_api(service_id: pulumi.Input[str]):
             import_=f"{SERVER_OPS_ID}.{existing_integration.id}",
             protect=True,
         ),
+    )
+
+
+def create_grafana_login_item() -> onepassword.Item:
+    """Copy the existing Events API credential into a managed Login item."""
+    source_item = onepassword.get_item_output(
+        uuid=GRAFANA_SOURCE_ITEM_UUID,
+        vault=onepassword.get_vault_output(name="Homelab").uuid,
+    )
+
+    return onepassword.Item(
+        "pagerduty-grafana-login",
+        category="login",
+        title=GRAFANA_LOGIN_ITEM_TITLE,
+        vault=source_item.vault,
+        url=source_item.url,
+        password=pulumi.Output.secret(source_item.credential),
+        opts=pulumi.ResourceOptions(protect=True),
     )
