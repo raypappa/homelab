@@ -1,6 +1,6 @@
 ---
 name: faerun
-description: Homelab AWS and Cloudflare Python Pulumi program
+description: Homelab AWS, Cloudflare, and PagerDuty Python Pulumi program
 runtime:
   name: python
   options:
