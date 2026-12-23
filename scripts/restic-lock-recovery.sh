@@ -9,6 +9,7 @@ image_override=""
 suspend_mover=false
 wait_for_stale_locks=false
 mover_suspended=false
+suspended_job_names=()
 mode="${1:-}"
 pod_created=false
 pod_name=""
@@ -31,7 +32,8 @@ inspect creates a temporary pod to inspect repository locks and snapshots.
 unlock repeats the inspection, then requires interactive confirmation before
 running plain `restic unlock` (stale locks only). `--suspend-mover` also
 suspends non-terminal Restic Jobs owned by the selected ReplicationSource and
-waits for their Pods to stop; those Jobs remain suspended after recovery.
+waits for their Pods to stop. After a successful unlock and snapshot check, it
+resumes those Jobs; any failure leaves them suspended.
 `--wait-for-stale-locks` may be combined with `--suspend-mover`: if unlock
 leaves a fresh lock from the terminated mover, wait 30 minutes, recheck
 quiescence, and run plain unlock once more. Neither option pauses a
@@ -271,6 +273,7 @@ suspend_source_jobs() {
 		job_json="$(k -n "$source_namespace" get job "$job_name" -o json)"
 		job_terminal="$(jq -r 'any(.status.conditions[]?; (.type == "Complete" or .type == "Failed") and .status == "True")' <<<"$job_json")"
 		[[ "$job_terminal" == "true" ]] && continue
+		suspended_job_names+=("$job_name")
 
 		suspend="$(jq -r '.spec.suspend // false' <<<"$job_json")"
 		if [[ "$suspend" != "true" ]]; then
@@ -306,6 +309,37 @@ suspend_source_jobs() {
 
 	mover_suspended=true
 	printf 'Owner-linked VolSync Restic Jobs are suspended or terminal; their active Pods have stopped.\n'
+}
+
+resume_source_jobs() {
+	local job_name job_json job_terminal owner_matches restic_job suspend
+	assert_quiescent "$mover_suspended"
+	assert_source_identity >/dev/null
+	if ((${#suspended_job_names[@]} == 0)); then
+		printf 'No non-terminal owner-linked Restic Jobs need resuming.\n'
+		return
+	fi
+
+	for job_name in "${suspended_job_names[@]}"; do
+		job_json="$(k -n "$source_namespace" get job "$job_name" -o json)" ||
+			fail "suspended VolSync Restic Job '$job_name' disappeared before recovery completed"
+		owner_matches="$(jq -r --arg uid "$source_uid" 'any(.metadata.ownerReferences[]?; .kind == "ReplicationSource" and .uid == $uid)' <<<"$job_json")"
+		restic_job="$(jq -r 'any(.spec.template.spec.containers[]?; .name == "restic")' <<<"$job_json")"
+		[[ "$owner_matches" == "true" && "$restic_job" == "true" ]] ||
+			fail "Job '$job_name' no longer matches the selected ReplicationSource; leaving it suspended"
+		job_terminal="$(jq -r 'any(.status.conditions[]?; (.type == "Complete" or .type == "Failed") and .status == "True")' <<<"$job_json")"
+		[[ "$job_terminal" != "true" ]] ||
+			fail "Job '$job_name' became terminal before resumption; leaving it unchanged"
+		suspend="$(jq -r '.spec.suspend // false' <<<"$job_json")"
+		if [[ "$suspend" == "true" ]]; then
+			printf 'Resuming verified VolSync Restic Job %s/%s.\n' "$source_namespace" "$job_name"
+			k -n "$source_namespace" patch job "$job_name" --type=merge -p '{"spec":{"suspend":false}}' >/dev/null
+		fi
+		job_json="$(k -n "$source_namespace" get job "$job_name" -o json)"
+		[[ "$(jq -r '.spec.suspend // false' <<<"$job_json")" == "false" ]] ||
+			fail "Job '$job_name' did not confirm spec.suspend=false"
+	done
+	printf 'All target Restic Jobs suspended by this recovery are resumed.\n'
 }
 
 assert_quiescent() {
@@ -390,7 +424,8 @@ trap 'exit 143' TERM
 
 if [[ "$mode" == "unlock" && "$suspend_mover" == "true" ]]; then
 	assert_source_identity >/dev/null
-	printf '\nThis will suspend non-terminal Restic Jobs owned by %s. They will remain suspended after recovery.\n' "$source_ref"
+	printf '\nThis will suspend non-terminal Restic Jobs owned by %s. They resume only after locks are clear and snapshots verify.\n' "$source_ref"
+	printf 'If any recovery check fails, the Jobs remain suspended.\n'
 	printf 'The ReplicationSource schedule itself is not paused.\n'
 	printf 'Type SUSPEND VOLSYNC MOVER to continue: '
 	read -r suspend_confirmation
@@ -484,9 +519,13 @@ fi
 
 if [[ -z "$lock_ids" ]]; then
 	printf '\nNothing to unlock. Checking that snapshots remain readable:\n'
-	k -n "$source_namespace" exec "$pod_name" -- restic snapshots --latest 1 -q
+	latest_snapshots="$(k -n "$source_namespace" exec "$pod_name" -- restic snapshots --latest 1 -q)"
+	[[ -n "$latest_snapshots" ]] || fail "Restic returned no latest snapshot; leaving the mover suspended"
+	printf '%s\n' "$latest_snapshots"
 	if [[ "$mover_suspended" == "true" ]]; then
-		printf 'Any target Job suspended by this run remains suspended; resume it deliberately after review.\n'
+		cleanup
+		pod_created=false
+		resume_source_jobs
 	fi
 	exit 0
 fi
@@ -497,7 +536,7 @@ fi
 
 printf '\nConfirm the repository is quiesced and no other Restic client is using it.\n'
 if [[ "$mover_suspended" == "true" ]]; then
-	printf 'Any target mover Job suspended by this run will remain suspended; resume it deliberately after recovery.\n'
+	printf 'Target Jobs suspended by this run resume only after locks are clear and snapshots verify.\n'
 fi
 printf 'Type UNLOCK STALE RESTIC LOCKS to continue: '
 read -r confirmation
@@ -521,7 +560,9 @@ if [[ -n "$remaining_locks" ]]; then
 
 	if [[ "$wait_for_stale_locks" != "true" ]]; then
 		printf '\nChecking that the latest snapshot remains readable despite the remaining lock(s):\n'
-		k -n "$source_namespace" exec "$pod_name" -- restic snapshots --latest 1 -q
+		latest_snapshots="$(k -n "$source_namespace" exec "$pod_name" -- restic snapshots --latest 1 -q)"
+		[[ -n "$latest_snapshots" ]] || fail "Restic returned no latest snapshot; leaving the mover suspended"
+		printf '%s\n' "$latest_snapshots"
 		fail "locks remain, possibly because a terminated mover left a fresh lock; recheck after it is at least 30 minutes old and rerun plain unlock"
 	fi
 
@@ -545,11 +586,20 @@ if [[ -n "$remaining_locks" ]]; then
 
 	if [[ -n "$remaining_locks" ]]; then
 		printf '\nLocks remain after the one permitted stale-lock retry; checking snapshot readability before stopping:\n'
-		k -n "$source_namespace" exec "$pod_name" -- restic snapshots --latest 1 -q
+		latest_snapshots="$(k -n "$source_namespace" exec "$pod_name" -- restic snapshots --latest 1 -q)"
+		[[ -n "$latest_snapshots" ]] || fail "Restic returned no latest snapshot; leaving the mover suspended"
+		printf '%s\n' "$latest_snapshots"
 		fail "locks remain after the one permitted stale-lock retry: $remaining_locks; stop and inspect manually"
 	fi
 fi
 
 printf 'Lock list is clear. Confirming snapshots are readable:\n'
-k -n "$source_namespace" exec "$pod_name" -- restic snapshots --latest 1 -q
+latest_snapshots="$(k -n "$source_namespace" exec "$pod_name" -- restic snapshots --latest 1 -q)"
+[[ -n "$latest_snapshots" ]] || fail "Restic returned no latest snapshot; leaving the mover suspended"
+printf '%s\n' "$latest_snapshots"
 printf 'Recovery verification passed.\n'
+if [[ "$mover_suspended" == "true" ]]; then
+	cleanup
+	pod_created=false
+	resume_source_jobs
+fi

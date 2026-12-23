@@ -100,7 +100,9 @@ Only after the user authorizes recovery and all repository clients are
 accounted for. If the mover is actively retrying and the user explicitly
 authorizes interruption, the helper can suspend its generated Job and wait for
 the mover Pod to stop. Suspending may interrupt a backup and leave a fresh
-lock; the helper leaves the Job suspended and does not resume it automatically.
+lock. With the helper's suspend option, the Job is resumed only after lock
+cleanup succeeds and the latest snapshot is readable; any failure leaves it
+suspended.
 
 ```bash
 bash scripts/restic-lock-recovery.sh unlock --source <namespace>/<source> \
@@ -111,9 +113,8 @@ The script asks for explicit confirmation before suspending Jobs and a second
 confirmation before unlocking. It verifies the target Job remains suspended,
 has no active count, and its mover Pods are terminal before accessing the
 repository. It also checks the ReplicationSource identity and Secret reference
-again before each repository write. The Job remains suspended after recovery;
-resume it deliberately after reviewing the result. Suspending a Job does not
-pause the ReplicationSource schedule.
+again before each repository write. Suspending a Job does not pause the
+ReplicationSource schedule.
 
 The script runs plain `restic unlock`, which removes only locks Restic considers
 stale; it never passes `--remove-all` or deletes backend objects directly.
@@ -125,10 +126,14 @@ up to 30 minutes, rechecks that the mover is still quiescent, then runs plain
 unlock at most once more. Without that option, it stops and tells the operator
 to retry after the lock is at least 30 minutes old. It never uses force unlock.
 
-After unlock, verify that no locks remain and that `restic snapshots --latest 1`
-can read the repository. Then deliberately resume the suspended Job or otherwise
-restore the normal backup schedule, and confirm the orchestrator reports
-success and an updated last-sync time.
+After unlock, the helper verifies that no locks remain and that
+`restic snapshots --latest 1` can read the repository. When `--suspend-mover`
+was used, it then rechecks quiescence and resumes the non-terminal owner-linked
+Restic Jobs suspended for recovery. If no locks were present initially, it
+still verifies the latest snapshot before resuming. If unlock, lock-list
+verification, snapshot verification, or a guard fails, it leaves those Jobs
+suspended. Confirm the orchestrator reports success and an updated last-sync
+time after the resumed run.
 
 If unlock fails, locks remain after the one permitted stale-lock retry, snapshots
 cannot be read, or the next backup fails, stop. Do not retry with
