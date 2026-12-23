@@ -9,7 +9,7 @@ SERVER_OPS_NAME = "Server Ops"
 GRAFANA_INTEGRATION_NAME = "Grafana Events API"
 EVENTS_API_V2_INTEGRATION_TYPE = "events_api_v2_inbound_integration"
 GRAFANA_LOGIN_ITEM_TITLE = "Pagerduty - Server Ops - Grafana Login"
-GRAFANA_LOGIN_ITEM_URL = "https://stoneydavis.pagerduty.com/service-directory"
+GRAFANA_LOGIN_ITEM_URL = "https://events.pagerduty.com/v2/enqueue"
 
 
 def _timeout_config(value: int | None) -> str:

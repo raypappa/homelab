@@ -22,7 +22,7 @@ class PagerDutyTests(unittest.TestCase):
         )
         self.assertEqual(
             GRAFANA_LOGIN_ITEM_URL,
-            "https://stoneydavis.pagerduty.com/service-directory",
+            "https://events.pagerduty.com/v2/enqueue",
         )
         self.assertEqual(
             EVENTS_API_V2_INTEGRATION_TYPE,
