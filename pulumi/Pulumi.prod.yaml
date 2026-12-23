@@ -31,6 +31,6 @@ environment:
           pagerduty_client_secret:
             ref: "op://ncwe4f2fq55zulbsdlldlc7kmi/g5l3gmoil22kry6eaoqummqcu4/credential"
           pagerduty_client_id:
-            ref: "op://ncwe4f2fq55zulbsdlldlc7kmi/g5l3gmoil22kry6eaoqummqcu4/app_id"
+            ref: "op://ncwe4f2fq55zulbsdlldlc7kmi/g5l3gmoil22kry6eaoqummqcu4/username"
           pagerduty_client_domain:
             ref: "op://ncwe4f2fq55zulbsdlldlc7kmi/g5l3gmoil22kry6eaoqummqcu4/domain"
