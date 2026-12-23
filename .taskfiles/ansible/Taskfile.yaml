@@ -47,4 +47,4 @@ tasks:
     aliases:
       - setup
     cmds:
-      - uv run ansible-galaxy install -r galaxy.yaml
+      - uv run ansible-galaxy install -r requirements.yaml
