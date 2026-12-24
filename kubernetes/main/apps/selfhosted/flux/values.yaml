@@ -31,7 +31,7 @@ controllers:
         image:
           repository: sirsjg/flux-mcp
           # Renovate tracks the latest build by its immutable digest.
-          tag: latest
+          tag: latest@sha256:fd5f7da2455247182eca671629e1541fc8aea1bc57b624ca793d358f538fc402
           digest: sha256:fd5f7da2455247182eca671629e1541fc8aea1bc57b624ca793d358f538fc402
           pullPolicy: IfNotPresent
         env:
