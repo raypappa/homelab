@@ -85,6 +85,19 @@ REMOTE_ACCESS_APPLICATIONS = {
         "domain": "forgejo.fieldsofbears.com",
         "policy_name": "AWS",
     },
+    "game": {
+        "name": "game",
+        "domain": "game.fieldsofbears.com",
+        "policy_name": "AWS",
+        "settings": {
+            "app_launcher_visible": True,
+            "auto_redirect_to_identity": False,
+            "enable_binding_cookie": False,
+            "http_only_cookie_attribute": False,
+            "options_preflight_bypass": False,
+            "session_duration": "24h",
+        },
+    },
 }
 
 
