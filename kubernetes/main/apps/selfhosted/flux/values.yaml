@@ -30,8 +30,9 @@ controllers:
       app:
         image:
           repository: sirsjg/flux-mcp
-          # Pin a concrete tag; see Docker Hub tags (latest = most recent build).
-          tag: sha-4d77f4f
+          # Renovate tracks the latest build by its immutable digest.
+          tag: latest
+          digest: sha256:fd5f7da2455247182eca671629e1541fc8aea1bc57b624ca793d358f538fc402
           pullPolicy: IfNotPresent
         env:
           - name: FLUX_DATA
