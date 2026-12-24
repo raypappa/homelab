@@ -94,9 +94,10 @@ def exporter_item_args(
 def register_cloudflare_exporter_token() -> None:
     """Create the least-privilege exporter token and store it in 1Password.
 
-    This is opt-in because it requires a separate Cloudflare token-management
-    credential and a confirmed zone ID. The generated token value is passed
-    directly to the 1Password item and is deliberately not exported.
+    This is opt-in because the configured Cloudflare API token must be allowed
+    to manage API tokens, and the zone ID must be confirmed. The generated
+    token value is passed directly to the 1Password item and is deliberately
+    not exported.
     """
     config = pulumi.Config()
     if config.get_bool("manage_cloudflare_exporter_token") is not True:
@@ -105,9 +106,7 @@ def register_cloudflare_exporter_token() -> None:
     zone_id, expires_on = validate_exporter_config(
         config.require_object("cloudflare_exporter")
     )
-    token_manager_api_token = pulumi.Config("cloudflare").require_secret(
-        "exporterTokenManagerApiToken"
-    )
+    token_manager_api_token = pulumi.Config("cloudflare").require_secret("apiToken")
 
     token_manager = cloudflare.Provider(
         "cloudflare-exporter-token-manager",

@@ -81,12 +81,15 @@ cloudflare_exporter:
   expires_on: '2027-12-14T00:00:00Z'
 ```
 
-The bootstrap credential remains a secret Pulumi config value named
-`cloudflare:exporterTokenManagerApiToken`. It needs **API Tokens Read** and
-**API Tokens Write** to discover permission-group IDs and manage the exporter
-token. Do not reuse the tunnel-only API token for token administration. The
-1Password service account used by Pulumi must have write access to the Homelab
-vault. Keep the bootstrap credential outside Git.
+Pulumi uses the existing secret config `cloudflare:apiToken` (sourced from the
+production ESC environment) to manage the exporter token; no second bootstrap
+token is required. That configured token must have Cloudflare's API-token
+provisioning permission, in addition to permissions needed by the other
+Cloudflare resources in this stack. The permission name depends on whether the
+token being created is user-owned or account-owned; see Cloudflare's
+[API token creation guide](https://developers.cloudflare.com/fundamentals/api/how-to/create-via-api/).
+The 1Password service account used by Pulumi must have write access to the
+Homelab vault. Keep the API token secret outside Git.
 
 Pulumi encrypts the token output in stack state, but anyone with state access
 should be treated as having credential access. Do not log, export, or copy the
