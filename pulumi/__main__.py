@@ -39,7 +39,8 @@ cert_creds = CertManagerAwsCreds(
     hosted_zone_name=primary_hosted_zone_name,
 )
 CloudflareTunnels("cloudflare-tunnels")
-register_forgejo_admin_credentials()
+forgejo_admin_credentials = register_forgejo_admin_credentials()
+pulumi.export("forgejo_admin_item_uuid", forgejo_admin_credentials.uuid)
 register_cloudflare_exporter_token()
 register_github_actions_oidc()
 server_ops = register_server_ops_service()
