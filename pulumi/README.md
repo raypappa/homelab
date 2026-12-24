@@ -19,6 +19,8 @@ Cloudflare provider v6.24.0 does not model the API's top-level `warp-routing` fi
 
 The current Argo CD route preserves `argocd.fieldsofbears.com` and points to `https://argocd-server.argocd.svc.cluster.local:443`, with `argocd.internal.stoneydavis.com` as the expected origin certificate name and TLS verification enabled. The registry includes the required `http_status:404` catch-all. The obsolete `faerun-game-server` tunnel has been deleted; local-config tunnels remain managed by their Kubernetes workloads.
 
+The existing `argocd.fieldsofbears.com` Zero Trust application uses the reusable `AWS` policy at precedence 1 and is imported into Pulumi by its existing Access application ID.
+
 ### Forgejo tunnel bootstrap
 
 Pulumi creates the new `faerun-forgejo` Cloudflare-managed tunnel, its HTTPS ingress configuration, a `forgejo-tunnel` Secure Note in the `Homelab` 1Password vault, and a Cloudflare Access application for `forgejo.fieldsofbears.com`. The note stores the cloudflared `credentials.json` content in a concealed `json` field, marked secret in Pulumi state. The `pulumi_onepassword` provider uses the service account token from the existing `faerun/1password` ESC environment. The Access application attaches the existing reusable `AWS` policy by ID; Pulumi stops if there is not exactly one such policy. The provider does not support uploading a Document, so credentials remain in a Secure Note for now. Review `task pulumi:preview` before applying.

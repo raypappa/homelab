@@ -4,7 +4,9 @@ import unittest
 
 from stacks.cloudflare_tunnels import (
     FORGEJO_TUNNEL_CONFIG,
+    REMOTE_ACCESS_APPLICATIONS,
     REMOTE_TUNNELS,
+    access_application_import_id,
     access_policy_id_by_name,
     tunnel_dns_record_args,
     tunnel_dns_target,
@@ -93,7 +95,7 @@ class CloudflareTunnelConfigTests(unittest.TestCase):
 
     def test_forgejo_access_application_and_dns_are_declared(self):
         self.assertEqual(
-            REMOTE_TUNNELS["forgejo"]["access_application"],
+            REMOTE_ACCESS_APPLICATIONS["forgejo"],
             {
                 "name": "Forgejo",
                 "domain": "forgejo.fieldsofbears.com",
@@ -112,6 +114,43 @@ class CloudflareTunnelConfigTests(unittest.TestCase):
             },
         )
         self.assertEqual(tunnel_dns_target("tunnel-id"), "tunnel-id.cfargotunnel.com")
+
+    def test_argocd_access_application_import_uses_account_qualified_id(self):
+        self.assertEqual(
+            REMOTE_ACCESS_APPLICATIONS["argocd"],
+            {
+                "name": "argocd",
+                "domain": "argocd.fieldsofbears.com",
+                "policy_name": "AWS",
+                "mode": "import",
+                "config_key": "argocd",
+                "settings": {
+                    "app_launcher_visible": True,
+                    "auto_redirect_to_identity": False,
+                    "enable_binding_cookie": False,
+                    "http_only_cookie_attribute": False,
+                    "options_preflight_bypass": False,
+                    "session_duration": "24h",
+                },
+            },
+        )
+        self.assertEqual(
+            access_application_import_id(
+                "account-id",
+                "argocd",
+                REMOTE_ACCESS_APPLICATIONS["argocd"],
+                {"argocd": {"accessApplicationId": "app-id"}},
+            ),
+            "accounts/account-id/app-id",
+        )
+        self.assertIsNone(
+            access_application_import_id(
+                "account-id",
+                "forgejo",
+                REMOTE_ACCESS_APPLICATIONS["forgejo"],
+                {},
+            )
+        )
 
     def test_tunnel_token_converts_to_credentials_json(self):
         token_data = {"a": "account-id", "t": "tunnel-id", "s": "secret-value"}

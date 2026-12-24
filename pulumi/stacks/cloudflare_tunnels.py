@@ -61,11 +61,29 @@ REMOTE_TUNNELS = {
         "config": FORGEJO_TUNNEL_CONFIG,
         "export_credentials": True,
         "dns_record": {"name": "forgejo.fieldsofbears.com"},
-        "access_application": {
-            "name": "Forgejo",
-            "domain": "forgejo.fieldsofbears.com",
-            "policy_name": "AWS",
+    },
+}
+
+REMOTE_ACCESS_APPLICATIONS = {
+    "argocd": {
+        "name": "argocd",
+        "domain": "argocd.fieldsofbears.com",
+        "policy_name": "AWS",
+        "mode": "import",
+        "config_key": "argocd",
+        "settings": {
+            "app_launcher_visible": True,
+            "auto_redirect_to_identity": False,
+            "enable_binding_cookie": False,
+            "http_only_cookie_attribute": False,
+            "options_preflight_bypass": False,
+            "session_duration": "24h",
         },
+    },
+    "forgejo": {
+        "name": "Forgejo",
+        "domain": "forgejo.fieldsofbears.com",
+        "policy_name": "AWS",
     },
 }
 
@@ -137,6 +155,25 @@ def access_policy_id_by_name(policies: list, policy_name: str) -> str:
     if not matches[0].reusable:
         raise ValueError(f"Cloudflare Access policy {policy_name!r} is not reusable")
     return matches[0].id
+
+
+def access_application_import_id(
+    account_id: str,
+    application_name: str,
+    application_spec: dict,
+    stack_config: dict,
+) -> str | None:
+    """Return the provider import ID for an existing Access application."""
+    if application_spec.get("mode") != "import":
+        return None
+    config_key = application_spec.get("config_key", application_name)
+    app_id = stack_config.get(config_key, {}).get("accessApplicationId")
+    if not app_id:
+        raise ValueError(
+            f"Access application {application_name!r} requires an ID in "
+            f"cloudflare_tunnels.{config_key}.accessApplicationId"
+        )
+    return f"accounts/{account_id}/{app_id}"
 
 
 def tunnel_dns_record_args(
@@ -348,44 +385,58 @@ class CloudflareTunnels(pulumi.ComponentResource):
                     opts=pulumi.ResourceOptions(parent=self),
                 )
 
-            access_config = tunnel_config.get("access_application")
-            if access_config:
-                policies = cloudflare.get_zero_trust_access_policies_output(
-                    account_id=account_id,
+        for application_name, access_config in REMOTE_ACCESS_APPLICATIONS.items():
+            policies = cloudflare.get_zero_trust_access_policies_output(
+                account_id=account_id,
+            )
+            policy_name = access_config["policy_name"]
+            policy_id = policies.apply(
+                lambda result, policy_name=policy_name: access_policy_id_by_name(
+                    result.results, policy_name
                 )
-                policy_name = access_config["policy_name"]
-                policy_id = policies.apply(
-                    lambda result, policy_name=policy_name: access_policy_id_by_name(
-                        result.results, policy_name
-                    )
-                )
+            )
+            access_opts = pulumi.ResourceOptions(
+                parent=self,
+                aliases=[
+                    pulumi.Alias(parent=pulumi.ROOT_STACK_RESOURCE),
+                ],
+            )
+            import_id = access_application_import_id(
+                account_id,
+                application_name,
+                access_config,
+                stack_config,
+            )
+            if import_id:
                 access_opts = pulumi.ResourceOptions(
                     parent=self,
                     aliases=[
                         pulumi.Alias(parent=pulumi.ROOT_STACK_RESOURCE),
                     ],
+                    import_=import_id,
                 )
-                application = cloudflare.ZeroTrustAccessApplication(
-                    f"{tunnel_name}-access-application",
-                    account_id=account_id,
-                    name=access_config["name"],
-                    type="self_hosted",
-                    domain=access_config["domain"],
-                    destinations=[
-                        {
-                            "type": "public",
-                            "uri": access_config["domain"],
-                        }
-                    ],
-                    policies=[
-                        {
-                            "id": policy_id,
-                            "precedence": 1,
-                        }
-                    ],
-                    opts=access_opts,
-                )
-                self.access_applications[tunnel_name] = application
+            application = cloudflare.ZeroTrustAccessApplication(
+                f"{application_name}-access-application",
+                account_id=account_id,
+                name=access_config["name"],
+                type="self_hosted",
+                domain=access_config["domain"],
+                destinations=[
+                    {
+                        "type": "public",
+                        "uri": access_config["domain"],
+                    }
+                ],
+                policies=[
+                    {
+                        "id": policy_id,
+                        "precedence": 1,
+                    }
+                ],
+                **access_config.get("settings", {}),
+                opts=access_opts,
+            )
+            self.access_applications[application_name] = application
 
         self.register_outputs(
             {
