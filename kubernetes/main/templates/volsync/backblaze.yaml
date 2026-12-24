@@ -20,9 +20,9 @@ spec:
         AWS_SECRET_ACCESS_KEY: "{{ .AWS_SECRET_ACCESS_KEY }}"
   dataFrom:
     - extract:
-        key: backblaze
+        key: t5iedlwiuhuhb4ufyfik2m5pc4
     - extract:
-        key: volsync-backblaze-template
+        key: 3arydmtd3jjeks3o54xlw7rkci
 ---
 # yaml-language-server: $schema=https://kubernetes-schemas.pages.dev/volsync.backube/replicationsource_v1alpha1.json
 apiVersion: volsync.backube/v1alpha1
