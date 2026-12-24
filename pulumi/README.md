@@ -31,7 +31,7 @@ The Forgejo Kubernetes `ExternalSecret` reads the concealed `json` field from th
 
 Pulumi creates a proxied CNAME for `forgejo.fieldsofbears.com` targeting the Forgejo tunnel. Its zone ID is non-secret stack config. The existing Cloudflare Access application for Forgejo is already Pulumi-managed. The Cloudflare API token must include DNS Write scoped to `fieldsofbears.com`, in addition to Tunnel and Access permissions. The provider also warns that the tunnel-config resource cannot be destroyed through its API; treat the configuration as persistent and review manual cleanup before retiring it.
 
-The `faerun-game-server` tunnel and its `game` Access application have been removed. The `game.fieldsofbears.com` DNS record is unchanged and still points to the `faerun-home-assistant` local-config tunnel; the Access application will be restored and managed by Pulumi in a follow-up.
+The obsolete `faerun-game-server` tunnel was deleted. Its `game.fieldsofbears.com` Zero Trust application is restored and managed by Pulumi as an Access-only resource; the existing DNS record remains unchanged and still points to the `faerun-home-assistant` local-config tunnel.
 
 ### Required stack configuration
 

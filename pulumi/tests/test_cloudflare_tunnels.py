@@ -152,6 +152,25 @@ class CloudflareTunnelConfigTests(unittest.TestCase):
             )
         )
 
+    def test_game_access_application_is_managed_without_a_game_tunnel(self):
+        self.assertNotIn("game", REMOTE_TUNNELS)
+        self.assertEqual(
+            REMOTE_ACCESS_APPLICATIONS["game"],
+            {
+                "name": "game",
+                "domain": "game.fieldsofbears.com",
+                "policy_name": "AWS",
+                "settings": {
+                    "app_launcher_visible": True,
+                    "auto_redirect_to_identity": False,
+                    "enable_binding_cookie": False,
+                    "http_only_cookie_attribute": False,
+                    "options_preflight_bypass": False,
+                    "session_duration": "24h",
+                },
+            },
+        )
+
     def test_tunnel_token_converts_to_credentials_json(self):
         token_data = {"a": "account-id", "t": "tunnel-id", "s": "secret-value"}
         token = base64.b64encode(json.dumps(token_data).encode()).decode()
