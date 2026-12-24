@@ -20,6 +20,8 @@ environment:
           tunnelId: 3caed1f9-0d66-4828-b121-8fe6ebb19241
         home-assistant:
           tunnelId: 28dcbc89-4e40-45ef-9f63-bcee620d1fa7
+        homepage:
+          tunnelId: ce1d9cfc-0a76-4ae5-8b0b-386129925e8e
       manage_cloudflare_exporter_token: true
       cloudflare_exporter:
         zone_id: 9c2d58cf3133bf2ccf407649ddb68013
