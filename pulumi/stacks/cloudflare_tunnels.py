@@ -60,6 +60,7 @@ REMOTE_TUNNELS = {
         "config_resource_name": "faerun-forgejo-tunnel-config",
         "config": FORGEJO_TUNNEL_CONFIG,
         "export_credentials": True,
+        "dns_record": {"name": "forgejo.fieldsofbears.com"},
         "access_application": {
             "name": "Forgejo",
             "domain": "forgejo.fieldsofbears.com",
@@ -136,6 +137,30 @@ def access_policy_id_by_name(policies: list, policy_name: str) -> str:
     if not matches[0].reusable:
         raise ValueError(f"Cloudflare Access policy {policy_name!r} is not reusable")
     return matches[0].id
+
+
+def tunnel_dns_record_args(
+    tunnel_name: str,
+    zone_id: str,
+    tunnel_target: pulumi.Input[str],
+) -> dict:
+    """Build a proxied CNAME record for a declared tunnel DNS route."""
+    dns_record = REMOTE_TUNNELS[tunnel_name].get("dns_record")
+    if not dns_record:
+        raise ValueError(f"Tunnel {tunnel_name!r} has no managed DNS record")
+    return {
+        "zone_id": zone_id,
+        "name": dns_record["name"],
+        "type": "CNAME",
+        "content": tunnel_target,
+        "ttl": 1,
+        "proxied": True,
+    }
+
+
+def tunnel_dns_target(tunnel_id: str) -> str:
+    """Return the Cloudflare Tunnel hostname used as a proxied CNAME target."""
+    return f"{tunnel_id}.cfargotunnel.com"
 
 
 def tunnel_credentials_item_args(
@@ -288,8 +313,10 @@ class CloudflareTunnels(pulumi.ComponentResource):
         super().__init__("faerun:cloudflare:CloudflareTunnels", name, {}, opts)
         stack_config = pulumi.Config().require_object("cloudflare_tunnels")
         account_id = stack_config["accountId"]
+        zone_id = stack_config.get("zoneId")
         self.tunnels: dict[str, CloudFlareTunnel] = {}
         self.access_applications: dict[str, cloudflare.ZeroTrustAccessApplication] = {}
+        self.dns_records: dict[str, cloudflare.DnsRecord] = {}
 
         for tunnel_name, tunnel_config in REMOTE_TUNNELS.items():
             _, imported_tunnel_id = tunnel_identifiers(
@@ -305,6 +332,21 @@ class CloudflareTunnels(pulumi.ComponentResource):
                 opts=pulumi.ResourceOptions(parent=self),
             )
             self.tunnels[tunnel_name] = tunnel
+
+            if tunnel_config.get("dns_record"):
+                if not zone_id:
+                    raise ValueError(
+                        "cloudflare_tunnels.zoneId is required for managed DNS records"
+                    )
+                self.dns_records[tunnel_name] = cloudflare.DnsRecord(
+                    f"{tunnel_name}-tunnel-dns",
+                    **tunnel_dns_record_args(
+                        tunnel_name,
+                        zone_id,
+                        tunnel.tunnel_id.apply(tunnel_dns_target),
+                    ),
+                    opts=pulumi.ResourceOptions(parent=self),
+                )
 
             access_config = tunnel_config.get("access_application")
             if access_config:
@@ -358,6 +400,10 @@ class CloudflareTunnels(pulumi.ComponentResource):
                     tunnel_name: application.id
                     for tunnel_name, application in self.access_applications.items()
                 },
+                "dns_records": {
+                    tunnel_name: record.id
+                    for tunnel_name, record in self.dns_records.items()
+                },
             }
         )
 
@@ -370,3 +416,5 @@ class CloudflareTunnels(pulumi.ComponentResource):
                 )
         for tunnel_name, application in self.access_applications.items():
             pulumi.export(f"{tunnel_name}_access_application_id", application.id)
+        for tunnel_name, record in self.dns_records.items():
+            pulumi.export(f"{tunnel_name}_dns_record_id", record.id)

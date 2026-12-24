@@ -6,6 +6,8 @@ from stacks.cloudflare_tunnels import (
     FORGEJO_TUNNEL_CONFIG,
     REMOTE_TUNNELS,
     access_policy_id_by_name,
+    tunnel_dns_record_args,
+    tunnel_dns_target,
     tunnel_credentials_item_args,
     tunnel_identifiers,
     tunnel_credentials_json_from_token,
@@ -88,6 +90,28 @@ class CloudflareTunnelConfigTests(unittest.TestCase):
         self.assertFalse(route["origin_request"]["no_tls_verify"])
         self.assertEqual(catch_all, {"service": "http_status:404"})
         validate_tunnel_config("forgejo", FORGEJO_TUNNEL_CONFIG)
+
+    def test_forgejo_access_application_and_dns_are_declared(self):
+        self.assertEqual(
+            REMOTE_TUNNELS["forgejo"]["access_application"],
+            {
+                "name": "Forgejo",
+                "domain": "forgejo.fieldsofbears.com",
+                "policy_name": "AWS",
+            },
+        )
+        self.assertEqual(
+            tunnel_dns_record_args("forgejo", "zone-id", "tunnel-id.cfargotunnel.com"),
+            {
+                "zone_id": "zone-id",
+                "name": "forgejo.fieldsofbears.com",
+                "type": "CNAME",
+                "content": "tunnel-id.cfargotunnel.com",
+                "ttl": 1,
+                "proxied": True,
+            },
+        )
+        self.assertEqual(tunnel_dns_target("tunnel-id"), "tunnel-id.cfargotunnel.com")
 
     def test_tunnel_token_converts_to_credentials_json(self):
         token_data = {"a": "account-id", "t": "tunnel-id", "s": "secret-value"}
