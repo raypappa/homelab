@@ -82,6 +82,34 @@ class CloudflareTunnelConfigTests(unittest.TestCase):
         )
         validate_tunnel_spec("flux", flux)
 
+    def test_home_assistant_bundle_excludes_jetkvm_and_preserves_app_policies(self):
+        home_assistant = TUNNEL_BUNDLES["home-assistant"]
+
+        self.assertEqual(home_assistant["config_src"], "local")
+        self.assertNotIn("config", home_assistant)
+        self.assertEqual(
+            {record["name"] for record in home_assistant["dns_records"]},
+            {
+                "game.fieldsofbears.com",
+                "ha-app.fieldsofbears.com",
+                "ha.fieldsofbears.com",
+                "ipmi-puma.fieldsofbears.com",
+                "neohaiven.fieldsofbears.com",
+            },
+        )
+        self.assertEqual(
+            set(home_assistant["access_applications"]),
+            {"game", "ha-app", "ha", "ipmi-puma", "neohaiven"},
+        )
+        self.assertEqual(
+            home_assistant["access_applications"]["ha-app"]["policies"],
+            [{"id": "ccea0b13-8460-4f79-a2ff-925d5d8605e1", "precedence": 1}],
+        )
+        self.assertNotIn(
+            "jetkvm-771b826edb960f44", home_assistant["access_applications"]
+        )
+        validate_tunnel_spec("home-assistant", home_assistant)
+
     def test_cloudflare_tunnel_spec_requires_complete_remote_configuration(self):
         with self.assertRaisesRegex(ValueError, "must have ingress rules"):
             validate_tunnel_spec(
@@ -223,14 +251,18 @@ class CloudflareTunnelConfigTests(unittest.TestCase):
             )
         )
 
-    def test_game_access_application_is_managed_without_a_game_tunnel(self):
-        self.assertNotIn("game", TUNNEL_BUNDLES)
+    def test_game_access_application_is_grouped_with_home_assistant_tunnel(self):
         self.assertEqual(
-            ACCESS_ONLY_APPLICATIONS["game"],
+            TUNNEL_BUNDLES["home-assistant"]["access_applications"]["game"],
             {
                 "name": "game",
                 "domain": "game.fieldsofbears.com",
-                "policy_name": "AWS",
+                "policies": [
+                    {
+                        "id": "dc6c17eb-c1a4-4315-be0d-7ae83c720bf5",
+                        "precedence": 1,
+                    },
+                ],
                 "settings": {
                     "app_launcher_visible": True,
                     "auto_redirect_to_identity": False,

@@ -112,6 +112,145 @@ TUNNEL_BUNDLES = {
             },
         },
     },
+    "home-assistant": {
+        "mode": "import",
+        "tunnel_name": "faerun-home-assistant",
+        "config_src": "local",
+        "config_key": "home-assistant",
+        "export_credentials": True,
+        "dns_records": [
+            {
+                "key": "game",
+                "record_id": "1829f32e62c70dce3b6f9b37d15cc84f",
+                "resource_name": "home-assistant-game-dns",
+                "name": "game.fieldsofbears.com",
+            },
+            {
+                "key": "ha-app",
+                "record_id": "0439ddbea0e31e5a36cfc2a156ae6357",
+                "resource_name": "home-assistant-ha-app-dns",
+                "name": "ha-app.fieldsofbears.com",
+            },
+            {
+                "key": "ha",
+                "record_id": "4482d7ca2ff355d56da04f5b0c456900",
+                "resource_name": "home-assistant-ha-dns",
+                "name": "ha.fieldsofbears.com",
+            },
+            {
+                "key": "ipmi-puma",
+                "record_id": "64168f8885629dbd0392b2043e464181",
+                "resource_name": "home-assistant-ipmi-puma-dns",
+                "name": "ipmi-puma.fieldsofbears.com",
+            },
+            {
+                "key": "neohaiven",
+                "record_id": "3092d7c39c68fdcc34ac936271091d56",
+                "resource_name": "home-assistant-neohaiven-dns",
+                "name": "neohaiven.fieldsofbears.com",
+            },
+        ],
+        "access_applications": {
+            "game": {
+                "name": "game",
+                "domain": "game.fieldsofbears.com",
+                "policies": [
+                    {
+                        "id": "dc6c17eb-c1a4-4315-be0d-7ae83c720bf5",
+                        "precedence": 1,
+                    },
+                ],
+                "settings": {
+                    "app_launcher_visible": True,
+                    "auto_redirect_to_identity": False,
+                    "enable_binding_cookie": False,
+                    "http_only_cookie_attribute": False,
+                    "options_preflight_bypass": False,
+                    "session_duration": "24h",
+                },
+            },
+            "ha-app": {
+                "name": "ha-app",
+                "domain": "ha-app.fieldsofbears.com",
+                "application_id": "51409636-349e-41d0-8eef-25cfce891f17",
+                "mode": "import",
+                "policies": [
+                    {
+                        "id": "ccea0b13-8460-4f79-a2ff-925d5d8605e1",
+                        "precedence": 1,
+                    },
+                ],
+                "settings": {
+                    "app_launcher_visible": True,
+                    "auto_redirect_to_identity": False,
+                    "enable_binding_cookie": False,
+                    "http_only_cookie_attribute": True,
+                    "options_preflight_bypass": False,
+                    "session_duration": "24h",
+                },
+            },
+            "ha": {
+                "name": "ha",
+                "domain": "ha.fieldsofbears.com",
+                "application_id": "e0fa98a3-d738-4977-9e73-8b011cf3701e",
+                "mode": "import",
+                "policies": [
+                    {
+                        "id": "dc6c17eb-c1a4-4315-be0d-7ae83c720bf5",
+                        "precedence": 1,
+                    },
+                ],
+                "settings": {
+                    "app_launcher_visible": True,
+                    "auto_redirect_to_identity": False,
+                    "enable_binding_cookie": False,
+                    "http_only_cookie_attribute": False,
+                    "options_preflight_bypass": False,
+                    "session_duration": "24h",
+                },
+            },
+            "ipmi-puma": {
+                "name": "ipmi-puma",
+                "domain": "ipmi-puma.fieldsofbears.com",
+                "application_id": "f7701790-cb96-48cc-b851-e593044f851f",
+                "mode": "import",
+                "policies": [
+                    {
+                        "id": "dc6c17eb-c1a4-4315-be0d-7ae83c720bf5",
+                        "precedence": 1,
+                    },
+                ],
+                "settings": {
+                    "app_launcher_visible": True,
+                    "auto_redirect_to_identity": False,
+                    "enable_binding_cookie": False,
+                    "http_only_cookie_attribute": False,
+                    "options_preflight_bypass": False,
+                    "session_duration": "24h",
+                },
+            },
+            "neohaiven": {
+                "name": "neohaiven",
+                "domain": "neohaiven.fieldsofbears.com",
+                "application_id": "9be44f8c-a855-47dc-a594-f804de53c7a4",
+                "mode": "import",
+                "policies": [
+                    {
+                        "id": "dc6c17eb-c1a4-4315-be0d-7ae83c720bf5",
+                        "precedence": 1,
+                    },
+                ],
+                "settings": {
+                    "app_launcher_visible": True,
+                    "auto_redirect_to_identity": False,
+                    "enable_binding_cookie": False,
+                    "http_only_cookie_attribute": False,
+                    "options_preflight_bypass": False,
+                    "session_duration": "24h",
+                },
+            },
+        },
+    },
     "forgejo": {
         "mode": "create",
         "tunnel_name": "faerun-forgejo",
@@ -138,21 +277,7 @@ TUNNEL_BUNDLES = {
 
 # Access applications not yet grouped under an imported tunnel bundle remain
 # explicit here. New per-tunnel PRs should place their apps in the bundle above.
-ACCESS_ONLY_APPLICATIONS = {
-    "game": {
-        "name": "game",
-        "domain": "game.fieldsofbears.com",
-        "policy_name": "AWS",
-        "settings": {
-            "app_launcher_visible": True,
-            "auto_redirect_to_identity": False,
-            "enable_binding_cookie": False,
-            "http_only_cookie_attribute": False,
-            "options_preflight_bypass": False,
-            "session_duration": "24h",
-        },
-    },
-}
+ACCESS_ONLY_APPLICATIONS = {}
 
 
 def validate_tunnel_config(tunnel_name: str, config: dict) -> None:
