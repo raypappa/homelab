@@ -110,6 +110,28 @@ class CloudflareTunnelConfigTests(unittest.TestCase):
         )
         validate_tunnel_spec("home-assistant", home_assistant)
 
+    def test_homepage_bundle_preserves_long_access_session_and_import_ids(self):
+        homepage = TUNNEL_BUNDLES["homepage"]
+
+        self.assertEqual(homepage["config_src"], "local")
+        self.assertEqual(
+            homepage["access_applications"]["homepage"]["settings"]["session_duration"],
+            "730h",
+        )
+        self.assertEqual(
+            homepage["access_applications"]["homepage"]["settings"][
+                "custom_deny_message"
+            ],
+            "Please contact the administrator for access",
+        )
+        self.assertEqual(
+            dns_record_import_id(
+                "9c2d58cf3133bf2ccf407649ddb68013", homepage["dns_records"][0]
+            ),
+            "9c2d58cf3133bf2ccf407649ddb68013/8f74778c9d11341f9efc1fbd484b09d7",
+        )
+        validate_tunnel_spec("homepage", homepage)
+
     def test_cloudflare_tunnel_spec_requires_complete_remote_configuration(self):
         with self.assertRaisesRegex(ValueError, "must have ingress rules"):
             validate_tunnel_spec(
