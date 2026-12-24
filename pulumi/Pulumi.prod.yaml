@@ -18,6 +18,8 @@ environment:
           accessApplicationId: f65a6f7f-8b9a-4eb2-8666-2b0024878473
         flux:
           tunnelId: 3caed1f9-0d66-4828-b121-8fe6ebb19241
+        home-assistant:
+          tunnelId: 28dcbc89-4e40-45ef-9f63-bcee620d1fa7
       manage_cloudflare_exporter_token: true
       cloudflare_exporter:
         zone_id: 9c2d58cf3133bf2ccf407649ddb68013
