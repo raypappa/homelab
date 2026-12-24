@@ -134,7 +134,7 @@ def register_cloudflare_exporter_token() -> None:
     )
 
     credentials = pulumi.Output.secret(exporter_token.value)
-    onepassword.Item(
+    credentials_item = onepassword.Item(
         "cloudflare-exporter-credentials",
         **exporter_item_args(
             zone_id=zone_id,
@@ -142,4 +142,8 @@ def register_cloudflare_exporter_token() -> None:
             vault=onepassword.get_vault_output(name="Homelab").uuid,
         ),
         opts=pulumi.ResourceOptions(protect=True),
+    )
+    pulumi.export(
+        "cloudflare_exporter_credentials_item_uuid",
+        credentials_item.uuid,
     )
