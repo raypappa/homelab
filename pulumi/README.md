@@ -25,7 +25,7 @@ Pulumi creates the new `faerun-forgejo` Cloudflare-managed tunnel, its HTTPS ing
 
 `CloudflareTunnels` iterates through `REMOTE_TUNNELS` and creates or imports each entry. Each `CloudFlareTunnel` component owns its tunnel, configuration, and optional credential Secure Note. Child resource aliases preserve the existing Cloudflare and 1Password resource URNs during this refactor.
 
-The Forgejo Kubernetes `ExternalSecret` reference remains a separate follow-up; update it to consume the concealed `json` field in the `forgejo-tunnel` Secure Note after the note has been verified.
+The Forgejo Kubernetes `ExternalSecret` reads the concealed `json` field from the `forgejo-tunnel` Secure Note and publishes it as `credentials.json` for the cloudflared workload.
 
 The Pulumi config registers the `forgejo.fieldsofbears.com` ingress, but does not create its DNS CNAME. DNS remains a separate action because the current Cloudflare stack configuration only documents Tunnel permissions; managing the zone record also requires the zone ID and DNS write permission. The provider also warns that the tunnel-config resource cannot be destroyed through its API; treat the configuration as persistent and review manual cleanup before retiring it.
 
