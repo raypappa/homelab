@@ -3,17 +3,20 @@ import json
 import unittest
 
 from stacks.cloudflare_tunnels import (
+    ACCESS_ONLY_APPLICATIONS,
     FORGEJO_TUNNEL_CONFIG,
-    REMOTE_ACCESS_APPLICATIONS,
-    REMOTE_TUNNELS,
+    TUNNEL_BUNDLES,
+    access_application_policies,
     access_application_import_id,
     access_policy_id_by_name,
+    dns_record_import_id,
     tunnel_dns_record_args,
     tunnel_dns_target,
     tunnel_credentials_item_args,
     tunnel_identifiers,
     tunnel_credentials_json_from_token,
     validate_tunnel_config,
+    validate_tunnel_spec,
 )
 
 
@@ -35,10 +38,34 @@ class CloudflareTunnelConfigTests(unittest.TestCase):
         self.assertEqual(tunnel_identifiers("forgejo", config), ("account-id", None))
 
     def test_remote_tunnels_declare_import_and_create_modes(self):
-        self.assertEqual(REMOTE_TUNNELS["argocd"]["mode"], "import")
-        self.assertEqual(REMOTE_TUNNELS["forgejo"]["mode"], "create")
-        self.assertFalse(REMOTE_TUNNELS["argocd"]["export_credentials"])
-        self.assertTrue(REMOTE_TUNNELS["forgejo"]["export_credentials"])
+        self.assertEqual(TUNNEL_BUNDLES["argocd"]["mode"], "import")
+        self.assertEqual(TUNNEL_BUNDLES["forgejo"]["mode"], "create")
+        self.assertEqual(TUNNEL_BUNDLES["argocd"]["config_src"], "cloudflare")
+        self.assertFalse(TUNNEL_BUNDLES["argocd"]["export_credentials"])
+        self.assertTrue(TUNNEL_BUNDLES["forgejo"]["export_credentials"])
+
+    def test_local_tunnel_spec_does_not_declare_cloudflare_configuration(self):
+        local_tunnel = {
+            "mode": "import",
+            "tunnel_name": "faerun-test",
+            "config_src": "local",
+        }
+
+        validate_tunnel_spec("test", local_tunnel)
+        with self.assertRaisesRegex(ValueError, "must not declare a Cloudflare"):
+            validate_tunnel_spec("test", {**local_tunnel, "config": {"ingresses": []}})
+
+    def test_cloudflare_tunnel_spec_requires_complete_remote_configuration(self):
+        with self.assertRaisesRegex(ValueError, "must have ingress rules"):
+            validate_tunnel_spec(
+                "test",
+                {
+                    "mode": "import",
+                    "tunnel_name": "faerun-test",
+                    "config_src": "cloudflare",
+                    "config_resource_name": "test-config",
+                },
+            )
 
     def test_credentials_use_concealed_field_in_secure_note(self):
         args = tunnel_credentials_item_args(
@@ -56,7 +83,7 @@ class CloudflareTunnelConfigTests(unittest.TestCase):
         self.assertEqual(field["value"], "credentials-json")
 
     def test_argocd_ingress_uses_verified_https_origin(self):
-        argocd = REMOTE_TUNNELS["argocd"]
+        argocd = TUNNEL_BUNDLES["argocd"]
         config = argocd["config"]
         route, catch_all = config["ingresses"]
 
@@ -94,8 +121,9 @@ class CloudflareTunnelConfigTests(unittest.TestCase):
         validate_tunnel_config("forgejo", FORGEJO_TUNNEL_CONFIG)
 
     def test_forgejo_access_application_and_dns_are_declared(self):
+        forgejo = TUNNEL_BUNDLES["forgejo"]
         self.assertEqual(
-            REMOTE_ACCESS_APPLICATIONS["forgejo"],
+            forgejo["access_applications"]["forgejo"],
             {
                 "name": "Forgejo",
                 "domain": "forgejo.fieldsofbears.com",
@@ -113,11 +141,18 @@ class CloudflareTunnelConfigTests(unittest.TestCase):
                 "proxied": True,
             },
         )
+        self.assertIsNone(dns_record_import_id("zone-id", forgejo["dns_records"][0]))
+        self.assertEqual(
+            dns_record_import_id(
+                "zone-id", {"record_id": "record-id", "name": "example.com"}
+            ),
+            "zone-id/record-id",
+        )
         self.assertEqual(tunnel_dns_target("tunnel-id"), "tunnel-id.cfargotunnel.com")
 
     def test_argocd_access_application_import_uses_account_qualified_id(self):
         self.assertEqual(
-            REMOTE_ACCESS_APPLICATIONS["argocd"],
+            TUNNEL_BUNDLES["argocd"]["access_applications"]["argocd"],
             {
                 "name": "argocd",
                 "domain": "argocd.fieldsofbears.com",
@@ -138,24 +173,33 @@ class CloudflareTunnelConfigTests(unittest.TestCase):
             access_application_import_id(
                 "account-id",
                 "argocd",
-                REMOTE_ACCESS_APPLICATIONS["argocd"],
+                TUNNEL_BUNDLES["argocd"]["access_applications"]["argocd"],
                 {"argocd": {"accessApplicationId": "app-id"}},
             ),
             "accounts/account-id/app-id",
+        )
+        self.assertEqual(
+            access_application_import_id(
+                "account-id",
+                "direct-import",
+                {"mode": "import", "application_id": "direct-app-id"},
+                {},
+            ),
+            "accounts/account-id/direct-app-id",
         )
         self.assertIsNone(
             access_application_import_id(
                 "account-id",
                 "forgejo",
-                REMOTE_ACCESS_APPLICATIONS["forgejo"],
+                TUNNEL_BUNDLES["forgejo"]["access_applications"]["forgejo"],
                 {},
             )
         )
 
     def test_game_access_application_is_managed_without_a_game_tunnel(self):
-        self.assertNotIn("game", REMOTE_TUNNELS)
+        self.assertNotIn("game", TUNNEL_BUNDLES)
         self.assertEqual(
-            REMOTE_ACCESS_APPLICATIONS["game"],
+            ACCESS_ONLY_APPLICATIONS["game"],
             {
                 "name": "game",
                 "domain": "game.fieldsofbears.com",
@@ -169,6 +213,37 @@ class CloudflareTunnelConfigTests(unittest.TestCase):
                     "session_duration": "24h",
                 },
             },
+        )
+
+    def test_access_application_can_preserve_multiple_live_policy_ids(self):
+        live_policies = [
+            {"id": "client-cert-id", "precedence": 1},
+            {"id": "aws-id", "precedence": 2},
+        ]
+
+        self.assertEqual(
+            access_application_policies({"policies": live_policies}, policies=None),
+            live_policies,
+        )
+
+    def test_access_application_policy_name_resolves_to_its_precedence(self):
+        policy = type(
+            "Policy",
+            (),
+            {"name": "AWS", "id": "policy-id", "reusable": True},
+        )()
+
+        class ImmediateOutput:
+            def apply(self, callback):
+                result = type("Result", (), {"results": [policy]})()
+                return callback(result)
+
+        self.assertEqual(
+            access_application_policies(
+                {"policy_name": "AWS", "policy_precedence": 2},
+                ImmediateOutput(),
+            ),
+            [{"id": "policy-id", "precedence": 2}],
         )
 
     def test_tunnel_token_converts_to_credentials_json(self):
