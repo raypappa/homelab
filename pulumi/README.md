@@ -1,6 +1,6 @@
 # Pulumi
 
-The Python Pulumi project manages the homelab's AWS resources, remotely managed Cloudflare Tunnel configurations, and PagerDuty services. The checked-in Cloudflare registry currently adopts the Argo CD tunnel; other Cloudflare UI-managed tunnels can be added incrementally.
+The Python Pulumi project manages the homelab's AWS resources, Cloudflare tunnel bundles, and PagerDuty services. Tunnel bundles group tunnel metadata with associated DNS records and Access applications.
 
 ## Preview and apply
 
@@ -9,11 +9,11 @@ task pulumi:preview
 task pulumi:up
 ```
 
-Always review the complete preview before applying it. The next approved Pulumi update imports the existing `stoneydavis.com` Route 53 hosted zone and Argo CD tunnel and configuration into Pulumi. The hosted zone import preserves its existing Terraform comment and tags, and does not change DNS records. This PR does not run `pulumi up` or change live AWS, Cloudflare, or cluster state.
+Always review the complete preview before applying it. Tunnel and DNS records that already exist must be imported by their current IDs, not duplicated. This refactor preserves the existing Argo CD and Forgejo resource identities and does not run `pulumi up` or change live AWS, Cloudflare, or cluster state.
 
 ## Cloudflare Tunnel configuration
 
-`stacks/cloudflare_tunnels.py` manages only tunnels whose configuration source is Cloudflare (`config_src: cloudflare`). Local-config tunnels stay managed by their Kubernetes `cloudflared` deployment. Each registry entry carries the complete configuration object supported by the pinned Pulumi Cloudflare provider, including `ingresses` and any top-level `origin_request`. Cloudflare replaces the entire configuration when it updates a tunnel, so inspect and preserve route order, per-ingress origin settings, top-level origin settings, and the final catch-all before adding a tunnel.
+`stacks/cloudflare_tunnels.py` declares bundles in `TUNNEL_BUNDLES`. Every tunnel records its exact `config_src`. For `local`, Pulumi imports only tunnel metadata and does not declare a `ZeroTrustTunnelCloudflaredConfig`; the local cloudflared workload remains the source of ingress configuration. For `cloudflare`, the bundle must carry the complete configuration supported by the pinned Pulumi provider, including ingress order, per-ingress and top-level origin settings, and the final catch-all. Cloudflare replaces the entire remote configuration on update, so review every route before changing it.
 
 Cloudflare provider v6.24.0 does not model the API's top-level `warp-routing` field. The live Argo CD tunnel has `warp-routing.enabled: false`; this observed but unmanaged value is recorded in the registry. Do not add a tunnel with WARP routing enabled until the provider supports it, and do not apply if preview shows an unexpected WARP-routing change.
 
@@ -25,7 +25,7 @@ The existing `argocd.fieldsofbears.com` Zero Trust application uses the reusable
 
 Pulumi creates the new `faerun-forgejo` Cloudflare-managed tunnel, its HTTPS ingress configuration, a `forgejo-tunnel` Secure Note in the `Homelab` 1Password vault, and a Cloudflare Access application for `forgejo.fieldsofbears.com`. The note stores the cloudflared `credentials.json` content in a concealed `json` field, marked secret in Pulumi state. The `pulumi_onepassword` provider uses the service account token from the existing `faerun/1password` ESC environment. The Access application attaches the existing reusable `AWS` policy by ID; Pulumi stops if there is not exactly one such policy. The provider does not support uploading a Document, so credentials remain in a Secure Note for now. Review `task pulumi:preview` before applying.
 
-`CloudflareTunnels` iterates through `REMOTE_TUNNELS` and creates or imports each entry. Each `CloudFlareTunnel` component owns its tunnel, configuration, and optional credential Secure Note. Child resource aliases preserve the existing Cloudflare and 1Password resource URNs during this refactor.
+`CloudflareTunnels` iterates through `TUNNEL_BUNDLES`. Each bundle owns one tunnel, zero or more DNS records, zero or more Access applications, and an optional credential Secure Note. Access-only resources that have not yet been grouped under a tunnel are listed separately in `ACCESS_ONLY_APPLICATIONS`. Existing child resource aliases preserve the Cloudflare and 1Password URNs during refactors. New tunnel credential notes export their item UUID; update the corresponding Kubernetes ExternalSecret in a separate PR after the note has been created and its UUID is available.
 
 The Forgejo Kubernetes `ExternalSecret` reads the concealed `json` field from the `forgejo-tunnel` Secure Note and publishes it as `credentials.json` for the cloudflared workload.
 
@@ -50,7 +50,7 @@ pulumi preview
 
 The Cloudflare API token should be scoped to the account that owns the tunnels and have **Cloudflare Tunnel Read/Write**, **Access Apps and Policies Read/Write**, and **DNS Write** scoped to the `fieldsofbears.com` zone. The 1Password service account also needs permission to create and update items in the `Homelab` vault. Never paste a token into chat or commit its value to this repository.
 
-The Cloudflare provider imports the existing tunnel config using `<account_id>/<tunnel_id>`. Review the preview's import and route diff before the first apply. To add another remotely managed tunnel, add it to `REMOTE_TUNNELS`, give it a stack-config key for its tunnel ID in `Pulumi.prod.yaml`, and add tests for its complete ingress configuration.
+Tunnel and remote configuration imports use `<account_id>/<tunnel_id>`. DNS record imports use `<zone_id>/<record_id>`; Access application imports use `accounts/<account_id>/<application_id>`. To add a tunnel, add one entry to `TUNNEL_BUNDLES` with its exact source, tunnel ID config key, associated DNS record IDs, and Access app IDs/policies. Only `config_src: cloudflare` entries carry a tunnel config. For local tunnels, leave route definitions in the existing cloudflared workload. Add tests for the bundle and review the complete preview before applying.
 
 ## Cloudflare exporter credentials
 
