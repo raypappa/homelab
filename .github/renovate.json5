@@ -53,10 +53,10 @@
       groupName: 'Helm',
     },
     {
-      description: 'Track the Flux app image by digest',
-      matchDatasources: ['docker'],
+      description: 'Use the custom manager for the Flux app image digest',
+      matchManagers: ['helm-values'],
       matchPackageNames: ['sirsjg/flux-mcp'],
-      pinDigests: true,
+      enabled: false,
     },
     {
       matchManagers: ['github-actions'],

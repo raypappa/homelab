@@ -30,7 +30,7 @@ controllers:
       app:
         image:
           repository: sirsjg/flux-mcp
-          # Renovate tracks the latest build by its immutable digest.
+          # renovate: datasource=docker depName=sirsjg/flux-mcp versioning=docker digestField=digest
           tag: latest
           digest: sha256:fd5f7da2455247182eca671629e1541fc8aea1bc57b624ca793d358f538fc402
           pullPolicy: IfNotPresent
