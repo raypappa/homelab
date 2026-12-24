@@ -4,6 +4,7 @@ from stacks.cert_aws_creds import CertManagerAwsCreds
 from stacks.cloudflare_exporter import register_cloudflare_exporter_token
 from stacks.cloudflare_tunnels import CloudflareTunnels
 from stacks.github_actions_oidc import register_github_actions_oidc
+from stacks.forgejo_admin import register_forgejo_admin_credentials
 from stacks.home_assistant import HomeAssistant
 from stacks.pagerduty import (
     create_grafana_login_item,
@@ -38,6 +39,7 @@ cert_creds = CertManagerAwsCreds(
     hosted_zone_name=primary_hosted_zone_name,
 )
 CloudflareTunnels("cloudflare-tunnels")
+register_forgejo_admin_credentials()
 register_cloudflare_exporter_token()
 register_github_actions_oidc()
 server_ops = register_server_ops_service()
