@@ -61,36 +61,32 @@ The Kubernetes ExternalSecret reads both fields into a Secret of the same name
 in the `monitoring` namespace. The token is passed to 1Password as a Pulumi
 secret and is not exported as a stack output.
 
-This feature is opt-in. `manage_cloudflare_exporter_token` is false in the
-production stack until the prerequisites below are ready:
+Production now opts in to managing this credential. Applying the production
+stack creates the least-privilege exporter token and the Secure Note described
+above; it also exports the non-secret item UUID as
+`cloudflare_exporter_credentials_item_uuid` for the follow-up ExternalSecret
+UUID update. The exporter Argo app remains disabled until that follow-up is
+merged and the ExternalSecret is ready.
 
-1. Create a separate bootstrap Cloudflare API token and expose it as the Pulumi
-   secret config `cloudflare:exporterTokenManagerApiToken`. It needs **API
-   Tokens Read** and **API Tokens Write** to discover permission-group IDs and
-   manage the exporter token. Do not reuse the tunnel-only API token for token
-   administration. The production ESC environment can read it from a 1Password
-   item through a non-secret `op://<vault>/<item>/credential` reference.
-1. Ensure the 1Password service account used by Pulumi has write access to the
-   Homelab vault. `onepassword:serviceAccountToken` is already sourced from the
-   existing `faerun/1password` ESC environment.
-1. Configure `cloudflare_exporter.zone_id` with the confirmed 32-character zone
-   ID and `cloudflare_exporter.expires_on` with a future RFC 3339 timestamp.
-   The generated token gets only the selectable zone-scoped Analytics Read
-   permission. The exporter may report authorization errors for account-level
-   collectors; add scopes only after reviewing the metrics actually required.
-1. Enable `manage_cloudflare_exporter_token` and review the Pulumi preview. Keep
-   the exporter Argo app disabled until the 1Password item exists and the
-   ExternalSecret is ready.
-
-For example, after the bootstrap credential and zone ID are configured, the
-production stack config has this shape:
+The production configuration uses the confirmed `fieldsofbears.com` zone ID
+and expires the token on 2027-12-14. The generated token receives only the
+selectable zone-scoped Analytics Read permission. The exporter may report
+authorization errors for account-level collectors; add scopes only after
+reviewing the metrics actually required.
 
 ```yaml
 manage_cloudflare_exporter_token: true
 cloudflare_exporter:
-  zone_id: <confirmed 32-character zone ID>
+  zone_id: 9c2d58cf3133bf2ccf407649ddb68013
   expires_on: '2027-12-14T00:00:00Z'
 ```
+
+The bootstrap credential remains a secret Pulumi config value named
+`cloudflare:exporterTokenManagerApiToken`. It needs **API Tokens Read** and
+**API Tokens Write** to discover permission-group IDs and manage the exporter
+token. Do not reuse the tunnel-only API token for token administration. The
+1Password service account used by Pulumi must have write access to the Homelab
+vault. Keep the bootstrap credential outside Git.
 
 Pulumi encrypts the token output in stack state, but anyone with state access
 should be treated as having credential access. Do not log, export, or copy the
