@@ -30,6 +30,8 @@ containerSecurityContext:
 # The Forgejo chart retains the upstream Gitea values namespace.
 gitea:
   admin:
+    existingSecret: forgejo-admin-credentials
+    passwordMode: keepUpdated
     username: cdavis
   config:
     APP_NAME: "Forgejo Homelab"

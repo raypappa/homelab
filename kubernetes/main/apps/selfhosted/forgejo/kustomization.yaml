@@ -24,6 +24,7 @@ resources:
   - ./base/namespace.yaml
   - ./base/forgejo-https-service.yaml
   - ./base/internal-certificate.yaml
+  - ./base/admin-external-secret.yaml
   - ./base/external-secret.yaml
   - ./base/tailscale-external-secret.yaml
   - ./base/tailscale-serve-config.yaml
