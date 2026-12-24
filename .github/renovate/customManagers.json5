@@ -26,6 +26,20 @@
       "datasourceTemplate": "github-releases"
     },
     {
+      "description": "Track the Flux app image by digest",
+      "customType": "regex",
+      "managerFilePatterns": [
+        "**/kubernetes/main/apps/selfhosted/flux/values.yaml"
+      ],
+      "matchStrings": [
+        "repository: sirsjg/flux-mcp\\n(?:[ \\t]*#[^\\r\\n]*\\n)?(?<indent>[ \\t]*)tag: (?<currentValue>[^\\s]+)\\n[ \\t]*digest: (?<currentDigest>sha256:[a-f0-9]+)"
+      ],
+      "depNameTemplate": "sirsjg/flux-mcp",
+      "datasourceTemplate": "docker",
+      "versioningTemplate": "docker",
+      "autoReplaceStringTemplate": "repository: sirsjg/flux-mcp\\n{{{indent}}}tag: {{{newValue}}}\\n{{{indent}}}digest: {{{newDigest}}}"
+    },
+    {
       "customType": "regex",
       "description": "Process custom dependencies",
       "fileMatch": [
