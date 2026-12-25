@@ -641,6 +641,43 @@ TUNNEL_BUNDLES = {
             },
         },
     },
+    "prowlarr": {
+        "mode": "import",
+        "tunnel_name": "faerun-prowlarr",
+        "config_src": "local",
+        "config_key": "prowlarr",
+        "export_credentials": True,
+        "dns_records": [
+            {
+                "key": "prowlarr",
+                "record_id": "78cf4383d3377a0ac330074e92c0a7dd",
+                "resource_name": "prowlarr-tunnel-dns",
+                "name": "prowlarr.fieldsofbears.com",
+            },
+        ],
+        "access_applications": {
+            "prowlarr": {
+                "name": "prowlarr",
+                "domain": "prowlarr.fieldsofbears.com",
+                "application_id": "4436c64d-9ca3-4ef2-9de9-0cbabc7be336",
+                "mode": "import",
+                "policies": [
+                    {
+                        "id": "dc6c17eb-c1a4-4315-be0d-7ae83c720bf5",
+                        "precedence": 1,
+                    },
+                ],
+                "settings": {
+                    "app_launcher_visible": True,
+                    "auto_redirect_to_identity": False,
+                    "enable_binding_cookie": False,
+                    "http_only_cookie_attribute": False,
+                    "options_preflight_bypass": False,
+                    "session_duration": "24h",
+                },
+            },
+        },
+    },
     "forgejo": {
         "mode": "create",
         "tunnel_name": "faerun-forgejo",
