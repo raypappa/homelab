@@ -863,6 +863,43 @@ TUNNEL_BUNDLES = {
             },
         },
     },
+    "spotizerr": {
+        "mode": "import",
+        "tunnel_name": "faerun-spotizerr",
+        "config_src": "local",
+        "config_key": "spotizerr",
+        "export_credentials": True,
+        "dns_records": [
+            {
+                "key": "spotizerr",
+                "record_id": "ac05255fdd21f71b7ade573a0361da1e",
+                "resource_name": "spotizerr-tunnel-dns",
+                "name": "spotizerr.fieldsofbears.com",
+            },
+        ],
+        "access_applications": {
+            "spotizerr": {
+                "name": "spotizerr",
+                "domain": "spotizerr.fieldsofbears.com",
+                "application_id": "8ba67ef8-a4f3-480b-b53a-f1cb960ab1a5",
+                "mode": "import",
+                "policies": [
+                    {
+                        "id": "dc6c17eb-c1a4-4315-be0d-7ae83c720bf5",
+                        "precedence": 1,
+                    },
+                ],
+                "settings": {
+                    "app_launcher_visible": True,
+                    "auto_redirect_to_identity": False,
+                    "enable_binding_cookie": False,
+                    "http_only_cookie_attribute": False,
+                    "options_preflight_bypass": False,
+                    "session_duration": "24h",
+                },
+            },
+        },
+    },
     "forgejo": {
         "mode": "create",
         "tunnel_name": "faerun-forgejo",
