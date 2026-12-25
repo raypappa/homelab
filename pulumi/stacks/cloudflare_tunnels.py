@@ -55,8 +55,15 @@ TUNNEL_BUNDLES = {
             ],
         },
         "observed_unsupported_config": {"warp-routing": {"enabled": False}},
-        "export_credentials": False,
-        "dns_records": [],
+        "export_credentials": True,
+        "dns_records": [
+            {
+                "key": "argocd",
+                "record_id": "3325b926b119e5ef2c01d02e88beeef9",
+                "resource_name": "argocd-tunnel-dns",
+                "name": "argocd.fieldsofbears.com",
+            },
+        ],
         "access_applications": {
             "argocd": {
                 "name": "argocd",
