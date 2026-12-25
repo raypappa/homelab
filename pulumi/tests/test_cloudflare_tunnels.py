@@ -176,6 +176,18 @@ class CloudflareTunnelConfigTests(unittest.TestCase):
             },
         )
 
+    def test_mimir_and_wings_cleanup_imports_only_access_apps(self):
+        self.assertIn("mimir", ACCESS_ONLY_APPLICATIONS)
+        self.assertIn("wings", ACCESS_ONLY_APPLICATIONS)
+        self.assertNotIn("mimir", TUNNEL_BUNDLES)
+        self.assertNotIn("wings", TUNNEL_BUNDLES)
+        self.assertFalse(
+            any(
+                "mimir" in record["name"] or "wings" in record["name"]
+                for record in DNS_ONLY_RECORDS
+            )
+        )
+
     def test_homepage_bundle_preserves_long_access_session_and_import_ids(self):
         homepage = TUNNEL_BUNDLES["homepage"]
 
