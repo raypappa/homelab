@@ -504,6 +504,69 @@ TUNNEL_BUNDLES = {
             },
         },
     },
+    "monitoring": {
+        "mode": "import",
+        "tunnel_name": "faerun-monitoring",
+        "config_src": "local",
+        "config_key": "monitoring",
+        "export_credentials": True,
+        "dns_records": [
+            {
+                "key": "grafana",
+                "record_id": "944eb71768fb5c086380ca0467025c88",
+                "resource_name": "monitoring-grafana-dns",
+                "name": "grafana.fieldsofbears.com",
+            },
+            {
+                "key": "prometheus",
+                "record_id": "3ad1e0a77794d0792ca155601a2f4a62",
+                "resource_name": "monitoring-prometheus-dns",
+                "name": "prometheus.fieldsofbears.com",
+            },
+        ],
+        "access_applications": {
+            "grafana": {
+                "name": "grafana",
+                "domain": "grafana.fieldsofbears.com",
+                "application_id": "669cb3c9-b186-4930-a414-7aa4b065a652",
+                "mode": "import",
+                "policies": [
+                    {
+                        "id": "dc6c17eb-c1a4-4315-be0d-7ae83c720bf5",
+                        "precedence": 1,
+                    },
+                ],
+                "settings": {
+                    "app_launcher_visible": True,
+                    "auto_redirect_to_identity": False,
+                    "enable_binding_cookie": False,
+                    "http_only_cookie_attribute": False,
+                    "options_preflight_bypass": False,
+                    "session_duration": "24h",
+                },
+            },
+            "prometheus": {
+                "name": "prometheus",
+                "domain": "prometheus.fieldsofbears.com",
+                "application_id": "0be566e7-64c9-4a3c-bf8f-37c0668bca7f",
+                "mode": "import",
+                "policies": [
+                    {
+                        "id": "dc6c17eb-c1a4-4315-be0d-7ae83c720bf5",
+                        "precedence": 1,
+                    },
+                ],
+                "settings": {
+                    "app_launcher_visible": True,
+                    "auto_redirect_to_identity": False,
+                    "enable_binding_cookie": False,
+                    "http_only_cookie_attribute": False,
+                    "options_preflight_bypass": False,
+                    "session_duration": "24h",
+                },
+            },
+        },
+    },
     "forgejo": {
         "mode": "create",
         "tunnel_name": "faerun-forgejo",

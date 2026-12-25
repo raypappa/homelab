@@ -183,6 +183,20 @@ class CloudflareTunnelConfigTests(unittest.TestCase):
         )
         validate_tunnel_spec("joplin", joplin)
 
+    def test_monitoring_bundle_excludes_mimir_and_imports_two_apps(self):
+        monitoring = TUNNEL_BUNDLES["monitoring"]
+
+        self.assertEqual(monitoring["config_src"], "local")
+        self.assertEqual(
+            {record["name"] for record in monitoring["dns_records"]},
+            {"grafana.fieldsofbears.com", "prometheus.fieldsofbears.com"},
+        )
+        self.assertEqual(
+            set(monitoring["access_applications"]), {"grafana", "prometheus"}
+        )
+        self.assertNotIn("mimir", monitoring["access_applications"])
+        validate_tunnel_spec("monitoring", monitoring)
+
     def test_cloudflare_tunnel_spec_requires_complete_remote_configuration(self):
         with self.assertRaisesRegex(ValueError, "must have ingress rules"):
             validate_tunnel_spec(
