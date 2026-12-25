@@ -604,6 +604,43 @@ TUNNEL_BUNDLES = {
             },
         },
     },
+    "plex": {
+        "mode": "import",
+        "tunnel_name": "faerun-plex",
+        "config_src": "local",
+        "config_key": "plex",
+        "export_credentials": True,
+        "dns_records": [
+            {
+                "key": "potato",
+                "record_id": "e67a42217527bc4a0a631be87626669f",
+                "resource_name": "plex-tunnel-dns",
+                "name": "potato.fieldsofbears.com",
+            },
+        ],
+        "access_applications": {
+            "potato": {
+                "name": "potato",
+                "domain": "potato.fieldsofbears.com",
+                "application_id": "4130656b-ce54-49a9-a27e-8616ebf5114d",
+                "mode": "import",
+                "policies": [
+                    {
+                        "id": "dc6c17eb-c1a4-4315-be0d-7ae83c720bf5",
+                        "precedence": 1,
+                    },
+                ],
+                "settings": {
+                    "app_launcher_visible": True,
+                    "auto_redirect_to_identity": False,
+                    "enable_binding_cookie": False,
+                    "http_only_cookie_attribute": True,
+                    "options_preflight_bypass": False,
+                    "session_duration": "24h",
+                },
+            },
+        },
+    },
     "forgejo": {
         "mode": "create",
         "tunnel_name": "faerun-forgejo",

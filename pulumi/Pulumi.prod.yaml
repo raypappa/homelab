@@ -36,6 +36,8 @@ environment:
           tunnelId: 2111a3cc-46d4-403b-a1bf-95fe5ef169c7
         ollama:
           tunnelId: 1ff8ade4-2c1b-425b-8f43-fde74b745343
+        plex:
+          tunnelId: 02e1c7a8-46bb-4d8b-9653-ad616fa62917
       manage_cloudflare_exporter_token: true
       cloudflare_exporter:
         zone_id: 9c2d58cf3133bf2ccf407649ddb68013
