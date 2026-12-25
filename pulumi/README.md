@@ -67,8 +67,9 @@ UUID update. The exporter Argo app remains disabled until that follow-up is
 merged and the ExternalSecret is ready.
 
 The production configuration uses the confirmed `fieldsofbears.com` zone ID
-and expires the token on 2027-12-14. The generated token receives only the
-selectable zone-scoped Analytics Read permission. The exporter may report
+and expires the token on 2027-12-14. Pulumi requests the stable Cloudflare
+permission group ID for zone-scoped Analytics Read; Cloudflare validates that
+the caller is allowed to grant it during creation. The exporter may report
 authorization errors for account-level collectors; add scopes only after
 reviewing the metrics actually required.
 
@@ -82,12 +83,12 @@ cloudflare_exporter:
 The existing `cloudflare:apiToken` (sourced from the production ESC
 environment) configures Pulumi's default Cloudflare provider, which manages
 the exporter token; no second bootstrap token or explicit provider instance is
-needed. Both the permission-group lookup and generated token use Cloudflare's
-account-owned token API. The configured token needs **Account API Tokens Read**
-and **Account API Tokens Write**, in addition to permissions needed by the
-other Cloudflare resources in this stack. The 1Password service account used
-by Pulumi must have write access to the Homelab vault. Keep the API token
-secret outside Git.
+needed. The configured token needs **Account API Tokens Read** and **Account
+API Tokens Write**, in addition to permissions needed by the other Cloudflare
+resources in this stack. Cloudflare may reject creation if the caller cannot
+grant the requested zone permission. The 1Password service account used by
+Pulumi must have write access to the Homelab vault. Keep the API token secret
+outside Git.
 
 Pulumi encrypts the token output in stack state, but anyone with state access
 should be treated as having credential access. Do not log, export, or copy the
