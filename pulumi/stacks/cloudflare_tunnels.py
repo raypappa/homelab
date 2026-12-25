@@ -678,6 +678,43 @@ TUNNEL_BUNDLES = {
             },
         },
     },
+    "radarr": {
+        "mode": "import",
+        "tunnel_name": "faerun-radarr",
+        "config_src": "local",
+        "config_key": "radarr",
+        "export_credentials": True,
+        "dns_records": [
+            {
+                "key": "radarr",
+                "record_id": "dd4ecfa2760d42775607c261f379a8b8",
+                "resource_name": "radarr-tunnel-dns",
+                "name": "radarr.fieldsofbears.com",
+            },
+        ],
+        "access_applications": {
+            "radarr": {
+                "name": "radarr",
+                "domain": "radarr.fieldsofbears.com",
+                "application_id": "61ee5359-6525-4ebd-9f5c-6fc25884ebd7",
+                "mode": "import",
+                "policies": [
+                    {
+                        "id": "dc6c17eb-c1a4-4315-be0d-7ae83c720bf5",
+                        "precedence": 1,
+                    },
+                ],
+                "settings": {
+                    "app_launcher_visible": True,
+                    "auto_redirect_to_identity": False,
+                    "enable_binding_cookie": False,
+                    "http_only_cookie_attribute": False,
+                    "options_preflight_bypass": False,
+                    "session_duration": "24h",
+                },
+            },
+        },
+    },
     "forgejo": {
         "mode": "create",
         "tunnel_name": "faerun-forgejo",
