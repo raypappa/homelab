@@ -789,6 +789,43 @@ TUNNEL_BUNDLES = {
             },
         },
     },
+    "rtorrent": {
+        "mode": "import",
+        "tunnel_name": "faerun-rtorrent",
+        "config_src": "local",
+        "config_key": "rtorrent",
+        "export_credentials": True,
+        "dns_records": [
+            {
+                "key": "flood",
+                "record_id": "05c22baa94973c961da4ebf7f06f997d",
+                "resource_name": "rtorrent-tunnel-dns",
+                "name": "flood.fieldsofbears.com",
+            },
+        ],
+        "access_applications": {
+            "flood": {
+                "name": "flood",
+                "domain": "flood.fieldsofbears.com",
+                "application_id": "319dbb7b-b3c8-4ed4-9eb0-1ff0feed37b4",
+                "mode": "import",
+                "policies": [
+                    {
+                        "id": "dc6c17eb-c1a4-4315-be0d-7ae83c720bf5",
+                        "precedence": 1,
+                    },
+                ],
+                "settings": {
+                    "app_launcher_visible": True,
+                    "auto_redirect_to_identity": False,
+                    "enable_binding_cookie": False,
+                    "http_only_cookie_attribute": False,
+                    "options_preflight_bypass": False,
+                    "session_duration": "24h",
+                },
+            },
+        },
+    },
     "forgejo": {
         "mode": "create",
         "tunnel_name": "faerun-forgejo",
