@@ -752,6 +752,43 @@ TUNNEL_BUNDLES = {
             },
         },
     },
+    "rook-ceph": {
+        "mode": "import",
+        "tunnel_name": "faerun-rook-ceph",
+        "config_src": "local",
+        "config_key": "rook-ceph",
+        "export_credentials": True,
+        "dns_records": [
+            {
+                "key": "rook",
+                "record_id": "5706c8a24628bfa2838812874afabcd4",
+                "resource_name": "rook-ceph-tunnel-dns",
+                "name": "rook.fieldsofbears.com",
+            },
+        ],
+        "access_applications": {
+            "rook": {
+                "name": "rook",
+                "domain": "rook.fieldsofbears.com",
+                "application_id": "b8fa2a21-ea1d-4b41-b063-d8117abebbba",
+                "mode": "import",
+                "policies": [
+                    {
+                        "id": "dc6c17eb-c1a4-4315-be0d-7ae83c720bf5",
+                        "precedence": 1,
+                    },
+                ],
+                "settings": {
+                    "app_launcher_visible": True,
+                    "auto_redirect_to_identity": False,
+                    "enable_binding_cookie": False,
+                    "http_only_cookie_attribute": False,
+                    "options_preflight_bypass": False,
+                    "session_duration": "24h",
+                },
+            },
+        },
+    },
     "forgejo": {
         "mode": "create",
         "tunnel_name": "faerun-forgejo",
