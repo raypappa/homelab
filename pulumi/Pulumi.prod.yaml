@@ -26,6 +26,8 @@ environment:
           tunnelId: c188a45d-982a-4ff5-9367-9035935019ca
         it-tools:
           tunnelId: 7f88b928-7d9c-4cda-b22c-e51e84c077ff
+        jellyfin:
+          tunnelId: 7566cd4a-b72a-466f-a4c1-85a5b727ffad
       manage_cloudflare_exporter_token: true
       cloudflare_exporter:
         zone_id: 9c2d58cf3133bf2ccf407649ddb68013
