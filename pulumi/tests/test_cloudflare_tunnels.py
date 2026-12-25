@@ -132,6 +132,21 @@ class CloudflareTunnelConfigTests(unittest.TestCase):
         )
         validate_tunnel_spec("homepage", homepage)
 
+    def test_immich_bundle_preserves_both_access_policies(self):
+        immich = TUNNEL_BUNDLES["immich"]
+
+        self.assertEqual(immich["config_src"], "local")
+        self.assertEqual(len(immich["dns_records"]), 2)
+        self.assertEqual(
+            immich["access_applications"]["immich-app"]["policies"],
+            [{"id": "ccea0b13-8460-4f79-a2ff-925d5d8605e1", "precedence": 1}],
+        )
+        self.assertEqual(
+            immich["access_applications"]["immich"]["policies"],
+            [{"id": "dc6c17eb-c1a4-4315-be0d-7ae83c720bf5", "precedence": 1}],
+        )
+        validate_tunnel_spec("immich", immich)
+
     def test_cloudflare_tunnel_spec_requires_complete_remote_configuration(self):
         with self.assertRaisesRegex(ValueError, "must have ingress rules"):
             validate_tunnel_spec(
