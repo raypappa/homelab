@@ -937,6 +937,43 @@ TUNNEL_BUNDLES = {
             },
         },
     },
+    "timetagger": {
+        "mode": "import",
+        "tunnel_name": "faerun-timetagger",
+        "config_src": "local",
+        "config_key": "timetagger",
+        "export_credentials": True,
+        "dns_records": [
+            {
+                "key": "timetagger",
+                "record_id": "79f536c268d73b2b827403fb051945b2",
+                "resource_name": "timetagger-tunnel-dns",
+                "name": "timetagger.fieldsofbears.com",
+            },
+        ],
+        "access_applications": {
+            "timetagger": {
+                "name": "timetagger",
+                "domain": "timetagger.fieldsofbears.com",
+                "application_id": "ec399384-5a30-435e-b180-5fb06f013f6d",
+                "mode": "import",
+                "policies": [
+                    {
+                        "id": "dc6c17eb-c1a4-4315-be0d-7ae83c720bf5",
+                        "precedence": 1,
+                    },
+                ],
+                "settings": {
+                    "app_launcher_visible": True,
+                    "auto_redirect_to_identity": False,
+                    "enable_binding_cookie": False,
+                    "http_only_cookie_attribute": True,
+                    "options_preflight_bypass": False,
+                    "session_duration": "168h",
+                },
+            },
+        },
+    },
     "forgejo": {
         "mode": "create",
         "tunnel_name": "faerun-forgejo",
