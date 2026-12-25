@@ -55,6 +55,33 @@ class CloudflareTunnelConfigTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "must not declare a Cloudflare"):
             validate_tunnel_spec("test", {**local_tunnel, "config": {"ingresses": []}})
 
+    def test_flux_bundle_imports_local_tunnel_dns_and_access_without_remote_config(
+        self,
+    ):
+        flux = TUNNEL_BUNDLES["flux"]
+
+        self.assertEqual(flux["config_src"], "local")
+        self.assertNotIn("config", flux)
+        self.assertNotIn("config_resource_name", flux)
+        self.assertEqual(flux["mode"], "import")
+        self.assertTrue(flux["export_credentials"])
+        self.assertEqual(
+            dns_record_import_id(
+                "9c2d58cf3133bf2ccf407649ddb68013", flux["dns_records"][0]
+            ),
+            "9c2d58cf3133bf2ccf407649ddb68013/58e81a3643b1349b07b5d96022dbac5f",
+        )
+        self.assertEqual(
+            access_application_import_id(
+                "account-id",
+                "flux",
+                flux["access_applications"]["flux"],
+                {},
+            ),
+            "accounts/account-id/b802cba8-8921-4999-b2a7-3ee567d57697",
+        )
+        validate_tunnel_spec("flux", flux)
+
     def test_cloudflare_tunnel_spec_requires_complete_remote_configuration(self):
         with self.assertRaisesRegex(ValueError, "must have ingress rules"):
             validate_tunnel_spec(

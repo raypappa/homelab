@@ -75,6 +75,43 @@ TUNNEL_BUNDLES = {
             },
         },
     },
+    "flux": {
+        "mode": "import",
+        "tunnel_name": "faerun-flux",
+        "config_src": "local",
+        "config_key": "flux",
+        "export_credentials": True,
+        "dns_records": [
+            {
+                "key": "flux",
+                "record_id": "58e81a3643b1349b07b5d96022dbac5f",
+                "resource_name": "flux-tunnel-dns",
+                "name": "flux.fieldsofbears.com",
+            },
+        ],
+        "access_applications": {
+            "flux": {
+                "name": "flux",
+                "domain": "flux.fieldsofbears.com",
+                "application_id": "b802cba8-8921-4999-b2a7-3ee567d57697",
+                "mode": "import",
+                "policies": [
+                    {
+                        "id": "dc6c17eb-c1a4-4315-be0d-7ae83c720bf5",
+                        "precedence": 1,
+                    },
+                ],
+                "settings": {
+                    "app_launcher_visible": True,
+                    "auto_redirect_to_identity": False,
+                    "enable_binding_cookie": False,
+                    "http_only_cookie_attribute": False,
+                    "options_preflight_bypass": False,
+                    "session_duration": "24h",
+                },
+            },
+        },
+    },
     "forgejo": {
         "mode": "create",
         "tunnel_name": "faerun-forgejo",
