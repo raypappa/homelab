@@ -974,6 +974,43 @@ TUNNEL_BUNDLES = {
             },
         },
     },
+    "whisparr": {
+        "mode": "import",
+        "tunnel_name": "faerun-whisparr",
+        "config_src": "local",
+        "config_key": "whisparr",
+        "export_credentials": True,
+        "dns_records": [
+            {
+                "key": "whisparr",
+                "record_id": "6cc2bfa152f3fbeb96fee1459e9b8cec",
+                "resource_name": "whisparr-tunnel-dns",
+                "name": "whisparr.fieldsofbears.com",
+            },
+        ],
+        "access_applications": {
+            "whisparr": {
+                "name": "whisparr",
+                "domain": "whisparr.fieldsofbears.com",
+                "application_id": "446eb73f-2888-490d-81f4-5872db94d0e7",
+                "mode": "import",
+                "policies": [
+                    {
+                        "id": "dc6c17eb-c1a4-4315-be0d-7ae83c720bf5",
+                        "precedence": 1,
+                    },
+                ],
+                "settings": {
+                    "app_launcher_visible": True,
+                    "auto_redirect_to_identity": False,
+                    "enable_binding_cookie": False,
+                    "http_only_cookie_attribute": False,
+                    "options_preflight_bypass": False,
+                    "session_duration": "24h",
+                },
+            },
+        },
+    },
     "forgejo": {
         "mode": "create",
         "tunnel_name": "faerun-forgejo",
