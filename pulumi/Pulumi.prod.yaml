@@ -44,6 +44,8 @@ environment:
           tunnelId: 0f414901-5912-456f-b676-fe3b5f45c601
         readarr:
           tunnelId: cdfb8786-f878-4f2a-9058-b8d3076ca67f
+        rook-ceph:
+          tunnelId: 53d08830-81a9-42dc-a096-437937d6a59c
       manage_cloudflare_exporter_token: true
       cloudflare_exporter:
         zone_id: 9c2d58cf3133bf2ccf407649ddb68013
