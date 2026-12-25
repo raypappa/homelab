@@ -41,8 +41,18 @@ class CloudflareTunnelConfigTests(unittest.TestCase):
         self.assertEqual(TUNNEL_BUNDLES["argocd"]["mode"], "import")
         self.assertEqual(TUNNEL_BUNDLES["forgejo"]["mode"], "create")
         self.assertEqual(TUNNEL_BUNDLES["argocd"]["config_src"], "cloudflare")
-        self.assertFalse(TUNNEL_BUNDLES["argocd"]["export_credentials"])
+        self.assertTrue(TUNNEL_BUNDLES["argocd"]["export_credentials"])
         self.assertTrue(TUNNEL_BUNDLES["forgejo"]["export_credentials"])
+
+    def test_argocd_bundle_imports_its_dns_record(self):
+        argocd = TUNNEL_BUNDLES["argocd"]
+
+        self.assertEqual(
+            dns_record_import_id(
+                "9c2d58cf3133bf2ccf407649ddb68013", argocd["dns_records"][0]
+            ),
+            "9c2d58cf3133bf2ccf407649ddb68013/3325b926b119e5ef2c01d02e88beeef9",
+        )
 
     def test_all_declared_tunnel_bundles_have_valid_sources_and_import_ids(self):
         for tunnel_name, tunnel_spec in TUNNEL_BUNDLES.items():
