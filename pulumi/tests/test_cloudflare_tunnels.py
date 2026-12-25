@@ -44,6 +44,30 @@ class CloudflareTunnelConfigTests(unittest.TestCase):
         self.assertFalse(TUNNEL_BUNDLES["argocd"]["export_credentials"])
         self.assertTrue(TUNNEL_BUNDLES["forgejo"]["export_credentials"])
 
+    def test_all_declared_tunnel_bundles_have_valid_sources_and_import_ids(self):
+        for tunnel_name, tunnel_spec in TUNNEL_BUNDLES.items():
+            with self.subTest(tunnel=tunnel_name):
+                validate_tunnel_spec(tunnel_name, tunnel_spec)
+                for dns_record in tunnel_spec.get("dns_records", []):
+                    if dns_record.get("record_id"):
+                        self.assertTrue(dns_record_import_id("zone-id", dns_record))
+                for app_name, app_spec in tunnel_spec.get(
+                    "access_applications", {}
+                ).items():
+                    if app_spec.get("mode") == "import":
+                        self.assertIsNotNone(
+                            access_application_import_id(
+                                "account-id",
+                                app_name,
+                                app_spec,
+                                {
+                                    app_spec.get("config_key", app_name): {
+                                        "accessApplicationId": "test-app-id"
+                                    }
+                                },
+                            )
+                        )
+
     def test_local_tunnel_spec_does_not_declare_cloudflare_configuration(self):
         local_tunnel = {
             "mode": "import",
