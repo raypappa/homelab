@@ -171,6 +171,18 @@ class CloudflareTunnelConfigTests(unittest.TestCase):
         )
         validate_tunnel_spec("immich", immich)
 
+    def test_joplin_bundle_preserves_client_cert_and_aws_precedence(self):
+        joplin = TUNNEL_BUNDLES["joplin"]
+
+        self.assertEqual(
+            joplin["access_applications"]["joplin"]["policies"],
+            [
+                {"id": "ccea0b13-8460-4f79-a2ff-925d5d8605e1", "precedence": 1},
+                {"id": "dc6c17eb-c1a4-4315-be0d-7ae83c720bf5", "precedence": 2},
+            ],
+        )
+        validate_tunnel_spec("joplin", joplin)
+
     def test_cloudflare_tunnel_spec_requires_complete_remote_configuration(self):
         with self.assertRaisesRegex(ValueError, "must have ingress rules"):
             validate_tunnel_spec(
