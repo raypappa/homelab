@@ -94,10 +94,10 @@ def exporter_item_args(
 def register_cloudflare_exporter_token() -> None:
     """Create the least-privilege exporter token and store it in 1Password.
 
-    This is opt-in because the configured Cloudflare API token must be allowed
-    to manage API tokens, and the zone ID must be confirmed. The generated
-    token value is passed directly to the 1Password item and is deliberately
-    not exported.
+    This is opt-in because the configured Cloudflare account API token must be
+    allowed to manage account API tokens, and the zone ID must be confirmed.
+    The generated token value is passed directly to the 1Password item and is
+    deliberately not exported.
     """
     config = pulumi.Config()
     if config.get_bool("manage_cloudflare_exporter_token") is not True:
@@ -106,20 +106,17 @@ def register_cloudflare_exporter_token() -> None:
     zone_id, expires_on = validate_exporter_config(
         config.require_object("cloudflare_exporter")
     )
-    token_manager_api_token = pulumi.Config("cloudflare").require_secret("apiToken")
-
-    token_manager = cloudflare.Provider(
-        "cloudflare-exporter-token-manager",
-        api_token=token_manager_api_token,
-    )
-    permission_groups = cloudflare.get_api_token_permission_groups_list(
+    cloudflare_config = config.require_object("cloudflare_tunnels")
+    account_id = cloudflare_config["accountId"]
+    permission_groups = cloudflare.get_account_api_token_permission_groups_list(
+        account_id=account_id,
         scope=ZONE_SCOPE,
-        opts=pulumi.InvokeOptions(provider=token_manager),
     )
     analytics_group_id = analytics_read_permission_group(permission_groups.results)
 
-    exporter_token = cloudflare.ApiToken(
+    exporter_token = cloudflare.AccountToken(
         "cloudflare-exporter-api-token",
+        account_id=account_id,
         name="homelab-cloudflare-exporter",
         policies=[
             {
@@ -129,7 +126,7 @@ def register_cloudflare_exporter_token() -> None:
             }
         ],
         expires_on=expires_on,
-        opts=pulumi.ResourceOptions(provider=token_manager, protect=True),
+        opts=pulumi.ResourceOptions(protect=True),
     )
 
     credentials = pulumi.Output.secret(exporter_token.value)

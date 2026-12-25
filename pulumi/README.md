@@ -81,15 +81,15 @@ cloudflare_exporter:
   expires_on: '2027-12-14T00:00:00Z'
 ```
 
-Pulumi uses the existing secret config `cloudflare:apiToken` (sourced from the
-production ESC environment) to manage the exporter token; no second bootstrap
-token is required. That configured token must have Cloudflare's API-token
-provisioning permission, in addition to permissions needed by the other
-Cloudflare resources in this stack. The permission name depends on whether the
-token being created is user-owned or account-owned; see Cloudflare's
-[API token creation guide](https://developers.cloudflare.com/fundamentals/api/how-to/create-via-api/).
-The 1Password service account used by Pulumi must have write access to the
-Homelab vault. Keep the API token secret outside Git.
+The existing `cloudflare:apiToken` (sourced from the production ESC
+environment) configures Pulumi's default Cloudflare provider, which manages
+the exporter token; no second bootstrap token or explicit provider instance is
+needed. Both the permission-group lookup and generated token use Cloudflare's
+account-owned token API. The configured token needs **Account API Tokens Read**
+and **Account API Tokens Write**, in addition to permissions needed by the
+other Cloudflare resources in this stack. The 1Password service account used
+by Pulumi must have write access to the Homelab vault. Keep the API token
+secret outside Git.
 
 Pulumi encrypts the token output in stack state, but anyone with state access
 should be treated as having credential access. Do not log, export, or copy the
