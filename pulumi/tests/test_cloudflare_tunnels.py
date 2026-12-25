@@ -197,6 +197,14 @@ class CloudflareTunnelConfigTests(unittest.TestCase):
         self.assertNotIn("mimir", monitoring["access_applications"])
         validate_tunnel_spec("monitoring", monitoring)
 
+    def test_timetagger_bundle_preserves_long_session_and_cookie_setting(self):
+        timetagger = TUNNEL_BUNDLES["timetagger"]
+        settings = timetagger["access_applications"]["timetagger"]["settings"]
+
+        self.assertEqual(settings["session_duration"], "168h")
+        self.assertTrue(settings["http_only_cookie_attribute"])
+        validate_tunnel_spec("timetagger", timetagger)
+
     def test_cloudflare_tunnel_spec_requires_complete_remote_configuration(self):
         with self.assertRaisesRegex(ValueError, "must have ingress rules"):
             validate_tunnel_spec(
