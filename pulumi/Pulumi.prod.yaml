@@ -52,6 +52,8 @@ environment:
           tunnelId: b8f0bfbc-f7b2-4294-adc8-da56c474995b
         spotizerr:
           tunnelId: 86739c45-eaf2-49c4-8ba4-b51b46469d0b
+        stirling-pdf:
+          tunnelId: 023faddc-2208-4154-9ecd-ae1e9fd06b44
       manage_cloudflare_exporter_token: true
       cloudflare_exporter:
         zone_id: 9c2d58cf3133bf2ccf407649ddb68013
