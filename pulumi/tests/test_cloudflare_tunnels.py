@@ -4,6 +4,7 @@ import unittest
 
 from stacks.cloudflare_tunnels import (
     ACCESS_ONLY_APPLICATIONS,
+    DNS_ONLY_RECORDS,
     FORGEJO_TUNNEL_CONFIG,
     TUNNEL_BUNDLES,
     access_application_policies,
@@ -13,6 +14,7 @@ from stacks.cloudflare_tunnels import (
     tunnel_dns_record_args,
     tunnel_dns_target,
     tunnel_credentials_item_args,
+    standalone_dns_record_args,
     tunnel_identifiers,
     tunnel_credentials_json_from_token,
     validate_tunnel_config,
@@ -143,6 +145,36 @@ class CloudflareTunnelConfigTests(unittest.TestCase):
             "jetkvm-771b826edb960f44", home_assistant["access_applications"]
         )
         validate_tunnel_spec("home-assistant", home_assistant)
+
+    def test_jetkvm_cleanup_imports_records_without_declaring_a_tunnel(self):
+        jetkvm_apps = {
+            "jetkvm-60242af755b85fa0",
+            "jetkvm-771b826edb960f44",
+            "jetkvm-b0906a8dbdf332e2",
+        }
+
+        self.assertEqual(len(DNS_ONLY_RECORDS), 4)
+        self.assertFalse(
+            any("jetkvm" in spec["tunnel_name"] for spec in TUNNEL_BUNDLES.values())
+        )
+        self.assertTrue(jetkvm_apps <= set(ACCESS_ONLY_APPLICATIONS))
+        self.assertFalse(
+            any(
+                "jetkvm" in record["name"]
+                for record in TUNNEL_BUNDLES["home-assistant"]["dns_records"]
+            )
+        )
+        self.assertEqual(
+            standalone_dns_record_args("zone-id", DNS_ONLY_RECORDS[0]),
+            {
+                "zone_id": "zone-id",
+                "name": "jetkvm-60242af755b85fa0.fieldsofbears.com",
+                "type": "CNAME",
+                "content": "28dcbc89-4e40-45ef-9f63-bcee620d1fa7.cfargotunnel.com",
+                "ttl": 1,
+                "proxied": True,
+            },
+        )
 
     def test_homepage_bundle_preserves_long_access_session_and_import_ids(self):
         homepage = TUNNEL_BUNDLES["homepage"]
