@@ -1,7 +1,8 @@
-"""Pulumi configuration for remotely managed Cloudflare Tunnels.
+"""Pulumi configuration for Cloudflare tunnel bundles.
 
-Only tunnels with ``config_src="cloudflare"`` belong here. Tunnels using
-local ``cloudflared`` configuration remain managed by their Kubernetes app.
+Each bundle groups a tunnel with its DNS records and Access applications.
+Cloudflare-managed ingress is declared only for ``config_src="cloudflare"``;
+local-config ingress remains owned by the local cloudflared workload.
 """
 
 import base64
@@ -27,15 +28,17 @@ FORGEJO_TUNNEL_CONFIG = {
     ],
 }
 
-# Add tunnels incrementally after reviewing their complete live API config.
-# The provider config below can also include top-level ``origin_request``.
-# Cloudflare v6.24.0 does not model the API's ``warp-routing`` field. The
-# current Argo tunnel has it disabled; do not add tunnels that enable it until
-# the provider can represent that setting.
-REMOTE_TUNNELS = {
+# Add tunnels incrementally after reviewing their live source and associated
+# DNS/Access objects. For source="cloudflare", preserve the complete live
+# configuration, including top-level ``origin_request``. For source="local",
+# omit config/config_resource_name so Pulumi never takes ownership of the
+# local cloudflared ingress file. Cloudflare v6.24.0 does not model the API's
+# top-level ``warp-routing`` field; Argo's observed value is disabled.
+TUNNEL_BUNDLES = {
     "argocd": {
         "mode": "import",
         "tunnel_name": "faerun-argocd",
+        "config_src": "cloudflare",
         "config_resource_name": "argocd-cloudflare-tunnel-config",
         "config_key": "argocd",
         "config": {
@@ -53,38 +56,52 @@ REMOTE_TUNNELS = {
         },
         "observed_unsupported_config": {"warp-routing": {"enabled": False}},
         "export_credentials": False,
+        "dns_records": [],
+        "access_applications": {
+            "argocd": {
+                "name": "argocd",
+                "domain": "argocd.fieldsofbears.com",
+                "policy_name": "AWS",
+                "mode": "import",
+                "config_key": "argocd",
+                "settings": {
+                    "app_launcher_visible": True,
+                    "auto_redirect_to_identity": False,
+                    "enable_binding_cookie": False,
+                    "http_only_cookie_attribute": False,
+                    "options_preflight_bypass": False,
+                    "session_duration": "24h",
+                },
+            },
+        },
     },
     "forgejo": {
         "mode": "create",
         "tunnel_name": "faerun-forgejo",
+        "config_src": "cloudflare",
         "config_resource_name": "faerun-forgejo-tunnel-config",
         "config": FORGEJO_TUNNEL_CONFIG,
         "export_credentials": True,
-        "dns_record": {"name": "forgejo.fieldsofbears.com"},
+        "dns_records": [
+            {
+                "key": "tunnel",
+                "resource_name": "forgejo-tunnel-dns",
+                "name": "forgejo.fieldsofbears.com",
+            },
+        ],
+        "access_applications": {
+            "forgejo": {
+                "name": "Forgejo",
+                "domain": "forgejo.fieldsofbears.com",
+                "policy_name": "AWS",
+            },
+        },
     },
 }
 
-REMOTE_ACCESS_APPLICATIONS = {
-    "argocd": {
-        "name": "argocd",
-        "domain": "argocd.fieldsofbears.com",
-        "policy_name": "AWS",
-        "mode": "import",
-        "config_key": "argocd",
-        "settings": {
-            "app_launcher_visible": True,
-            "auto_redirect_to_identity": False,
-            "enable_binding_cookie": False,
-            "http_only_cookie_attribute": False,
-            "options_preflight_bypass": False,
-            "session_duration": "24h",
-        },
-    },
-    "forgejo": {
-        "name": "Forgejo",
-        "domain": "forgejo.fieldsofbears.com",
-        "policy_name": "AWS",
-    },
+# Access applications not yet grouped under an imported tunnel bundle remain
+# explicit here. New per-tunnel PRs should place their apps in the bundle above.
+ACCESS_ONLY_APPLICATIONS = {
     "game": {
         "name": "game",
         "domain": "game.fieldsofbears.com",
@@ -121,6 +138,26 @@ def validate_tunnel_config(tunnel_name: str, config: dict) -> None:
     if ingresses[-1] != {"service": "http_status:404"}:
         raise ValueError(
             f"Tunnel {tunnel_name!r} must end with an http_status:404 catch-all"
+        )
+
+
+def validate_tunnel_spec(tunnel_name: str, tunnel_spec: dict) -> None:
+    """Validate source-specific ownership before registering Pulumi resources."""
+    config_src = tunnel_spec.get("config_src")
+    if config_src not in ("local", "cloudflare"):
+        raise ValueError(
+            f"Tunnel {tunnel_name!r} must declare config_src as 'local' or 'cloudflare'"
+        )
+
+    if config_src == "cloudflare":
+        if not tunnel_spec.get("config_resource_name"):
+            raise ValueError(
+                f"Cloudflare-managed tunnel {tunnel_name!r} requires a config resource name"
+            )
+        validate_tunnel_config(tunnel_name, tunnel_spec.get("config", {}))
+    elif tunnel_spec.get("config") or tunnel_spec.get("config_resource_name"):
+        raise ValueError(
+            f"Local-config tunnel {tunnel_name!r} must not declare a Cloudflare tunnel config"
         )
 
 
@@ -180,7 +217,9 @@ def access_application_import_id(
     if application_spec.get("mode") != "import":
         return None
     config_key = application_spec.get("config_key", application_name)
-    app_id = stack_config.get(config_key, {}).get("accessApplicationId")
+    app_id = application_spec.get("application_id") or stack_config.get(
+        config_key, {}
+    ).get("accessApplicationId")
     if not app_id:
         raise ValueError(
             f"Access application {application_name!r} requires an ID in "
@@ -189,13 +228,41 @@ def access_application_import_id(
     return f"accounts/{account_id}/{app_id}"
 
 
+def access_application_policies(
+    access_config: dict, policies: pulumi.Output
+) -> list | pulumi.Output:
+    """Use exact live policy IDs when supplied, otherwise resolve a named reusable policy."""
+    if "policies" in access_config:
+        return access_config["policies"]
+
+    policy_name = access_config["policy_name"]
+    policy_id = policies.apply(
+        lambda result: access_policy_id_by_name(result.results, policy_name)
+    )
+    return [{"id": policy_id, "precedence": access_config.get("policy_precedence", 1)}]
+
+
+def dns_record_import_id(zone_id: str, dns_record: dict) -> str | None:
+    """Return the Cloudflare import ID when a DNS record already exists."""
+    record_id = dns_record.get("record_id")
+    return f"{zone_id}/{record_id}" if record_id else None
+
+
 def tunnel_dns_record_args(
     tunnel_name: str,
     zone_id: str,
     tunnel_target: pulumi.Input[str],
+    dns_record: dict | None = None,
 ) -> dict:
-    """Build a proxied CNAME record for a declared tunnel DNS route."""
-    dns_record = REMOTE_TUNNELS[tunnel_name].get("dns_record")
+    """Build a proxied CNAME record for one route in a tunnel bundle."""
+    if dns_record is None:
+        records = TUNNEL_BUNDLES[tunnel_name].get("dns_records", [])
+        if len(records) != 1:
+            raise ValueError(
+                f"Tunnel {tunnel_name!r} requires an explicit DNS record when it has "
+                "zero or multiple DNS records"
+            )
+        dns_record = records[0]
     if not dns_record:
         raise ValueError(f"Tunnel {tunnel_name!r} has no managed DNS record")
     return {
@@ -239,7 +306,7 @@ def tunnel_credentials_item_args(
 
 
 class CloudFlareTunnel(pulumi.ComponentResource):
-    """Import or create a remote tunnel, its config, and optional credentials note."""
+    """Import or create a tunnel, optional remote config, and credentials note."""
 
     tunnel_id: pulumi.Output
     credentials_item_uuid: pulumi.Output | None
@@ -261,13 +328,13 @@ class CloudFlareTunnel(pulumi.ComponentResource):
         )
         super().__init__("faerun:cloudflare:CloudflareTunnel", name, {}, opts)
         tunnel_name = tunnel_spec["tunnel_name"]
-        tunnel_config = tunnel_spec["config"]
+        config_src = tunnel_spec["config_src"]
         mode = tunnel_spec["mode"]
         if mode not in {"create", "import"}:
             raise ValueError(f"Tunnel {name!r} has unsupported mode {mode!r}")
         if mode == "import" and not imported_tunnel_id:
             raise ValueError(f"Tunnel {name!r} requires an imported tunnel ID")
-        validate_tunnel_config(name, tunnel_config)
+        validate_tunnel_spec(name, tunnel_spec)
 
         # These resources were originally registered at the stack root. Keep
         # their old URNs so this component refactor adopts existing state.
@@ -281,15 +348,9 @@ class CloudFlareTunnel(pulumi.ComponentResource):
             pulumi.Alias(parent=pulumi.ROOT_STACK_RESOURCE),
         ]
         tunnel_opts = pulumi.ResourceOptions(parent=self, aliases=child_aliases)
-        config_opts = pulumi.ResourceOptions(parent=self, aliases=child_aliases)
         if mode == "import":
             import_id = f"{account_id}/{imported_tunnel_id}"
             tunnel_opts = pulumi.ResourceOptions(
-                parent=self,
-                aliases=child_aliases,
-                import_=import_id,
-            )
-            config_opts = pulumi.ResourceOptions(
                 parent=self,
                 aliases=child_aliases,
                 import_=import_id,
@@ -299,17 +360,25 @@ class CloudFlareTunnel(pulumi.ComponentResource):
             f"{tunnel_name}-tunnel",
             account_id=account_id,
             name=tunnel_name,
-            config_src="cloudflare",
+            config_src=config_src,
             opts=tunnel_opts,
         )
-        cloudflare.ZeroTrustTunnelCloudflaredConfig(
-            tunnel_spec["config_resource_name"],
-            account_id=account_id,
-            tunnel_id=tunnel_resource.id,
-            source="cloudflare",
-            config=tunnel_config,
-            opts=config_opts,
-        )
+        if config_src == "cloudflare":
+            config_opts = pulumi.ResourceOptions(parent=self, aliases=child_aliases)
+            if mode == "import":
+                config_opts = pulumi.ResourceOptions(
+                    parent=self,
+                    aliases=child_aliases,
+                    import_=import_id,
+                )
+            cloudflare.ZeroTrustTunnelCloudflaredConfig(
+                tunnel_spec["config_resource_name"],
+                account_id=account_id,
+                tunnel_id=tunnel_resource.id,
+                source="cloudflare",
+                config=tunnel_spec["config"],
+                opts=config_opts,
+            )
 
         self.tunnel_id = tunnel_resource.id
         self.credentials_item_uuid = None
@@ -352,7 +421,7 @@ class CloudFlareTunnel(pulumi.ComponentResource):
 
 
 class CloudflareTunnels(pulumi.ComponentResource):
-    """Create or import every declared remote tunnel and configure Access apps."""
+    """Import tunnel bundles and register their DNS and Access resources."""
 
     def __init__(
         self,
@@ -368,7 +437,7 @@ class CloudflareTunnels(pulumi.ComponentResource):
         self.access_applications: dict[str, cloudflare.ZeroTrustAccessApplication] = {}
         self.dns_records: dict[str, cloudflare.DnsRecord] = {}
 
-        for tunnel_name, tunnel_config in REMOTE_TUNNELS.items():
+        for tunnel_name, tunnel_config in TUNNEL_BUNDLES.items():
             _, imported_tunnel_id = tunnel_identifiers(
                 tunnel_config.get("config_key", tunnel_name),
                 stack_config,
@@ -383,31 +452,46 @@ class CloudflareTunnels(pulumi.ComponentResource):
             )
             self.tunnels[tunnel_name] = tunnel
 
-            if tunnel_config.get("dns_record"):
+            dns_records = tunnel_config.get("dns_records", [])
+            if dns_records:
                 if not zone_id:
                     raise ValueError(
                         "cloudflare_tunnels.zoneId is required for managed DNS records"
                     )
-                self.dns_records[tunnel_name] = cloudflare.DnsRecord(
-                    f"{tunnel_name}-tunnel-dns",
-                    **tunnel_dns_record_args(
-                        tunnel_name,
-                        zone_id,
-                        tunnel.tunnel_id.apply(tunnel_dns_target),
-                    ),
-                    opts=pulumi.ResourceOptions(parent=self),
-                )
+                for index, dns_record in enumerate(dns_records):
+                    resource_name = dns_record.get("resource_name") or (
+                        f"{tunnel_name}-{dns_record.get('key', index + 1)}-dns"
+                    )
+                    record_key = (
+                        tunnel_name
+                        if len(dns_records) == 1
+                        else f"{tunnel_name}:{dns_record.get('key', index)}"
+                    )
+                    record_opts = pulumi.ResourceOptions(parent=self)
+                    import_id = dns_record_import_id(zone_id, dns_record)
+                    if import_id:
+                        record_opts = pulumi.ResourceOptions(
+                            parent=self,
+                            import_=import_id,
+                        )
+                    self.dns_records[record_key] = cloudflare.DnsRecord(
+                        resource_name,
+                        **tunnel_dns_record_args(
+                            tunnel_name,
+                            zone_id,
+                            tunnel.tunnel_id.apply(tunnel_dns_target),
+                            dns_record,
+                        ),
+                        opts=record_opts,
+                    )
 
-        for application_name, access_config in REMOTE_ACCESS_APPLICATIONS.items():
-            policies = cloudflare.get_zero_trust_access_policies_output(
-                account_id=account_id,
-            )
-            policy_name = access_config["policy_name"]
-            policy_id = policies.apply(
-                lambda result, policy_name=policy_name: access_policy_id_by_name(
-                    result.results, policy_name
-                )
-            )
+        policies = cloudflare.get_zero_trust_access_policies_output(
+            account_id=account_id,
+        )
+
+        def register_access_application(
+            application_name: str, access_config: dict
+        ) -> None:
             access_opts = pulumi.ResourceOptions(
                 parent=self,
                 aliases=[
@@ -440,16 +524,20 @@ class CloudflareTunnels(pulumi.ComponentResource):
                         "uri": access_config["domain"],
                     }
                 ],
-                policies=[
-                    {
-                        "id": policy_id,
-                        "precedence": 1,
-                    }
-                ],
+                policies=access_application_policies(access_config, policies),
                 **access_config.get("settings", {}),
                 opts=access_opts,
             )
             self.access_applications[application_name] = application
+
+        for tunnel_config in TUNNEL_BUNDLES.values():
+            for application_name, access_config in tunnel_config.get(
+                "access_applications", {}
+            ).items():
+                register_access_application(application_name, access_config)
+
+        for application_name, access_config in ACCESS_ONLY_APPLICATIONS.items():
+            register_access_application(application_name, access_config)
 
         self.register_outputs(
             {
@@ -465,8 +553,8 @@ class CloudflareTunnels(pulumi.ComponentResource):
                     for tunnel_name, application in self.access_applications.items()
                 },
                 "dns_records": {
-                    tunnel_name: record.id
-                    for tunnel_name, record in self.dns_records.items()
+                    record_name: record.id
+                    for record_name, record in self.dns_records.items()
                 },
             }
         )
@@ -480,5 +568,7 @@ class CloudflareTunnels(pulumi.ComponentResource):
                 )
         for tunnel_name, application in self.access_applications.items():
             pulumi.export(f"{tunnel_name}_access_application_id", application.id)
-        for tunnel_name, record in self.dns_records.items():
-            pulumi.export(f"{tunnel_name}_dns_record_id", record.id)
+        for record_name, record in self.dns_records.items():
+            tunnel_name, separator, dns_key = record_name.partition(":")
+            export_name = f"{tunnel_name}_{dns_key}" if separator else tunnel_name
+            pulumi.export(f"{export_name}_dns_record_id", record.id)
