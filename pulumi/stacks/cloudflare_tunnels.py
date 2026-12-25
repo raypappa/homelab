@@ -826,6 +826,43 @@ TUNNEL_BUNDLES = {
             },
         },
     },
+    "sonarr": {
+        "mode": "import",
+        "tunnel_name": "faerun-sonarr",
+        "config_src": "local",
+        "config_key": "sonarr",
+        "export_credentials": True,
+        "dns_records": [
+            {
+                "key": "sonarr",
+                "record_id": "da0f9482f360dc11a557e13dd3e83da2",
+                "resource_name": "sonarr-tunnel-dns",
+                "name": "sonarr.fieldsofbears.com",
+            },
+        ],
+        "access_applications": {
+            "sonarr": {
+                "name": "sonarr",
+                "domain": "sonarr.fieldsofbears.com",
+                "application_id": "3aaa3a83-2c12-419f-8591-147511c546b7",
+                "mode": "import",
+                "policies": [
+                    {
+                        "id": "dc6c17eb-c1a4-4315-be0d-7ae83c720bf5",
+                        "precedence": 1,
+                    },
+                ],
+                "settings": {
+                    "app_launcher_visible": True,
+                    "auto_redirect_to_identity": False,
+                    "enable_binding_cookie": False,
+                    "http_only_cookie_attribute": False,
+                    "options_preflight_bypass": False,
+                    "session_duration": "24h",
+                },
+            },
+        },
+    },
     "forgejo": {
         "mode": "create",
         "tunnel_name": "faerun-forgejo",
