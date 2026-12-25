@@ -426,6 +426,47 @@ TUNNEL_BUNDLES = {
             },
         },
     },
+    "joplin": {
+        "mode": "import",
+        "tunnel_name": "faerun-joplin",
+        "config_src": "local",
+        "config_key": "joplin",
+        "export_credentials": True,
+        "dns_records": [
+            {
+                "key": "joplin",
+                "record_id": "396585b68b279a681fe499454a65af62",
+                "resource_name": "joplin-tunnel-dns",
+                "name": "joplin.fieldsofbears.com",
+            },
+        ],
+        "access_applications": {
+            "joplin": {
+                "name": "joplin",
+                "domain": "joplin.fieldsofbears.com",
+                "application_id": "f0f9f6d9-fe6c-4845-a896-47a44a072146",
+                "mode": "import",
+                "policies": [
+                    {
+                        "id": "ccea0b13-8460-4f79-a2ff-925d5d8605e1",
+                        "precedence": 1,
+                    },
+                    {
+                        "id": "dc6c17eb-c1a4-4315-be0d-7ae83c720bf5",
+                        "precedence": 2,
+                    },
+                ],
+                "settings": {
+                    "app_launcher_visible": True,
+                    "auto_redirect_to_identity": False,
+                    "enable_binding_cookie": False,
+                    "http_only_cookie_attribute": False,
+                    "options_preflight_bypass": False,
+                    "session_duration": "24h",
+                },
+            },
+        },
+    },
     "forgejo": {
         "mode": "create",
         "tunnel_name": "faerun-forgejo",
