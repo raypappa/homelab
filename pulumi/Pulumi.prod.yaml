@@ -24,6 +24,8 @@ environment:
           tunnelId: ce1d9cfc-0a76-4ae5-8b0b-386129925e8e
         immich:
           tunnelId: c188a45d-982a-4ff5-9367-9035935019ca
+        it-tools:
+          tunnelId: 7f88b928-7d9c-4cda-b22c-e51e84c077ff
       manage_cloudflare_exporter_token: true
       cloudflare_exporter:
         zone_id: 9c2d58cf3133bf2ccf407649ddb68013

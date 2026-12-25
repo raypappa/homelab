@@ -352,6 +352,43 @@ TUNNEL_BUNDLES = {
             },
         },
     },
+    "it-tools": {
+        "mode": "import",
+        "tunnel_name": "faerun-it-tools",
+        "config_src": "local",
+        "config_key": "it-tools",
+        "export_credentials": True,
+        "dns_records": [
+            {
+                "key": "it-tools",
+                "record_id": "5f0f768adf3cccb56ac853e958f4c11c",
+                "resource_name": "it-tools-tunnel-dns",
+                "name": "it-tools.fieldsofbears.com",
+            },
+        ],
+        "access_applications": {
+            "it-tools": {
+                "name": "it-tools",
+                "domain": "it-tools.fieldsofbears.com",
+                "application_id": "a5c5a2ce-ed36-4e18-a23a-dd8abf43208c",
+                "mode": "import",
+                "policies": [
+                    {
+                        "id": "dc6c17eb-c1a4-4315-be0d-7ae83c720bf5",
+                        "precedence": 1,
+                    },
+                ],
+                "settings": {
+                    "app_launcher_visible": True,
+                    "auto_redirect_to_identity": False,
+                    "enable_binding_cookie": False,
+                    "http_only_cookie_attribute": False,
+                    "options_preflight_bypass": False,
+                    "session_duration": "24h",
+                },
+            },
+        },
+    },
     "forgejo": {
         "mode": "create",
         "tunnel_name": "faerun-forgejo",
