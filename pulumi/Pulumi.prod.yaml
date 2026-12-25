@@ -32,6 +32,8 @@ environment:
           tunnelId: 83b03de7-6c3c-4b62-95ec-7dee3bed2f09
         leantime:
           tunnelId: dbbfc398-be92-4116-940d-b0f53e71b20e
+        monitoring:
+          tunnelId: 2111a3cc-46d4-403b-a1bf-95fe5ef169c7
       manage_cloudflare_exporter_token: true
       cloudflare_exporter:
         zone_id: 9c2d58cf3133bf2ccf407649ddb68013
