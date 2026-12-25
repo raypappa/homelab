@@ -50,6 +50,8 @@ environment:
           tunnelId: c9aa5996-9619-4aab-999a-a0bad2665186
         sonarr:
           tunnelId: b8f0bfbc-f7b2-4294-adc8-da56c474995b
+        spotizerr:
+          tunnelId: 86739c45-eaf2-49c4-8ba4-b51b46469d0b
       manage_cloudflare_exporter_token: true
       cloudflare_exporter:
         zone_id: 9c2d58cf3133bf2ccf407649ddb68013
