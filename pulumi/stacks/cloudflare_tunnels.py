@@ -289,6 +289,69 @@ TUNNEL_BUNDLES = {
             },
         },
     },
+    "immich": {
+        "mode": "import",
+        "tunnel_name": "faerun-immich",
+        "config_src": "local",
+        "config_key": "immich",
+        "export_credentials": True,
+        "dns_records": [
+            {
+                "key": "immich-app",
+                "record_id": "cfec42f86dc9959a8ed7f5cf2f94669c",
+                "resource_name": "immich-app-tunnel-dns",
+                "name": "immich-app.fieldsofbears.com",
+            },
+            {
+                "key": "immich",
+                "record_id": "e057f9d47f179eb3f2022a1b35532904",
+                "resource_name": "immich-tunnel-dns",
+                "name": "immich.fieldsofbears.com",
+            },
+        ],
+        "access_applications": {
+            "immich-app": {
+                "name": "immich-app",
+                "domain": "immich-app.fieldsofbears.com",
+                "application_id": "885c054d-c0c4-427a-9943-733379787a66",
+                "mode": "import",
+                "policies": [
+                    {
+                        "id": "ccea0b13-8460-4f79-a2ff-925d5d8605e1",
+                        "precedence": 1,
+                    },
+                ],
+                "settings": {
+                    "app_launcher_visible": True,
+                    "auto_redirect_to_identity": False,
+                    "enable_binding_cookie": False,
+                    "http_only_cookie_attribute": False,
+                    "options_preflight_bypass": False,
+                    "session_duration": "24h",
+                },
+            },
+            "immich": {
+                "name": "immich",
+                "domain": "immich.fieldsofbears.com",
+                "application_id": "a52660bc-7781-46a8-ad2b-f35bb475a5dc",
+                "mode": "import",
+                "policies": [
+                    {
+                        "id": "dc6c17eb-c1a4-4315-be0d-7ae83c720bf5",
+                        "precedence": 1,
+                    },
+                ],
+                "settings": {
+                    "app_launcher_visible": True,
+                    "auto_redirect_to_identity": False,
+                    "enable_binding_cookie": False,
+                    "http_only_cookie_attribute": False,
+                    "options_preflight_bypass": False,
+                    "session_duration": "24h",
+                },
+            },
+        },
+    },
     "forgejo": {
         "mode": "create",
         "tunnel_name": "faerun-forgejo",
