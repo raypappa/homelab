@@ -1042,9 +1042,107 @@ TUNNEL_BUNDLES = {
     },
 }
 
-# Access applications not yet grouped under an imported tunnel bundle remain
-# explicit here. New per-tunnel PRs should place their apps in the bundle above.
-ACCESS_ONLY_APPLICATIONS = {}
+# Access applications that are not currently attached to an imported tunnel
+# bundle remain explicit here. Cleanup PRs temporarily import them here before
+# removing their entries so Pulumi can safely delete the live apps.
+ACCESS_ONLY_APPLICATIONS = {
+    "jetkvm-60242af755b85fa0": {
+        "name": "jetkvm-60242af755b85fa0",
+        "domain": "jetkvm-60242af755b85fa0.fieldsofbears.com",
+        "application_id": "8116504b-aa8a-438e-ba4a-d696a52e282e",
+        "mode": "import",
+        "policies": [
+            {"id": "dc6c17eb-c1a4-4315-be0d-7ae83c720bf5", "precedence": 1},
+        ],
+        "settings": {
+            "app_launcher_visible": True,
+            "auto_redirect_to_identity": False,
+            "enable_binding_cookie": False,
+            "http_only_cookie_attribute": False,
+            "options_preflight_bypass": False,
+            "session_duration": "24h",
+        },
+    },
+    "jetkvm-771b826edb960f44": {
+        "name": "jetkvm-771b826edb960f44",
+        "domain": "jetkvm-771b826edb960f44.fieldsofbears.com",
+        "application_id": "dc6e2f14-318e-427a-9e23-29176da3ee53",
+        "mode": "import",
+        "policies": [
+            {"id": "dc6c17eb-c1a4-4315-be0d-7ae83c720bf5", "precedence": 1},
+        ],
+        "settings": {
+            "app_launcher_visible": True,
+            "auto_redirect_to_identity": False,
+            "enable_binding_cookie": False,
+            "http_only_cookie_attribute": False,
+            "options_preflight_bypass": False,
+            "session_duration": "24h",
+        },
+    },
+    "jetkvm-b0906a8dbdf332e2": {
+        "name": "jetkvm-b0906a8dbdf332e2",
+        "domain": "jetkvm-b0906a8dbdf332e2.fieldsofbears.com",
+        "application_id": "9700f92f-da65-4a2f-b199-2065cc549c82",
+        "mode": "import",
+        "policies": [
+            {"id": "dc6c17eb-c1a4-4315-be0d-7ae83c720bf5", "precedence": 1},
+        ],
+        "settings": {
+            "app_launcher_visible": True,
+            "auto_redirect_to_identity": False,
+            "enable_binding_cookie": False,
+            "http_only_cookie_attribute": False,
+            "options_preflight_bypass": False,
+            "session_duration": "24h",
+        },
+    },
+}
+
+# Temporary import-only DNS resources for records that are being retired and
+# do not belong to an active tunnel bundle. They are removed in a later PR.
+DNS_ONLY_RECORDS = [
+    {
+        "key": "jetkvm-60242af755b85fa0",
+        "record_id": "4eb8fe99af04214b8d6b65cd67f25c77",
+        "resource_name": "jetkvm-60242af755b85fa0-dns",
+        "name": "jetkvm-60242af755b85fa0.fieldsofbears.com",
+        "type": "CNAME",
+        "content": "28dcbc89-4e40-45ef-9f63-bcee620d1fa7.cfargotunnel.com",
+        "ttl": 1,
+        "proxied": True,
+    },
+    {
+        "key": "jetkvm-771b826edb960f44",
+        "record_id": "c663ecf9076d039c15f9eeacc041404f",
+        "resource_name": "jetkvm-771b826edb960f44-dns",
+        "name": "jetkvm-771b826edb960f44.fieldsofbears.com",
+        "type": "CNAME",
+        "content": "28dcbc89-4e40-45ef-9f63-bcee620d1fa7.cfargotunnel.com",
+        "ttl": 1,
+        "proxied": True,
+    },
+    {
+        "key": "jetkvm-b0906a8dbdf332e2",
+        "record_id": "ab06a6094c5d899bdff940351f3e795a",
+        "resource_name": "jetkvm-b0906a8dbdf332e2-dns",
+        "name": "jetkvm-b0906a8dbdf332e2.fieldsofbears.com",
+        "type": "CNAME",
+        "content": "28dcbc89-4e40-45ef-9f63-bcee620d1fa7.cfargotunnel.com",
+        "ttl": 1,
+        "proxied": True,
+    },
+    {
+        "key": "jkvm-60242af755b85fa0",
+        "record_id": "3b61e952e856800c8c68d5947566cd3e",
+        "resource_name": "jkvm-60242af755b85fa0-dns",
+        "name": "jkvm-60242af755b85fa0.fieldsofbears.com",
+        "type": "CNAME",
+        "content": "4e24bd21-5c13-4397-9362-9c42e445fe64.cfargotunnel.com",
+        "ttl": 1,
+        "proxied": True,
+    },
+]
 
 
 def validate_tunnel_config(tunnel_name: str, config: dict) -> None:
@@ -1175,6 +1273,18 @@ def dns_record_import_id(zone_id: str, dns_record: dict) -> str | None:
     """Return the Cloudflare import ID when a DNS record already exists."""
     record_id = dns_record.get("record_id")
     return f"{zone_id}/{record_id}" if record_id else None
+
+
+def standalone_dns_record_args(zone_id: str, dns_record: dict) -> dict:
+    """Return preserved inputs for a DNS record not attached to a tunnel bundle."""
+    return {
+        "zone_id": zone_id,
+        "name": dns_record["name"],
+        "type": dns_record["type"],
+        "content": dns_record["content"],
+        "ttl": dns_record["ttl"],
+        "proxied": dns_record["proxied"],
+    }
 
 
 def tunnel_dns_record_args(
@@ -1413,6 +1523,20 @@ class CloudflareTunnels(pulumi.ComponentResource):
                         ),
                         opts=record_opts,
                     )
+
+        if DNS_ONLY_RECORDS and not zone_id:
+            raise ValueError("cloudflare_tunnels.zoneId is required for DNS records")
+        for dns_record in DNS_ONLY_RECORDS:
+            import_id = dns_record_import_id(zone_id, dns_record)
+            if not import_id:
+                raise ValueError(
+                    f"DNS-only record {dns_record['name']!r} requires an import ID"
+                )
+            self.dns_records[f"dns-only:{dns_record['key']}"] = cloudflare.DnsRecord(
+                dns_record["resource_name"],
+                **standalone_dns_record_args(zone_id, dns_record),
+                opts=pulumi.ResourceOptions(parent=self, import_=import_id),
+            )
 
         policies = cloudflare.get_zero_trust_access_policies_output(
             account_id=account_id,
