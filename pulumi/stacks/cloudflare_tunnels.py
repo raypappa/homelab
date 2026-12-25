@@ -467,6 +467,43 @@ TUNNEL_BUNDLES = {
             },
         },
     },
+    "leantime": {
+        "mode": "import",
+        "tunnel_name": "faerun-leantime",
+        "config_src": "local",
+        "config_key": "leantime",
+        "export_credentials": True,
+        "dns_records": [
+            {
+                "key": "lt",
+                "record_id": "c1890a37d7125d5285d1234406f34f04",
+                "resource_name": "leantime-tunnel-dns",
+                "name": "lt.fieldsofbears.com",
+            },
+        ],
+        "access_applications": {
+            "leantime": {
+                "name": "leantime",
+                "domain": "lt.fieldsofbears.com",
+                "application_id": "f1de9f73-0470-431b-a88b-7e78ceb77981",
+                "mode": "import",
+                "policies": [
+                    {
+                        "id": "dc6c17eb-c1a4-4315-be0d-7ae83c720bf5",
+                        "precedence": 1,
+                    },
+                ],
+                "settings": {
+                    "app_launcher_visible": True,
+                    "auto_redirect_to_identity": False,
+                    "enable_binding_cookie": False,
+                    "http_only_cookie_attribute": True,
+                    "options_preflight_bypass": False,
+                    "session_duration": "24h",
+                },
+            },
+        },
+    },
     "forgejo": {
         "mode": "create",
         "tunnel_name": "faerun-forgejo",
