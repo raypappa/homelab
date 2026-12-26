@@ -7,7 +7,7 @@ helmCharts:
     includeCRDs: true
     releaseName: rook-ceph
     repo: https://charts.rook.io/release
-    version: 1.21.4
+    version: v1.21.5
     valuesFile: values.yaml
 resources:
   - ./base/ceph-csi-operator-config.yaml

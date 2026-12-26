@@ -14,7 +14,7 @@ helmCharts:
     releaseName: rook-ceph-cluster
     namespace: rook-ceph
     repo: https://charts.rook.io/release
-    version: 1.21.4
+    version: v1.21.5
     valuesFile: rook-ceph-cluster-values.yaml
   - name: app-template
     includeCRDs: true
