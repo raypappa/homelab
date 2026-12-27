@@ -6,6 +6,11 @@ jobs:
   kustomize:
     name: "Kustomize"
     runs-on: ${{ vars.RUNS_ON }}
+    # Serialize runs per PR to avoid spurious failures during GitHub Actions flakiness.
+    concurrency:
+      group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref
+        }}
+      cancel-in-progress: false
     permissions:
       contents: read
       packages: read
