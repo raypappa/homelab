@@ -11,7 +11,7 @@ from stacks.pagerduty import (
     register_grafana_events_api,
     register_server_ops_service,
 )
-from stacks.route53_records import register_static_records
+from stacks.route53_records import Route53ZoneRecords
 from stacks.weasel import Weasel
 
 import pulumi
@@ -34,7 +34,10 @@ primary_hosted_zone = route53.Zone(
     ),
 )
 Weasel("weasel", primary_hosted_zone_name, primary_hosted_zone.zone_id)
-register_static_records(primary_hosted_zone.zone_id)
+Route53ZoneRecords(
+    primary_hosted_zone_name.removesuffix("."),
+    primary_hosted_zone.zone_id,
+)
 ha = HomeAssistant("home_assistant", primary_hosted_zone_name)
 cert_creds = CertManagerAwsCreds(
     "cert-manager-aws-creds",
