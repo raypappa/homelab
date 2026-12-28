@@ -1045,25 +1045,7 @@ TUNNEL_BUNDLES = {
 # Access applications that are not currently attached to an imported tunnel
 # bundle remain explicit here. Cleanup PRs temporarily import them here before
 # removing their entries so Pulumi can safely delete the live apps.
-ACCESS_ONLY_APPLICATIONS = {
-    "wings": {
-        "name": "wings",
-        "domain": "wings.game.fieldsofbears.com",
-        "application_id": "3f5926be-c4b1-483d-9720-d41dbd922ba0",
-        "mode": "import",
-        "policies": [
-            {"id": "dc6c17eb-c1a4-4315-be0d-7ae83c720bf5", "precedence": 1},
-        ],
-        "settings": {
-            "app_launcher_visible": True,
-            "auto_redirect_to_identity": False,
-            "enable_binding_cookie": False,
-            "http_only_cookie_attribute": True,
-            "options_preflight_bypass": False,
-            "session_duration": "24h",
-        },
-    },
-}
+ACCESS_ONLY_APPLICATIONS = {}
 
 
 def validate_tunnel_config(tunnel_name: str, config: dict) -> None:

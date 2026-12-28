@@ -163,9 +163,9 @@ class CloudflareTunnelConfigTests(unittest.TestCase):
             )
         )
 
-    def test_mimir_access_application_is_removed_but_wings_remains(self):
+    def test_mimir_and_wings_access_applications_are_removed(self):
         self.assertNotIn("mimir", ACCESS_ONLY_APPLICATIONS)
-        self.assertIn("wings", ACCESS_ONLY_APPLICATIONS)
+        self.assertNotIn("wings", ACCESS_ONLY_APPLICATIONS)
         self.assertNotIn("mimir", TUNNEL_BUNDLES)
         self.assertNotIn("wings", TUNNEL_BUNDLES)
         self.assertFalse(
