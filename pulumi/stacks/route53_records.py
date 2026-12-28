@@ -23,6 +23,14 @@ class Route53ZoneRecords(pulumi.ComponentResource):
     ) -> None:
         super().__init__("faerun:route53:HostedZoneRecords", name, {}, opts)
 
+        self.register_apex_address_records(hosted_zone_id)
+        self.register_email_records(hosted_zone_id)
+        self.register_host_address_records(hosted_zone_id)
+        self.register_sloth_alias_records(hosted_zone_id)
+
+        self.register_outputs({})
+
+    def register_apex_address_records(self, hosted_zone_id: pulumi.Input[str]) -> None:
         route53.Record(
             "apex-a",
             zone_id=hosted_zone_id,
@@ -35,6 +43,8 @@ class Route53ZoneRecords(pulumi.ComponentResource):
                 import_=f"{ZONE_ID}_stoneydavis.com_A",
             ),
         )
+
+    def register_email_records(self, hosted_zone_id: pulumi.Input[str]) -> None:
         route53.Record(
             "apex-mx",
             zone_id=hosted_zone_id,
@@ -47,6 +57,8 @@ class Route53ZoneRecords(pulumi.ComponentResource):
                 import_=f"{ZONE_ID}_stoneydavis.com_MX",
             ),
         )
+        # Route 53 treats all TXT values at this name as one record set. It
+        # contains SPF plus Tuta verification values, so keep it intact.
         route53.Record(
             "apex-txt",
             zone_id=hosted_zone_id,
@@ -99,6 +111,8 @@ class Route53ZoneRecords(pulumi.ComponentResource):
                 import_=f"{ZONE_ID}_s2._domainkey.stoneydavis.com_CNAME",
             ),
         )
+
+    def register_host_address_records(self, hosted_zone_id: pulumi.Input[str]) -> None:
         route53.Record(
             "charon-a",
             zone_id=hosted_zone_id,
@@ -183,6 +197,8 @@ class Route53ZoneRecords(pulumi.ComponentResource):
                 import_=f"{ZONE_ID}_sloth.stoneydavis.com_A",
             ),
         )
+
+    def register_sloth_alias_records(self, hosted_zone_id: pulumi.Input[str]) -> None:
         route53.Record(
             "gitpod-sloth-cname",
             zone_id=hosted_zone_id,
@@ -195,5 +211,3 @@ class Route53ZoneRecords(pulumi.ComponentResource):
                 import_=f"{ZONE_ID}_gitpod.sloth.stoneydavis.com_CNAME",
             ),
         )
-
-        self.register_outputs({})
