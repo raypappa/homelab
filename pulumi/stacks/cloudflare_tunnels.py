@@ -1046,23 +1046,6 @@ TUNNEL_BUNDLES = {
 # bundle remain explicit here. Cleanup PRs temporarily import them here before
 # removing their entries so Pulumi can safely delete the live apps.
 ACCESS_ONLY_APPLICATIONS = {
-    "mimir": {
-        "name": "mimir",
-        "domain": "mimir.fieldsofbears.com",
-        "application_id": "67f48312-462f-4fca-b376-5faff7b3bb60",
-        "mode": "import",
-        "policies": [
-            {"id": "dc6c17eb-c1a4-4315-be0d-7ae83c720bf5", "precedence": 1},
-        ],
-        "settings": {
-            "app_launcher_visible": True,
-            "auto_redirect_to_identity": False,
-            "enable_binding_cookie": False,
-            "http_only_cookie_attribute": False,
-            "options_preflight_bypass": False,
-            "session_duration": "24h",
-        },
-    },
     "wings": {
         "name": "wings",
         "domain": "wings.game.fieldsofbears.com",
