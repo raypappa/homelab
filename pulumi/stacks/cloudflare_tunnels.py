@@ -708,10 +708,10 @@ TUNNEL_BUNDLES = {
                 "policies": [
                     {
                         "id": "dc6c17eb-c1a4-4315-be0d-7ae83c720bf5",
-                        "precedence": 2,
+                        "precedence": 1,
                     },
                 ],
-                "service_token": True,
+                "endpoint_checker": True,
                 "settings": {
                     "app_launcher_visible": True,
                     "auto_redirect_to_identity": False,
@@ -1174,6 +1174,27 @@ def access_application_policies(
     return [{"id": policy_id, "precedence": access_config.get("policy_precedence", 1)}]
 
 
+def endpoint_checker_access_policies(
+    existing_policies: list[dict], service_token_id: pulumi.Input[str]
+) -> list[dict]:
+    """Prepend one shared checker Service Auth policy before identity policies."""
+    shifted_policies = []
+    for index, existing_policy in enumerate(existing_policies, start=1):
+        policy = dict(existing_policy)
+        policy["precedence"] = int(policy.get("precedence", index)) + 1
+        shifted_policies.append(policy)
+
+    return [
+        {
+            "name": "Homelab endpoint checker service auth",
+            "decision": "non_identity",
+            "includes": [{"service_token": {"token_id": service_token_id}}],
+            "precedence": 1,
+        },
+        *shifted_policies,
+    ]
+
+
 def dns_record_import_id(zone_id: str, dns_record: dict) -> str | None:
     """Return the Cloudflare import ID when a DNS record already exists."""
     record_id = dns_record.get("record_id")
@@ -1399,7 +1420,7 @@ class CloudflareTunnels(pulumi.ComponentResource):
         self.tunnels: dict[str, CloudFlareTunnel] = {}
         self.access_applications: dict[str, cloudflare.ZeroTrustAccessApplication] = {}
         self.dns_records: dict[str, cloudflare.DnsRecord] = {}
-        self.access_service_token_items: dict[str, onepassword.Item] = {}
+        self.endpoint_checker_credentials_item: onepassword.Item | None = None
 
         for tunnel_name, tunnel_config in TUNNEL_BUNDLES.items():
             _, imported_tunnel_id = tunnel_identifiers(
@@ -1452,6 +1473,25 @@ class CloudflareTunnels(pulumi.ComponentResource):
         policies = cloudflare.get_zero_trust_access_policies_output(
             account_id=account_id,
         )
+        endpoint_checker_enabled = any(
+            access_config.get("endpoint_checker", False)
+            for tunnel_config in TUNNEL_BUNDLES.values()
+            for access_config in tunnel_config.get("access_applications", {}).values()
+        ) or any(
+            access_config.get("endpoint_checker", False)
+            for access_config in ACCESS_ONLY_APPLICATIONS.values()
+        )
+        endpoint_checker_token = None
+        if endpoint_checker_enabled:
+            endpoint_checker_token = cloudflare.ZeroTrustAccessServiceToken(
+                "homelab-endpoint-checker-service-token",
+                account_id=account_id,
+                name="homelab-endpoint-checker",
+                duration="8760h",
+                tags={"purpose": "homelab-endpoint-checks"},
+                opts=pulumi.ResourceOptions(parent=self, protect=True),
+            )
+        endpoint_checker_applications = []
 
         def register_access_application(
             application_name: str, access_config: dict
@@ -1477,25 +1517,29 @@ class CloudflareTunnels(pulumi.ComponentResource):
                     import_=import_id,
                 )
             app_policies = access_application_policies(access_config, policies)
-            service_token = None
-            if access_config.get("service_token"):
-                service_token = cloudflare.ZeroTrustAccessServiceToken(
-                    f"{application_name}-endpoint-check-service-token",
-                    account_id=account_id,
-                    name=f"{application_name}-endpoint-check",
-                    duration="8760h",
-                    tags={"purpose": f"{application_name}-endpoint-checks"},
-                    opts=pulumi.ResourceOptions(parent=self, protect=True),
-                )
-                app_policies = [
-                    *app_policies,
-                    {
-                        "name": f"{application_name} endpoint checker service auth",
-                        "decision": "non_identity",
-                        "includes": [{"service_token": {"token_id": service_token.id}}],
-                        "precedence": 1,
-                    },
-                ]
+            if access_config.get("endpoint_checker", False):
+                if endpoint_checker_token is None:
+                    raise ValueError(
+                        f"Access application {application_name!r} enables endpoint checks "
+                        "but the shared service token was not created"
+                    )
+                if isinstance(app_policies, pulumi.Output):
+                    app_policies = app_policies.apply(
+                        lambda existing: endpoint_checker_access_policies(
+                            existing, endpoint_checker_token.id
+                        )
+                    )
+                else:
+                    app_policies = endpoint_checker_access_policies(
+                        app_policies, endpoint_checker_token.id
+                    )
+                endpoint_checker_applications.append(application_name)
+                app_settings = {
+                    **access_config.get("settings", {}),
+                    "service_auth401_redirect": True,
+                }
+            else:
+                app_settings = access_config.get("settings", {})
             application = cloudflare.ZeroTrustAccessApplication(
                 f"{application_name}-access-application",
                 account_id=account_id,
@@ -1509,26 +1553,10 @@ class CloudflareTunnels(pulumi.ComponentResource):
                     }
                 ],
                 policies=app_policies,
-                **access_config.get("settings", {}),
+                **app_settings,
                 opts=access_opts,
             )
             self.access_applications[application_name] = application
-            if service_token is not None:
-                credentials_item = onepassword.Item(
-                    f"{application_name}-access-endpoint-check-credentials",
-                    **access_service_token_credentials_item_args(
-                        title=f"{application_name}-access-endpoint-check",
-                        vault=onepassword.get_vault_output(name="Homelab").uuid,
-                        client_id=pulumi.Output.secret(service_token.client_id),
-                        client_secret=pulumi.Output.secret(service_token.client_secret),
-                    ),
-                    opts=pulumi.ResourceOptions(
-                        parent=self,
-                        protect=True,
-                        depends_on=[application],
-                    ),
-                )
-                self.access_service_token_items[application_name] = credentials_item
 
         for tunnel_config in TUNNEL_BUNDLES.values():
             for application_name, access_config in tunnel_config.get(
@@ -1538,6 +1566,27 @@ class CloudflareTunnels(pulumi.ComponentResource):
 
         for application_name, access_config in ACCESS_ONLY_APPLICATIONS.items():
             register_access_application(application_name, access_config)
+
+        if endpoint_checker_token is not None:
+            self.endpoint_checker_credentials_item = onepassword.Item(
+                "homelab-endpoint-checker-access-credentials",
+                **access_service_token_credentials_item_args(
+                    title="homelab-endpoint-checker",
+                    vault=onepassword.get_vault_output(name="Homelab").uuid,
+                    client_id=pulumi.Output.secret(endpoint_checker_token.client_id),
+                    client_secret=pulumi.Output.secret(
+                        endpoint_checker_token.client_secret
+                    ),
+                ),
+                opts=pulumi.ResourceOptions(
+                    parent=self,
+                    protect=True,
+                    depends_on=[
+                        self.access_applications[name]
+                        for name in endpoint_checker_applications
+                    ],
+                ),
+            )
 
         self.register_outputs(
             {
@@ -1552,10 +1601,11 @@ class CloudflareTunnels(pulumi.ComponentResource):
                     tunnel_name: application.id
                     for tunnel_name, application in self.access_applications.items()
                 },
-                "access_service_token_items": {
-                    application_name: item.uuid
-                    for application_name, item in self.access_service_token_items.items()
-                },
+                "endpoint_checker_credentials_item_uuid": (
+                    self.endpoint_checker_credentials_item.uuid
+                    if self.endpoint_checker_credentials_item is not None
+                    else None
+                ),
                 "dns_records": {
                     record_name: record.id
                     for record_name, record in self.dns_records.items()
@@ -1572,9 +1622,10 @@ class CloudflareTunnels(pulumi.ComponentResource):
                 )
         for tunnel_name, application in self.access_applications.items():
             pulumi.export(f"{tunnel_name}_access_application_id", application.id)
-        for application_name, item in self.access_service_token_items.items():
+        if self.endpoint_checker_credentials_item is not None:
             pulumi.export(
-                f"{application_name}_access_service_token_item_uuid", item.uuid
+                "endpoint_checker_access_credentials_item_uuid",
+                self.endpoint_checker_credentials_item.uuid,
             )
         for record_name, record in self.dns_records.items():
             tunnel_name, separator, dns_key = record_name.partition(":")

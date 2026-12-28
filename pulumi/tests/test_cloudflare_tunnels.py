@@ -8,6 +8,7 @@ from stacks.cloudflare_tunnels import (
     TUNNEL_BUNDLES,
     access_service_token_credentials_item_args,
     access_application_policies,
+    endpoint_checker_access_policies,
     access_application_import_id,
     access_policy_id_by_name,
     dns_record_import_id,
@@ -22,19 +23,42 @@ from stacks.cloudflare_tunnels import (
 
 
 class CloudflareTunnelConfigTests(unittest.TestCase):
-    def test_radarr_access_app_has_a_dedicated_service_token_policy(self):
+    def test_radarr_access_app_opts_into_shared_endpoint_checker_policy(self):
         radarr = TUNNEL_BUNDLES["radarr"]["access_applications"]["radarr"]
 
-        self.assertTrue(radarr["service_token"])
+        self.assertTrue(radarr["endpoint_checker"])
         self.assertEqual(
             radarr["policies"],
-            [{"id": "dc6c17eb-c1a4-4315-be0d-7ae83c720bf5", "precedence": 2}],
+            [{"id": "dc6c17eb-c1a4-4315-be0d-7ae83c720bf5", "precedence": 1}],
         )
         self.assertTrue(radarr["settings"]["service_auth401_redirect"])
 
+    def test_shared_endpoint_checker_policy_precedes_and_preserves_app_policies(self):
+        existing = [
+            {"id": "identity-policy", "precedence": 1},
+            {"id": "fallback-policy", "precedence": 4},
+        ]
+
+        policies = endpoint_checker_access_policies(existing, "shared-token-id")
+
+        self.assertEqual(
+            policies,
+            [
+                {
+                    "name": "Homelab endpoint checker service auth",
+                    "decision": "non_identity",
+                    "includes": [{"service_token": {"token_id": "shared-token-id"}}],
+                    "precedence": 1,
+                },
+                {"id": "identity-policy", "precedence": 2},
+                {"id": "fallback-policy", "precedence": 5},
+            ],
+        )
+        self.assertEqual(existing[0]["precedence"], 1)
+
     def test_access_service_token_credentials_are_concealed_in_secure_note(self):
         item_args = access_service_token_credentials_item_args(
-            title="radarr-access-endpoint-check",
+            title="homelab-endpoint-checker",
             vault="vault-uuid",
             client_id="client-id",
             client_secret="client-secret",

@@ -99,13 +99,23 @@ the token without explicit approval.
 
 ## Radarr endpoint-check credentials
 
-The Radarr Access application keeps its existing AWS identity policy and adds a
-Radarr-only Service Auth policy for the `radarr-endpoint-check` service token.
-The token is set to expire after one year and is protected from accidental
-deletion. Pulumi stores its client ID and secret as concealed fields in the
-`radarr-access-endpoint-check` Secure Note in the `Homelab` vault; only the
-non-secret Secure Note UUID is exported as
-`radarr_access_service_token_item_uuid`.
+Pulumi manages one account-level Cloudflare Access service token named
+`homelab-endpoint-checker` for endpoint checks. It is set to expire after one
+year and is protected from accidental deletion. Its client ID and secret are
+stored once as concealed fields in the protected
+`homelab-endpoint-checker` Secure Note in the `Homelab` vault. Only the
+non-secret item UUID is exported as
+`endpoint_checker_access_credentials_item_uuid`.
+
+Cloudflare service tokens are account credentials; they are not independently
+scoped to one Access application. App access is granted by each app's own
+Service Auth policy. The Radarr Access app opts in with `endpoint_checker: true`
+and retains its existing AWS identity policy. The Pulumi helper puts the shared
+Service Auth policy first, then shifts the app's existing policy precedence while
+preserving their order. To let the same checker token reach another Access app,
+opt that app in with the same flag; this reuses the same token and Secure Note
+while only authorizing it for explicitly opted-in apps. Do not create a token per
+application or use an account API token for endpoint checks.
 
 The generic checker in `scripts/check_endpoints.py` accepts named HTTPS endpoints
 and a list of labels that require Cloudflare Access authentication. For Radarr,
@@ -127,11 +137,11 @@ deliver those two values from 1Password to the Hermes container, for example:
 ```toml
 [secret.radarr-access-client-id]
 provider = "onepassword"
-source = "op://Homelab/radarr-access-endpoint-check/client_id"
+source = "op://Homelab/homelab-endpoint-checker/client_id"
 
 [secret.radarr-access-client-secret]
 provider = "onepassword"
-source = "op://Homelab/radarr-access-endpoint-check/client_secret"
+source = "op://Homelab/homelab-endpoint-checker/client_secret"
 
 [hermes]
 secrets = ["radarr-access-client-id", "radarr-access-client-secret"]
