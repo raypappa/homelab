@@ -163,6 +163,17 @@ checker from the Hermes environment and verify both endpoint results.
 
 The Pulumi project also manages AWS resources for Home Assistant, Route 53, and cert-manager credentials. Cloudflare and AWS resources share the existing Pulumi project and stack; previews therefore require both providers' credentials.
 
+### Route 53 record inventory
+
+`stacks/route53_records.py` imports the static records observed in the public
+`stoneydavis.com` hosted zone. The `weasel` A/AAAA records are declared in
+`stacks/weasel.py`; the A record was already imported and the AAAA record now
+uses its existing Route 53 identity as well. The puma A and wildcard CNAME are
+intentionally excluded because puma is dynamically managed. Transient
+`_acme-challenge` TXT records are also excluded, as are the apex NS/SOA records
+that Route 53 creates for the hosted zone. Review a fresh inventory and the
+complete Pulumi preview before applying any future DNS changes.
+
 ## PagerDuty
 
 `stacks/pagerduty.py` imports the existing `Server Ops` service (`PE8OXUM`) and protects it from accidental deletion. It creates a new `Grafana Events API` v2 integration and a protected 1Password Login item whose URL is `https://events.pagerduty.com/v2/enqueue` and whose concealed `password` field contains that integration's generated key. The key is passed as a Pulumi secret and is not exported. The prior API Credential item and integration are not changed or deleted.

@@ -29,4 +29,7 @@ class Weasel(pulumi.ComponentResource):
             type=route53.RecordType.AAAA,
             ttl=86400,
             records=[pulumi.Config().require_object("weasel")["primary_ipv6"]],
+            opts=pulumi.ResourceOptions(
+                import_="Z07993151Z48PIABM0XKH_weasel.stoneydavis.com_AAAA"
+            ),
         )
