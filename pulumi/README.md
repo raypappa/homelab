@@ -165,8 +165,9 @@ The Pulumi project also manages AWS resources for Home Assistant, Route 53, and 
 
 ### Route 53 record inventory
 
-`stacks/route53_records.py` imports the static records observed in the public
-`stoneydavis.com` hosted zone. The `weasel` A/AAAA records are declared in
+`stacks/route53_records.py` defines a `Route53ZoneRecords` component named
+`stoneydavis.com`; its child resources are the static records observed in the
+public hosted zone, grouped under that domain in Pulumi. The `weasel` A/AAAA records are declared in
 `stacks/weasel.py`; the A record was already imported and the AAAA record now
 uses its existing Route 53 identity as well. The puma A and wildcard CNAME are
 intentionally excluded because puma is dynamically managed. Transient
