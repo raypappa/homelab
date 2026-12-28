@@ -107,13 +107,22 @@ deletion. Pulumi stores its client ID and secret as concealed fields in the
 non-secret Secure Note UUID is exported as
 `radarr_access_service_token_item_uuid`.
 
-The checker in `scripts/check_radarr_endpoints.py` uses
-`CF_ACCESS_CLIENT_ID` and `CF_ACCESS_CLIENT_SECRET` from its runtime environment
-for the public `radarr.fieldsofbears.com` endpoint only. It checks
-`radarr.internal.stoneydavis.com` without Access headers and uses a certificate-
-verifying TLS context for both endpoints. The live Hermes Manager configuration
-must deliver those two values from 1Password to the Hermes container, for
-example:
+The generic checker in `scripts/check_endpoints.py` accepts named HTTPS endpoints
+and a list of labels that require Cloudflare Access authentication. For Radarr,
+the public endpoint is selected for Access headers while the internal endpoint is
+checked without them. It verifies TLS, does not follow redirects (so credentials
+cannot be forwarded to another origin), and prints no credential values. Example:
+
+```sh
+python scripts/check_endpoints.py \
+  --endpoint public=https://radarr.fieldsofbears.com \
+  --access-endpoint public \
+  --endpoint internal=https://radarr.internal.stoneydavis.com
+```
+
+The script reads `CF_ACCESS_CLIENT_ID` and `CF_ACCESS_CLIENT_SECRET` from its
+runtime environment by default. The live Hermes Manager configuration must
+deliver those two values from 1Password to the Hermes container, for example:
 
 ```toml
 [secret.radarr-access-client-id]
