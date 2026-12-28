@@ -5,6 +5,6 @@
   "serverSideApply": false,
   "ignoreDifferences": [],
   "group": "system",
-  "dependencies": ["cert-manager", "sasha-rbac"],
+  "dependencies": ["cert-manager", "sasha-rbac", "onepassword"],
   "wave": "4"
 }
