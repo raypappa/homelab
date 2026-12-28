@@ -6,6 +6,7 @@ from stacks.cloudflare_tunnels import (
     ACCESS_ONLY_APPLICATIONS,
     FORGEJO_TUNNEL_CONFIG,
     TUNNEL_BUNDLES,
+    access_service_token_credentials_item_args,
     access_application_policies,
     access_application_import_id,
     access_policy_id_by_name,
@@ -21,6 +22,43 @@ from stacks.cloudflare_tunnels import (
 
 
 class CloudflareTunnelConfigTests(unittest.TestCase):
+    def test_radarr_access_app_has_a_dedicated_service_token_policy(self):
+        radarr = TUNNEL_BUNDLES["radarr"]["access_applications"]["radarr"]
+
+        self.assertTrue(radarr["service_token"])
+        self.assertEqual(
+            radarr["policies"],
+            [{"id": "dc6c17eb-c1a4-4315-be0d-7ae83c720bf5", "precedence": 2}],
+        )
+        self.assertTrue(radarr["settings"]["service_auth401_redirect"])
+
+    def test_access_service_token_credentials_are_concealed_in_secure_note(self):
+        item_args = access_service_token_credentials_item_args(
+            title="radarr-access-endpoint-check",
+            vault="vault-uuid",
+            client_id="client-id",
+            client_secret="client-secret",
+        )
+
+        self.assertEqual(item_args["category"], "secure_note")
+        self.assertEqual(item_args["vault"], "vault-uuid")
+        fields = item_args["sections"][0]["fields"]
+        self.assertEqual(
+            fields,
+            [
+                {
+                    "label": "client_id",
+                    "type": "CONCEALED",
+                    "value": "client-id",
+                },
+                {
+                    "label": "client_secret",
+                    "type": "CONCEALED",
+                    "value": "client-secret",
+                },
+            ],
+        )
+
     def test_tunnel_identifiers_use_tunnel_specific_config(self):
         config = {
             "accountId": "account-id",

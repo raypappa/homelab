@@ -708,15 +708,17 @@ TUNNEL_BUNDLES = {
                 "policies": [
                     {
                         "id": "dc6c17eb-c1a4-4315-be0d-7ae83c720bf5",
-                        "precedence": 1,
+                        "precedence": 2,
                     },
                 ],
+                "service_token": True,
                 "settings": {
                     "app_launcher_visible": True,
                     "auto_redirect_to_identity": False,
                     "enable_binding_cookie": False,
                     "http_only_cookie_attribute": False,
                     "options_preflight_bypass": False,
+                    "service_auth401_redirect": True,
                     "session_duration": "24h",
                 },
             },
@@ -1235,6 +1237,37 @@ def tunnel_credentials_item_args(
     }
 
 
+def access_service_token_credentials_item_args(
+    title: str,
+    vault: pulumi.Input[str],
+    client_id: pulumi.Input[str],
+    client_secret: pulumi.Input[str],
+) -> dict:
+    """Build a Secure Note for a Cloudflare Access service-token pair."""
+    return {
+        "category": "secure_note",
+        "title": title,
+        "vault": vault,
+        "sections": [
+            {
+                "label": "Cloudflare Access",
+                "fields": [
+                    {
+                        "label": "client_id",
+                        "type": "CONCEALED",
+                        "value": client_id,
+                    },
+                    {
+                        "label": "client_secret",
+                        "type": "CONCEALED",
+                        "value": client_secret,
+                    },
+                ],
+            }
+        ],
+    }
+
+
 class CloudFlareTunnel(pulumi.ComponentResource):
     """Import or create a tunnel, optional remote config, and credentials note."""
 
@@ -1366,6 +1399,7 @@ class CloudflareTunnels(pulumi.ComponentResource):
         self.tunnels: dict[str, CloudFlareTunnel] = {}
         self.access_applications: dict[str, cloudflare.ZeroTrustAccessApplication] = {}
         self.dns_records: dict[str, cloudflare.DnsRecord] = {}
+        self.access_service_token_items: dict[str, onepassword.Item] = {}
 
         for tunnel_name, tunnel_config in TUNNEL_BUNDLES.items():
             _, imported_tunnel_id = tunnel_identifiers(
@@ -1442,6 +1476,26 @@ class CloudflareTunnels(pulumi.ComponentResource):
                     ],
                     import_=import_id,
                 )
+            app_policies = access_application_policies(access_config, policies)
+            service_token = None
+            if access_config.get("service_token"):
+                service_token = cloudflare.ZeroTrustAccessServiceToken(
+                    f"{application_name}-endpoint-check-service-token",
+                    account_id=account_id,
+                    name=f"{application_name}-endpoint-check",
+                    duration="8760h",
+                    tags={"purpose": f"{application_name}-endpoint-checks"},
+                    opts=pulumi.ResourceOptions(parent=self, protect=True),
+                )
+                app_policies = [
+                    *app_policies,
+                    {
+                        "name": f"{application_name} endpoint checker service auth",
+                        "decision": "non_identity",
+                        "includes": [{"service_token": {"token_id": service_token.id}}],
+                        "precedence": 1,
+                    },
+                ]
             application = cloudflare.ZeroTrustAccessApplication(
                 f"{application_name}-access-application",
                 account_id=account_id,
@@ -1454,11 +1508,27 @@ class CloudflareTunnels(pulumi.ComponentResource):
                         "uri": access_config["domain"],
                     }
                 ],
-                policies=access_application_policies(access_config, policies),
+                policies=app_policies,
                 **access_config.get("settings", {}),
                 opts=access_opts,
             )
             self.access_applications[application_name] = application
+            if service_token is not None:
+                credentials_item = onepassword.Item(
+                    f"{application_name}-access-endpoint-check-credentials",
+                    **access_service_token_credentials_item_args(
+                        title=f"{application_name}-access-endpoint-check",
+                        vault=onepassword.get_vault_output(name="Homelab").uuid,
+                        client_id=pulumi.Output.secret(service_token.client_id),
+                        client_secret=pulumi.Output.secret(service_token.client_secret),
+                    ),
+                    opts=pulumi.ResourceOptions(
+                        parent=self,
+                        protect=True,
+                        depends_on=[application],
+                    ),
+                )
+                self.access_service_token_items[application_name] = credentials_item
 
         for tunnel_config in TUNNEL_BUNDLES.values():
             for application_name, access_config in tunnel_config.get(
@@ -1482,6 +1552,10 @@ class CloudflareTunnels(pulumi.ComponentResource):
                     tunnel_name: application.id
                     for tunnel_name, application in self.access_applications.items()
                 },
+                "access_service_token_items": {
+                    application_name: item.uuid
+                    for application_name, item in self.access_service_token_items.items()
+                },
                 "dns_records": {
                     record_name: record.id
                     for record_name, record in self.dns_records.items()
@@ -1498,6 +1572,10 @@ class CloudflareTunnels(pulumi.ComponentResource):
                 )
         for tunnel_name, application in self.access_applications.items():
             pulumi.export(f"{tunnel_name}_access_application_id", application.id)
+        for application_name, item in self.access_service_token_items.items():
+            pulumi.export(
+                f"{application_name}_access_service_token_item_uuid", item.uuid
+            )
         for record_name, record in self.dns_records.items():
             tunnel_name, separator, dns_key = record_name.partition(":")
             export_name = f"{tunnel_name}_{dns_key}" if separator else tunnel_name

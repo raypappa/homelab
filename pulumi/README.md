@@ -97,6 +97,49 @@ should be treated as having credential access. Do not log, export, or copy the
 token value elsewhere. Do not apply a preview that creates, rotates, or revokes
 the token without explicit approval.
 
+## Radarr endpoint-check credentials
+
+The Radarr Access application keeps its existing AWS identity policy and adds a
+Radarr-only Service Auth policy for the `radarr-endpoint-check` service token.
+The token is set to expire after one year and is protected from accidental
+deletion. Pulumi stores its client ID and secret as concealed fields in the
+`radarr-access-endpoint-check` Secure Note in the `Homelab` vault; only the
+non-secret Secure Note UUID is exported as
+`radarr_access_service_token_item_uuid`.
+
+The checker in `scripts/check_radarr_endpoints.py` uses
+`CF_ACCESS_CLIENT_ID` and `CF_ACCESS_CLIENT_SECRET` from its runtime environment
+for the public `radarr.fieldsofbears.com` endpoint only. It checks
+`radarr.internal.stoneydavis.com` without Access headers and uses a certificate-
+verifying TLS context for both endpoints. The live Hermes Manager configuration
+must deliver those two values from 1Password to the Hermes container, for
+example:
+
+```toml
+[secret.radarr-access-client-id]
+provider = "onepassword"
+source = "op://Homelab/radarr-access-endpoint-check/client_id"
+
+[secret.radarr-access-client-secret]
+provider = "onepassword"
+source = "op://Homelab/radarr-access-endpoint-check/client_secret"
+
+[hermes]
+secrets = ["radarr-access-client-id", "radarr-access-client-secret"]
+
+[hermes.secret_delivery.radarr-access-client-id]
+form = "environment-variable"
+target = "CF_ACCESS_CLIENT_ID"
+
+[hermes.secret_delivery.radarr-access-client-secret]
+form = "environment-variable"
+target = "CF_ACCESS_CLIENT_SECRET"
+```
+
+Keep the Hermes Manager configuration on its host; do not add resolved
+credentials to this repository. After deployment and runtime injection, run the
+checker from the Hermes environment and verify both endpoint results.
+
 ## Existing AWS resources
 
 The Pulumi project also manages AWS resources for Home Assistant, Route 53, and cert-manager credentials. Cloudflare and AWS resources share the existing Pulumi project and stack; previews therefore require both providers' credentials.
