@@ -167,13 +167,15 @@ The Pulumi project also manages AWS resources for Home Assistant, Route 53, and 
 
 `stacks/route53_records.py` defines a `Route53ZoneRecords` component named
 `stoneydavis.com`; its child resources are the static records observed in the
-public hosted zone, grouped under that domain in Pulumi. The `weasel` A/AAAA records are declared in
-`stacks/weasel.py`; the A record was already imported and the AAAA record now
-uses its existing Route 53 identity as well. The puma A and wildcard CNAME are
-intentionally excluded because puma is dynamically managed. Transient
-`_acme-challenge` TXT records are also excluded, as are the apex NS/SOA records
-that Route 53 creates for the hosted zone. Review a fresh inventory and the
-complete Pulumi preview before applying any future DNS changes.
+public hosted zone, grouped under that domain in Pulumi. Its methods group the
+apex address, email, host address, and Sloth alias records by purpose. The
+`weasel` A/AAAA records are declared in `stacks/weasel.py`; the A record was
+already imported and the AAAA record now uses its existing Route 53 identity as
+well. The puma A and wildcard CNAME are intentionally excluded because puma is
+dynamically managed. Transient `_acme-challenge` TXT records are also excluded,
+as are the apex NS/SOA records that Route 53 creates for the hosted zone. Review
+a fresh inventory and the complete Pulumi preview before applying any future
+DNS changes.
 
 ## PagerDuty
 

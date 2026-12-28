@@ -51,6 +51,38 @@ class Route53RecordsTests(unittest.TestCase):
                 {"parent": self.component, "import_": expected_import_id},
             )
 
+    def test_records_are_grouped_by_purpose(self):
+        expected_groups = {
+            "register_apex_address_records": {"apex-a"},
+            "register_email_records": {
+                "apex-mx",
+                "apex-txt",
+                "dmarc-txt",
+                "dkim-s1-cname",
+                "dkim-s2-cname",
+            },
+            "register_host_address_records": {
+                "charon-a",
+                "kronus-a",
+                "mercury-a",
+                "ns1-a",
+                "orca-a",
+                "panda-a",
+                "sloth-a",
+            },
+            "register_sloth_alias_records": {"gitpod-sloth-cname"},
+        }
+
+        for method_name, expected_names in expected_groups.items():
+            with self.subTest(method=method_name):
+                with patch("stacks.route53_records.route53.Record") as record_resource:
+                    getattr(self.component, method_name)("test-zone-id")
+
+                self.assertEqual(
+                    {call.args[0] for call in record_resource.call_args_list},
+                    expected_names,
+                )
+
     def test_dynamic_and_zone_generated_records_are_not_adopted(self):
         records = {(record["name"], record["type"]) for record in self.records.values()}
         names = {name for name, _ in records}
