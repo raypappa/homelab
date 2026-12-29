@@ -37,9 +37,9 @@ The obsolete `faerun-game-server` tunnel was deleted. Its `game.fieldsofbears.co
 
 ### Required stack configuration
 
-`Pulumi.prod.yaml` imports two Pulumi ESC environments: `faerun/1password`, which must expose `1passwordToken` as a secret for the `pulumi_onepassword` provider, and `faerun/pulumi-secrets`, which holds static secret copies used by the production stack. The nonsecret Argo CD tunnel ID, AWS region, and existing `faerun:weasel` values are also declared in the file.
+`Pulumi.prod.yaml` imports two Pulumi ESC environments: `faerun/1password`, which must expose `1passwordToken` as a secret for the `pulumi_onepassword` provider, and `faerun/prod`, which holds static secret copies used by the production stack. The nonsecret Argo CD tunnel ID, AWS region, and existing `faerun:weasel` values are also declared in the file.
 
-The values under `environment.values.pulumiConfig` become Pulumi stack configuration. The `faerun/pulumi-secrets` environment contains encrypted values copied from the Cloudflare and PagerDuty items used by this stack. This avoids opening 1Password for every Pulumi environment resolution. The 1Password service-account token remains in `faerun/1password` and configures the `pulumi_onepassword` resource provider, which still calls 1Password when managing items.
+The values under `environment.values.pulumiConfig` become Pulumi stack configuration. The `faerun/prod` environment contains encrypted values copied from the Cloudflare and PagerDuty items used by this stack. This avoids opening 1Password for every Pulumi environment resolution. The 1Password service-account token remains in `faerun/1password` and configures the `pulumi_onepassword` resource provider, which still calls 1Password when managing items.
 
 The 1Password vault UUID is a nonsecret constant in `stacks/onepassword_vaults.py`. Pulumi uses it directly rather than making repeated `getVault` API lookups. Add any additional vaults to that map before using them in tunnel credentials.
 
@@ -48,12 +48,12 @@ The 1Password vault UUID is a nonsecret constant in `stacks/onepassword_vaults.p
 Create the named environment once, then run the synchronization script locally when bootstrapping it or after rotating a source item:
 
 ```shell
-pulumi env init crdavis/faerun/pulumi-secrets
+pulumi env init crdavis/faerun/prod
 cd pulumi
 uv run python scripts/cache_1password_secrets.py \
-  --environment crdavis/faerun/pulumi-secrets --dry-run
+  --environment crdavis/faerun/prod --dry-run
 uv run python scripts/cache_1password_secrets.py \
-  --environment crdavis/faerun/pulumi-secrets
+  --environment crdavis/faerun/prod
 ```
 
 The script reads only the six fields referenced by the production stack. It passes each value from `op read --no-newline` to `pulumi env set --secret --string --file -` over stdin; values are not placed in command arguments, written to files, or printed. It requires an authenticated 1Password CLI and Pulumi CLI. Do not run it as part of CI or a Pulumi deployment: the static ESC copy is refreshed explicitly when the 1Password source changes.

@@ -16,7 +16,7 @@ class CacheOnePasswordSecretsTests(unittest.TestCase):
         output = io.StringIO()
 
         sync_secrets(
-            "crdavis/faerun/pulumi-secrets",
+            "crdavis/faerun/prod",
             dry_run=True,
             runner=runner,
             output=output,
@@ -41,7 +41,7 @@ class CacheOnePasswordSecretsTests(unittest.TestCase):
         output = io.StringIO()
 
         sync_secrets(
-            "crdavis/faerun/pulumi-secrets",
+            "crdavis/faerun/prod",
             runner=runner,
             output=output,
         )
@@ -75,7 +75,7 @@ class CacheOnePasswordSecretsTests(unittest.TestCase):
         )
 
         with self.assertRaisesRegex(SyncError, "output was suppressed"):
-            sync_secrets("crdavis/faerun/pulumi-secrets", runner=runner)
+            sync_secrets("crdavis/faerun/prod", runner=runner)
 
         self.assertEqual(runner.call_count, 2)
         self.assertNotIn("sensitive-output", str(runner.call_args_list))
