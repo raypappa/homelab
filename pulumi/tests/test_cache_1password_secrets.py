@@ -1,4 +1,5 @@
 import io
+import os
 import subprocess
 import unittest
 from unittest import mock
@@ -6,11 +7,47 @@ from unittest import mock
 from scripts.cache_1password_secrets import (
     SECRET_REFERENCES,
     SyncError,
+    main,
     sync_secrets,
 )
 
 
 class CacheOnePasswordSecretsTests(unittest.TestCase):
+    def test_cli_option_overrides_op_cli_path_environment_variable(self):
+        with (
+            mock.patch.dict(os.environ, {"OP_CLI_PATH": "/env/op"}),
+            mock.patch("scripts.cache_1password_secrets.sync_secrets") as sync,
+        ):
+            result = main(
+                [
+                    "--environment",
+                    "crdavis/faerun/prod",
+                    "--op-binary",
+                    "/custom/op",
+                ]
+            )
+
+        self.assertEqual(result, 0)
+        sync.assert_called_once_with(
+            "crdavis/faerun/prod",
+            op_binary="/custom/op",
+            dry_run=False,
+        )
+
+    def test_op_cli_path_environment_variable_is_used_by_default(self):
+        with (
+            mock.patch.dict(os.environ, {"OP_CLI_PATH": "/env/op"}),
+            mock.patch("scripts.cache_1password_secrets.sync_secrets") as sync,
+        ):
+            result = main(["--environment", "crdavis/faerun/prod"])
+
+        self.assertEqual(result, 0)
+        sync.assert_called_once_with(
+            "crdavis/faerun/prod",
+            op_binary="/env/op",
+            dry_run=False,
+        )
+
     def test_dry_run_lists_keys_without_running_commands(self):
         runner = mock.Mock()
         output = io.StringIO()
@@ -42,11 +79,16 @@ class CacheOnePasswordSecretsTests(unittest.TestCase):
 
         sync_secrets(
             "crdavis/faerun/prod",
+            op_binary="/opt/1password/op",
             runner=runner,
             output=output,
         )
 
         calls = runner.call_args_list
+        read_calls = calls[: len(SECRET_REFERENCES)]
+        self.assertTrue(
+            all(call.args[0][0] == "/opt/1password/op" for call in read_calls)
+        )
         write_calls = calls[len(SECRET_REFERENCES) :]
         for call in write_calls:
             command = call.args[0]
