@@ -64,6 +64,17 @@
       enabled: false,
     },
     {
+      description: 'Use custom managers for digest-pinned Helm value images',
+      matchManagers: ['helm-values'],
+      matchPackageNames: [
+        'ghcr.io/open-webui/pipelines',
+        'ghcr.io/hotio/whisparr',
+        'mariadb',
+        'leantime/leantime',
+      ],
+      enabled: false,
+    },
+    {
       matchManagers: ['github-actions'],
       automerge: true,
       automergeType: 'pr',

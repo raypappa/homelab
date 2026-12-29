@@ -37,6 +37,17 @@
       "autoReplaceStringTemplate": "{{{annotation}}}\\n{{{indent}}}tag: {{{newValue}}}\\n{{{indent}}}digest: {{{newDigest}}}"
     },
     {
+      "description": "Update Docker images with inline digests in Helm tags",
+      "customType": "regex",
+      "managerFilePatterns": [
+        "/(^|/)kubernetes/.+\\.ya?ml$/"
+      ],
+      "matchStrings": [
+        "(?<annotation>[ \\t]*# renovate: datasource=(?<datasource>\\S+) depName=(?<depName>\\S+) versioning=(?<versioning>\\S+) digestInTag=true)\\n(?<indent>[ \\t]*)tag: (?<currentValue>[^@\\s]+)@(?<currentDigest>sha256:[a-f0-9]+)"
+      ],
+      "autoReplaceStringTemplate": "{{{annotation}}}\\n{{{indent}}}tag: {{{currentValue}}}@{{{newDigest}}}"
+    },
+    {
       "customType": "regex",
       "description": "Process custom dependencies",
       "fileMatch": [

@@ -22,6 +22,9 @@ helmCharts:
     releaseName: ollama-lan-proxy
     namespace: ollama
     valuesFile: lan-proxy-values.yaml
+images:
+  - name: busybox
+    newTag: 1.38.0
 configMapGenerator:
   - name: ollama-lan-proxy-config
     files:
