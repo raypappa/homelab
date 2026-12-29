@@ -16,9 +16,8 @@ controllers:
       main:
         image:
           repository: ghcr.io/hotio/whisparr
-          # renovate: datasource=docker depName=ghcr.io/hotio/whisparr versioning=docker digestField=digest
-          tag: v2-2.3.0-release.455
-          digest: sha256:cdd8473f1d101eac95a7b93d307be32026b8c899b7dcd8c71cd57b0b16ce7b61
+          # renovate: datasource=docker depName=ghcr.io/hotio/whisparr versioning=docker digestInTag=true
+          tag: v2-2.3.0-release.455@sha256:cdd8473f1d101eac95a7b93d307be32026b8c899b7dcd8c71cd57b0b16ce7b61
           pullPolicy: IfNotPresent
         env:
           WHISPARR__INSTANCE_NAME: Whisparr

@@ -13,9 +13,8 @@ controllers:
         nameOverride: "leantime-db"
         image:
           repository: mariadb
-          # renovate: datasource=docker depName=mariadb versioning=docker digestField=digest
-          tag: 13.1.2
-          digest: sha256:396c449ce655b679f6abca2ecbcf7c2dfe1df233b3f22d83f2db17d5fcd1006c
+          # renovate: datasource=docker depName=mariadb versioning=docker digestInTag=true
+          tag: 13.1.2@sha256:396c449ce655b679f6abca2ecbcf7c2dfe1df233b3f22d83f2db17d5fcd1006c
           pullPolicy: IfNotPresent
         env:
           MARIADB_ROOT_PASSWORD:
@@ -65,9 +64,8 @@ controllers:
               periodSeconds: 5
         image:
           repository: leantime/leantime
-          # renovate: datasource=docker depName=leantime/leantime versioning=docker digestField=digest
-          tag: 3.19.1
-          digest: sha256:c68d2bbaf41a0dd53eca9cb66019b89b72ad91b26c5a71706bcc24bb0f69633d
+          # renovate: datasource=docker depName=leantime/leantime versioning=docker digestInTag=true
+          tag: 3.19.1@sha256:c68d2bbaf41a0dd53eca9cb66019b89b72ad91b26c5a71706bcc24bb0f69633d
           pullPolicy: IfNotPresent
         env:
           # Lots of this is pulled wholesale from
