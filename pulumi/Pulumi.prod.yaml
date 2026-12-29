@@ -2,7 +2,7 @@
 environment:
   imports:
     - faerun/1password
-    - faerun/pulumi-secrets
+    - faerun/prod
   values:
     pulumiConfig:
       "cloudflare:apiToken": ${cloudflare_api_token}
