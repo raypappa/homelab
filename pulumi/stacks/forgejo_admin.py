@@ -3,6 +3,8 @@
 import pulumi
 import pulumi_onepassword as onepassword
 
+from stacks.onepassword_vaults import vault_id
+
 
 def forgejo_admin_item_args(vault: pulumi.Input[str]) -> dict:
     """Build a Login item using 1Password's password generator."""
@@ -25,7 +27,7 @@ def register_forgejo_admin_credentials() -> onepassword.Item:
     return onepassword.Item(
         "forgejo-admin-credentials",
         **forgejo_admin_item_args(
-            vault=onepassword.get_vault_output(name="Homelab").uuid,
+            vault=vault_id("Homelab"),
         ),
         opts=pulumi.ResourceOptions(additional_secret_outputs=["password"]),
     )

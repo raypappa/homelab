@@ -7,6 +7,7 @@ import pulumi_cloudflare as cloudflare
 import pulumi_onepassword as onepassword
 
 from stacks.cloudflare_exporter import zone_resource
+from stacks.onepassword_vaults import vault_id
 
 PROVIDER_TOKEN_V2_NAME = "Pulumi v2"
 PROVIDER_TOKEN_V2_ITEM_TITLE = "Pulumi Cloudflare API token v2"
@@ -130,7 +131,7 @@ class PulumiProviderTokenV2(pulumi.ComponentResource):
             f"{name}-credentials",
             **provider_token_v2_item_args(
                 token=pulumi.Output.secret(token.value),
-                vault=onepassword.get_vault_output(name="Homelab").uuid,
+                vault=vault_id("Homelab"),
             ),
             opts=pulumi.ResourceOptions(parent=self, protect=True),
         )

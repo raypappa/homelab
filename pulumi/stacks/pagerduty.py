@@ -4,6 +4,8 @@ import pulumi
 import pulumi_pagerduty as pagerduty
 import pulumi_onepassword as onepassword
 
+from stacks.onepassword_vaults import vault_id
+
 SERVER_OPS_ID = "PE8OXUM"
 SERVER_OPS_NAME = "Server Ops"
 GRAFANA_INTEGRATION_NAME = "Grafana Events API"
@@ -56,7 +58,7 @@ def create_grafana_login_item(integration_key: pulumi.Input[str]) -> onepassword
         "pagerduty-grafana-login",
         category="login",
         title=GRAFANA_LOGIN_ITEM_TITLE,
-        vault=onepassword.get_vault_output(name="Homelab").uuid,
+        vault=vault_id("Homelab"),
         url=GRAFANA_LOGIN_ITEM_URL,
         password=pulumi.Output.secret(integration_key),
         opts=pulumi.ResourceOptions(protect=True),

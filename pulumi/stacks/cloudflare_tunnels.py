@@ -13,6 +13,7 @@ import pulumi_cloudflare as cloudflare
 import pulumi_onepassword as onepassword
 
 import pulumi
+from stacks.onepassword_vaults import vault_id
 
 FORGEJO_TUNNEL_CONFIG = {
     "ingresses": [
@@ -1346,7 +1347,7 @@ class CloudFlareTunnel(pulumi.ComponentResource):
                 f"{name}-tunnel-credentials",
                 **tunnel_credentials_item_args(
                     title=f"{name}-tunnel",
-                    vault=onepassword.get_vault_output(name=credentials_vault).uuid,
+                    vault=vault_id(credentials_vault),
                     credentials=pulumi.Output.secret(credentials),
                 ),
                 opts=pulumi.ResourceOptions(
@@ -1535,7 +1536,7 @@ class CloudflareTunnels(pulumi.ComponentResource):
                 "homelab-endpoint-checker-access-credentials",
                 **access_service_token_credentials_item_args(
                     title="homelab-endpoint-checker",
-                    vault=onepassword.get_vault_output(name="Homelab").uuid,
+                    vault=vault_id("Homelab"),
                     client_id=pulumi.Output.secret(endpoint_checker_token.client_id),
                     client_secret=pulumi.Output.secret(
                         endpoint_checker_token.client_secret
