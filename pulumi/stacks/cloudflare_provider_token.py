@@ -39,27 +39,6 @@ ZONE_PERMISSION_GROUPS = [
 ]
 
 
-def get_cloudflare_provider_token() -> cloudflare.AccountToken:
-    """Track the legacy token while preparing a safe state-only removal."""
-    account_id = pulumi.Config("faerun").require_object("cloudflare_tunnels")[
-        "accountId"
-    ]
-    return cloudflare.AccountToken(
-        "pulumi-cloudflare-api-token",
-        account_id=account_id,
-        name="Pulumi",
-        policies=[],
-        status="active",
-        opts=pulumi.ResourceOptions(
-            # Persist retention before the declaration is removed in a follow-up.
-            protect=False,
-            retain_on_delete=True,
-            # Keep the existing provider credential's permissions unchanged.
-            ignore_changes=["policies"],
-        ),
-    )
-
-
 def provider_token_v2_policies(account_id: str, zone_id: str) -> list[dict]:
     """Build scoped policies for the Pulumi v2 token."""
     return [
