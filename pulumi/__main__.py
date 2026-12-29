@@ -2,7 +2,10 @@
 
 from stacks.cert_aws_creds import CertManagerAwsCreds
 from stacks.cloudflare_exporter import register_cloudflare_exporter_token
-from stacks.cloudflare_provider_token import get_cloudflare_provider_token
+from stacks.cloudflare_provider_token import (
+    get_cloudflare_provider_token,
+    register_cloudflare_provider_token_candidate,
+)
 from stacks.cloudflare_tunnels import CloudflareTunnels
 from stacks.github_actions_oidc import register_github_actions_oidc
 from stacks.forgejo_admin import register_forgejo_admin_credentials
@@ -46,6 +49,7 @@ cert_creds = CertManagerAwsCreds(
 )
 CloudflareTunnels("cloudflare-tunnels")
 get_cloudflare_provider_token()
+register_cloudflare_provider_token_candidate()
 forgejo_admin_credentials = register_forgejo_admin_credentials()
 pulumi.export("forgejo_admin_item_uuid", forgejo_admin_credentials.uuid)
 register_cloudflare_exporter_token()
