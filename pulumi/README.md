@@ -41,6 +41,13 @@ The obsolete `faerun-game-server` tunnel was deleted. Its `game.fieldsofbears.co
 
 The values under `environment.values.pulumiConfig` become Pulumi stack configuration. The Cloudflare API token is passed as the provider's secret `cloudflare:apiToken`; it is resolved from 1Password at environment-open time and is not stored in the repository. The `onepassword:serviceAccountToken` secret configures the 1Password provider. The 1Password item paths are references, not secret values. The `1password-secrets` ESC provider is currently in preview.
 
+The account-owned Cloudflare API token named `Pulumi` is imported as the
+protected `pulumi-cloudflare-api-token` resource. Its secret value remains in
+the existing 1Password provider configuration; importing the token does not
+retrieve or export that value. Its existing policies are intentionally ignored
+by Pulumi until they are reviewed separately, so importing this resource does
+not change the permissions of the credential currently running the deployment.
+
 ESC integration requires the Pulumi Cloud backend. From `pulumi/`, select the production stack and preview:
 
 ```bash
@@ -48,7 +55,7 @@ pulumi stack select <ORG>/faerun/prod
 pulumi preview
 ```
 
-The Cloudflare API token should be scoped to the account that owns the tunnels and have **Cloudflare Tunnel Read/Write**, **Access Apps and Policies Read/Write**, and **DNS Write** scoped to the `fieldsofbears.com` zone. The 1Password service account also needs permission to create and update items in the `Homelab` vault. Never paste a token into chat or commit its value to this repository.
+The Cloudflare API token should be scoped to the account that owns the tunnels and have **Cloudflare Tunnel Read/Write**, **Access Apps and Policies Read/Write**, **Access: Service Tokens Write** (or **Zero Trust Write**), and **DNS Write** scoped to the `fieldsofbears.com` zone. The service-token permission is required when endpoint checking is enabled. The 1Password service account also needs permission to create and update items in the `Homelab` vault. Never paste a token into chat or commit its value to this repository.
 
 Tunnel and remote configuration imports use `<account_id>/<tunnel_id>`. DNS record imports use `<zone_id>/<record_id>`; Access application imports use `accounts/<account_id>/<application_id>`. To add a tunnel, add one entry to `TUNNEL_BUNDLES` with its exact source, tunnel ID config key, associated DNS record IDs, and Access app IDs/policies. Only `config_src: cloudflare` entries carry a tunnel config. For local tunnels, leave route definitions in the existing cloudflared workload. Add tests for the bundle and review the complete preview before applying.
 
@@ -116,6 +123,10 @@ preserving their order. To let the same checker token reach another Access app,
 opt that app in with the same flag; this reuses the same token and Secure Note
 while only authorizing it for explicitly opted-in apps. Do not create a token per
 application or use an account API token for endpoint checks.
+
+The Cloudflare API token used by Pulumi needs account-level **Access: Service
+Tokens Write** (or **Zero Trust Write**) permission to create the shared token;
+see Cloudflare's [Create a service token API](https://developers.cloudflare.com/api/zero-trust/access/service-tokens/methods/create/).
 
 The generic checker in `scripts/check_endpoints.py` accepts named HTTPS endpoints
 and a list of labels that require Cloudflare Access authentication. For Radarr,
