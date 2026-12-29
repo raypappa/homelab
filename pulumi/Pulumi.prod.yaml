@@ -46,8 +46,6 @@ environment:
           tunnelId: cdfb8786-f878-4f2a-9058-b8d3076ca67f
         rook-ceph:
           tunnelId: 53d08830-81a9-42dc-a096-437937d6a59c
-        rtorrent:
-          tunnelId: c9aa5996-9619-4aab-999a-a0bad2665186
         sonarr:
           tunnelId: b8f0bfbc-f7b2-4294-adc8-da56c474995b
         spotizerr:

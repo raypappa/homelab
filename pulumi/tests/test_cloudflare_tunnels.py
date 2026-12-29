@@ -140,6 +140,23 @@ class CloudflareTunnelConfigTests(unittest.TestCase):
                             )
                         )
 
+    def test_rtorrent_cloudflare_bundle_is_retired(self):
+        self.assertNotIn("rtorrent", TUNNEL_BUNDLES)
+        self.assertFalse(
+            any(
+                record["name"] == "flood.fieldsofbears.com"
+                for tunnel in TUNNEL_BUNDLES.values()
+                for record in tunnel.get("dns_records", [])
+            )
+        )
+        self.assertFalse(
+            any(
+                application["domain"] == "flood.fieldsofbears.com"
+                for tunnel in TUNNEL_BUNDLES.values()
+                for application in tunnel.get("access_applications", {}).values()
+            )
+        )
+
     def test_local_tunnel_spec_does_not_declare_cloudflare_configuration(self):
         local_tunnel = {
             "mode": "import",
