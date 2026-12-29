@@ -6,13 +6,6 @@ import pulumi_onepassword as onepassword
 
 from stacks.onepassword_vaults import vault_id
 
-SERVER_OPS_ID = "PE8OXUM"
-SERVER_OPS_NAME = "Server Ops"
-GRAFANA_INTEGRATION_NAME = "Grafana Events API"
-EVENTS_API_V2_INTEGRATION_TYPE = "events_api_v2_inbound_integration"
-GRAFANA_LOGIN_ITEM_TITLE = "Pagerduty - Server Ops - Grafana Login"
-GRAFANA_LOGIN_ITEM_URL = "https://events.pagerduty.com/v2/enqueue"
-
 
 def _timeout_config(value: int | None) -> str:
     """Keep the imported PagerDuty timeout unchanged, including disabled values."""
@@ -21,6 +14,13 @@ def _timeout_config(value: int | None) -> str:
 
 class ServerOps(pulumi.ComponentResource):
     """Group the PagerDuty service, Grafana integration, and its credential."""
+
+    SERVER_OPS_ID = "PE8OXUM"
+    SERVER_OPS_NAME = "Server Ops"
+    GRAFANA_INTEGRATION_NAME = "Grafana Events API"
+    EVENTS_API_V2_INTEGRATION_TYPE = "events_api_v2_inbound_integration"
+    GRAFANA_LOGIN_ITEM_TITLE = "Pagerduty - Server Ops - Grafana Login"
+    GRAFANA_LOGIN_ITEM_URL = "https://events.pagerduty.com/v2/enqueue"
 
     def __init__(
         self,
@@ -37,11 +37,11 @@ class ServerOps(pulumi.ComponentResource):
 
     def _register_server_ops_service(self) -> pagerduty.Service:
         """Import Server Ops into Pulumi without allowing accidental deletion."""
-        existing_service = pagerduty.get_service(name=SERVER_OPS_NAME)
-        if existing_service.id != SERVER_OPS_ID:
+        existing_service = pagerduty.get_service(name=self.SERVER_OPS_NAME)
+        if existing_service.id != self.SERVER_OPS_ID:
             raise ValueError(
-                f"Expected PagerDuty service {SERVER_OPS_ID} named "
-                f"{SERVER_OPS_NAME!r}, found {existing_service.id}"
+                f"Expected PagerDuty service {self.SERVER_OPS_ID} named "
+                f"{self.SERVER_OPS_NAME!r}, found {existing_service.id}"
             )
 
         return pagerduty.Service(
@@ -56,7 +56,7 @@ class ServerOps(pulumi.ComponentResource):
             opts=pulumi.ResourceOptions(
                 parent=self,
                 aliases=[pulumi.Alias(parent=pulumi.ROOT_STACK_RESOURCE)],
-                import_=SERVER_OPS_ID,
+                import_=self.SERVER_OPS_ID,
                 protect=True,
             ),
         )
@@ -68,9 +68,9 @@ class ServerOps(pulumi.ComponentResource):
         """Create a new Events API integration for Grafana."""
         return pagerduty.ServiceIntegration(
             "server-ops-grafana-events-api",
-            name=GRAFANA_INTEGRATION_NAME,
+            name=self.GRAFANA_INTEGRATION_NAME,
             service=service_id,
-            type=EVENTS_API_V2_INTEGRATION_TYPE,
+            type=self.EVENTS_API_V2_INTEGRATION_TYPE,
             opts=pulumi.ResourceOptions(
                 parent=self,
                 aliases=[pulumi.Alias(parent=pulumi.ROOT_STACK_RESOURCE)],
@@ -86,9 +86,9 @@ class ServerOps(pulumi.ComponentResource):
         return onepassword.Item(
             "pagerduty-grafana-login",
             category="login",
-            title=GRAFANA_LOGIN_ITEM_TITLE,
+            title=self.GRAFANA_LOGIN_ITEM_TITLE,
             vault=vault_id("Homelab"),
-            url=GRAFANA_LOGIN_ITEM_URL,
+            url=self.GRAFANA_LOGIN_ITEM_URL,
             password=pulumi.Output.secret(integration_key),
             opts=pulumi.ResourceOptions(
                 parent=self,
