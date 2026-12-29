@@ -107,6 +107,7 @@ class PulumiProviderTokenV2(pulumi.ComponentResource):
         account_id: str,
         zone_id: str,
         expires_on: str,
+        provider: cloudflare.Provider,
         opts: pulumi.ResourceOptions = None,
     ) -> None:
         super().__init__("faerun:credentials:ProviderToken", name, None, opts)
@@ -117,7 +118,11 @@ class PulumiProviderTokenV2(pulumi.ComponentResource):
             name=PROVIDER_TOKEN_V2_NAME,
             policies=provider_token_v2_policies(account_id, zone_id),
             expires_on=expires_on,
-            opts=pulumi.ResourceOptions(parent=self, protect=True),
+            opts=pulumi.ResourceOptions(
+                parent=self,
+                provider=provider,
+                protect=True,
+            ),
         )
         credentials_item = onepassword.Item(
             f"{name}-credentials",

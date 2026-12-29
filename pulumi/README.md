@@ -37,16 +37,14 @@ The obsolete `faerun-game-server` tunnel was deleted. Its `game.fieldsofbears.co
 
 ### Required stack configuration
 
-`Pulumi.prod.yaml` contains the production configuration as an inline Pulumi ESC environment. It imports `faerun/1password`, which must expose `1passwordToken` as a secret; ESC uses that token to read the Cloudflare account ID and API token from the listed 1Password item and configure the `pulumi_onepassword` provider. The nonsecret Argo CD tunnel ID, AWS region, and existing `faerun:weasel` values are also declared in the file.
+`Pulumi.prod.yaml` contains the production configuration as an inline Pulumi ESC environment. It imports `faerun/1password`, which must expose `1passwordToken` as a secret; ESC uses that token to read credentials from 1Password and configure the `pulumi_onepassword` provider. The nonsecret Argo CD tunnel ID, AWS region, and existing `faerun:weasel` values are also declared in the file.
 
-The values under `environment.values.pulumiConfig` become Pulumi stack configuration. The Cloudflare API token is passed as the provider's secret `cloudflare:apiToken`; it is resolved from 1Password at environment-open time and is not stored in the repository. The `onepassword:serviceAccountToken` secret configures the 1Password provider. The 1Password item paths are references, not secret values. The `1password-secrets` ESC provider is currently in preview.
+The values under `environment.values.pulumiConfig` become Pulumi stack configuration. The default Cloudflare API token is passed as the provider's secret `cloudflare:apiToken` and resolves from the `Pulumi Cloudflare API token v2` item. The dedicated token-provisioner provider receives its secret API token from a separate 1Password item and is attached only to Cloudflare `AccountToken` resources. The `onepassword:serviceAccountToken` secret configures the 1Password provider. The 1Password item paths are references, not secret values. The `1password-secrets` ESC provider is currently in preview.
 
 The account-owned Cloudflare API token named `Pulumi` is imported as the
-protected `pulumi-cloudflare-api-token` resource. Its secret value remains in
-the existing 1Password provider configuration; importing the token does not
-retrieve or export that value. Its existing policies are intentionally ignored
-by Pulumi until they are reviewed separately, so importing this resource does
-not change the permissions of the credential currently running the deployment.
+protected `pulumi-cloudflare-api-token` resource. Its existing policies are
+intentionally ignored by Pulumi. The token remains active in 1Password; switching
+the default provider does not revoke or modify it.
 
 The separate `Pulumi v2` token is created with an explicit
 permission list for account-token read access, Access apps and policies, Access
@@ -57,9 +55,11 @@ stored only in the protected `Pulumi Cloudflare API token v2` 1Password Secure
 Note. A `ProviderToken` component parents the token and item together and exposes
 only the item's UUID, exported as `pulumi_v2_item_uuid`.
 
-Creating v2 does not change `cloudflare:apiToken`: the current
-provider continues using the existing `Pulumi` credential. Switching provider
-authentication and retiring the old token require a separate reviewed change.
+The `Pulumi v2` token is the default Cloudflare provider credential and does not
+have Account API Tokens Write. A separate token-provisioner credential is used
+only for the v2 and exporter AccountToken resources. Newly created account tokens
+do not receive Account API Tokens Write.
+The old `Pulumi` token remains protected and is not revoked by this change.
 
 ESC integration requires the Pulumi Cloud backend. From `pulumi/`, select the production stack and preview:
 
@@ -68,7 +68,7 @@ pulumi stack select <ORG>/faerun/prod
 pulumi preview
 ```
 
-The v2 account-level policy uses **Account API Tokens Read/Write**, **Access Apps Read/Write**, **Access Apps and Policies Read/Write**, **Access Policies Read**, **Access: Service Tokens Read/Write**, **Cloudflare One Connector: cloudflared Read/Write**, and **Cloudflare Tunnel Read/Write**. The separate zone policy grants only **DNS Read/Write** on `fieldsofbears.com`. This is a deliberately narrower starting point than the existing credential and must be reviewed against the full preview. The 1Password service account also needs permission to create and update items in the `Homelab` vault. Never paste a token into chat or commit its value to this repository.
+The v2 account-level policy uses **Account API Tokens Read**, **Access Apps Read/Write**, **Access Apps and Policies Read/Write**, **Access Policies Read**, **Access: Service Tokens Read/Write**, **Cloudflare One Connector: cloudflared Read/Write**, and **Cloudflare Tunnel Read/Write**. The separate zone policy grants only **DNS Read/Write** on `fieldsofbears.com`. The provisioning credential is separate from this workload token and must only be used for AccountToken resources. The 1Password service account also needs permission to create and update items in the `Homelab` vault. Never paste a token into chat or commit its value to this repository.
 
 Tunnel and remote configuration imports use `<account_id>/<tunnel_id>`. DNS record imports use `<zone_id>/<record_id>`; Access application imports use `accounts/<account_id>/<application_id>`. To add a tunnel, add one entry to `TUNNEL_BUNDLES` with its exact source, tunnel ID config key, associated DNS record IDs, and Access app IDs/policies. Only `config_src: cloudflare` entries carry a tunnel config. For local tunnels, leave route definitions in the existing cloudflared workload. Add tests for the bundle and review the complete preview before applying.
 
@@ -102,15 +102,14 @@ cloudflare_exporter:
   expires_on: '2027-12-14T00:00:00Z'
 ```
 
-The existing `cloudflare:apiToken` (sourced from the production ESC
-environment) configures Pulumi's default Cloudflare provider, which manages
-the exporter token; no second bootstrap token or explicit provider instance is
-needed. The configured token needs **Account API Tokens Read** and **Account
-API Tokens Write**, in addition to permissions needed by the other Cloudflare
-resources in this stack. Cloudflare may reject creation if the caller cannot
-grant the requested zone permission. The 1Password service account used by
-Pulumi must have write access to the Homelab vault. Keep the API token secret
-outside Git.
+The default `cloudflare:apiToken` (sourced from the production ESC environment)
+configures Pulumi's primary Cloudflare provider for ordinary infrastructure
+resources. The separate token-provisioner provider, sourced from 1Password, is
+attached to the exporter `AccountToken` resource; it requires Account API Tokens
+Write to create/manage account tokens. The generated exporter token does not
+receive token-management permissions. The 1Password service account used by
+Pulumi must have write access to the Homelab vault. Keep both API token values
+secret and outside Git.
 
 Pulumi encrypts the token output in stack state, but anyone with state access
 should be treated as having credential access. Do not log, export, or copy the
