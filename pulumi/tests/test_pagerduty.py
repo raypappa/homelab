@@ -5,12 +5,6 @@ from unittest.mock import patch
 import pulumi
 
 from stacks.pagerduty import (
-    EVENTS_API_V2_INTEGRATION_TYPE,
-    GRAFANA_LOGIN_ITEM_TITLE,
-    GRAFANA_INTEGRATION_NAME,
-    GRAFANA_LOGIN_ITEM_URL,
-    SERVER_OPS_ID,
-    SERVER_OPS_NAME,
     ServerOps,
     _timeout_config,
 )
@@ -18,19 +12,19 @@ from stacks.pagerduty import (
 
 class PagerDutyTests(unittest.TestCase):
     def test_server_ops_and_grafana_events_api_identity(self):
-        self.assertEqual(SERVER_OPS_ID, "PE8OXUM")
-        self.assertEqual(SERVER_OPS_NAME, "Server Ops")
-        self.assertEqual(GRAFANA_INTEGRATION_NAME, "Grafana Events API")
+        self.assertEqual(ServerOps.SERVER_OPS_ID, "PE8OXUM")
+        self.assertEqual(ServerOps.SERVER_OPS_NAME, "Server Ops")
+        self.assertEqual(ServerOps.GRAFANA_INTEGRATION_NAME, "Grafana Events API")
         self.assertEqual(
-            GRAFANA_LOGIN_ITEM_TITLE,
+            ServerOps.GRAFANA_LOGIN_ITEM_TITLE,
             "Pagerduty - Server Ops - Grafana Login",
         )
         self.assertEqual(
-            GRAFANA_LOGIN_ITEM_URL,
+            ServerOps.GRAFANA_LOGIN_ITEM_URL,
             "https://events.pagerduty.com/v2/enqueue",
         )
         self.assertEqual(
-            EVENTS_API_V2_INTEGRATION_TYPE,
+            ServerOps.EVENTS_API_V2_INTEGRATION_TYPE,
             "events_api_v2_inbound_integration",
         )
 
@@ -40,8 +34,8 @@ class PagerDutyTests(unittest.TestCase):
 
     def test_related_resources_are_component_children_with_root_aliases(self):
         existing_service = SimpleNamespace(
-            id=SERVER_OPS_ID,
-            name=SERVER_OPS_NAME,
+            id=ServerOps.SERVER_OPS_ID,
+            name=ServerOps.SERVER_OPS_NAME,
             acknowledgement_timeout=600,
             auto_resolve_timeout=None,
             description="Server operations",
@@ -90,7 +84,7 @@ class PagerDutyTests(unittest.TestCase):
 
         self.assertEqual(
             service_resource.call_args.kwargs["opts"].import_,
-            SERVER_OPS_ID,
+            ServerOps.SERVER_OPS_ID,
         )
         register_outputs.assert_called_once_with({})
         self.assertEqual(service_resource.call_args.args[0], "server-ops")
