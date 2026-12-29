@@ -1,6 +1,7 @@
 {
   "destNamespace": "rtorrent",
   "appName": "rtorrent",
+  "project": "workloads",
   "serverSideApply": false,
   "ignoreDifferences": [],
   "group": "downloads",

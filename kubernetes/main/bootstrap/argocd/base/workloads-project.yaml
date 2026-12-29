@@ -27,6 +27,8 @@ spec:
     - server: https://kubernetes.default.svc
       namespace: radarr
     - server: https://kubernetes.default.svc
+      namespace: rtorrent
+    - server: https://kubernetes.default.svc
       namespace: spotizerr
     - server: https://kubernetes.default.svc
       namespace: stirling-pdf
@@ -54,6 +56,9 @@ spec:
     - group: ""
       kind: Namespace
       name: radarr
+    - group: ""
+      kind: Namespace
+      name: rtorrent
     - group: ""
       kind: Namespace
       name: spotizerr
