@@ -223,7 +223,7 @@ DNS changes.
 
 ## PagerDuty
 
-`stacks/pagerduty.py` imports the existing `Server Ops` service (`PE8OXUM`) and protects it from accidental deletion. It creates a new `Grafana Events API` v2 integration and a protected 1Password Login item whose URL is `https://events.pagerduty.com/v2/enqueue` and whose concealed `password` field contains that integration's generated key. The key is passed as a Pulumi secret and is not exported. The prior API Credential item and integration are not changed or deleted.
+`stacks/pagerduty.py` groups the existing `Server Ops` service (`PE8OXUM`), its new `Grafana Events API` v2 integration, and the protected 1Password Login item containing that integration's generated key in a `ServerOps` component. The service remains protected against accidental deletion. The Login item's URL is `https://events.pagerduty.com/v2/enqueue`; its concealed `password` field receives the integration key as a Pulumi secret, which is not exported. These three resources share a lifecycle because the integration belongs to the service and the Login item stores that integration's key. The previous API Credential item and integration, and the separate PagerDuty provider OAuth credentials, remain outside this component and are not changed or deleted. Aliases retain the three existing stack-root resource identities when they move under the component.
 
 The Grafana contact point is not updated automatically. After the new integration and Login item are applied, update the contact point to use the Login item's `password` field.
 

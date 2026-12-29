@@ -19,7 +19,9 @@ def _timeout_config(value: int | None) -> str:
     return "null" if value is None else str(value)
 
 
-def register_server_ops_service() -> pagerduty.Service:
+def register_server_ops_service(
+    parent: pulumi.Resource | None = None,
+) -> pagerduty.Service:
     """Import Server Ops into Pulumi without allowing accidental deletion."""
     existing_service = pagerduty.get_service(name=SERVER_OPS_NAME)
     if existing_service.id != SERVER_OPS_ID:
@@ -37,22 +39,37 @@ def register_server_ops_service() -> pagerduty.Service:
         auto_resolve_timeout=_timeout_config(existing_service.auto_resolve_timeout),
         description=existing_service.description or "",
         escalation_policy=existing_service.escalation_policy,
-        opts=pulumi.ResourceOptions(import_=SERVER_OPS_ID, protect=True),
+        opts=pulumi.ResourceOptions(
+            parent=parent,
+            aliases=[pulumi.Alias(parent=pulumi.ROOT_STACK_RESOURCE)],
+            import_=SERVER_OPS_ID,
+            protect=True,
+        ),
     )
 
 
-def register_grafana_events_api(service_id: pulumi.Input[str]):
+def register_grafana_events_api(
+    service_id: pulumi.Input[str],
+    parent: pulumi.Resource | None = None,
+) -> pagerduty.ServiceIntegration:
     """Create a new Events API integration for Grafana."""
     return pagerduty.ServiceIntegration(
         "server-ops-grafana-events-api",
         name=GRAFANA_INTEGRATION_NAME,
         service=service_id,
         type=EVENTS_API_V2_INTEGRATION_TYPE,
-        opts=pulumi.ResourceOptions(protect=True),
+        opts=pulumi.ResourceOptions(
+            parent=parent,
+            aliases=[pulumi.Alias(parent=pulumi.ROOT_STACK_RESOURCE)],
+            protect=True,
+        ),
     )
 
 
-def create_grafana_login_item(integration_key: pulumi.Input[str]) -> onepassword.Item:
+def create_grafana_login_item(
+    integration_key: pulumi.Input[str],
+    parent: pulumi.Resource | None = None,
+) -> onepassword.Item:
     """Store the new integration key in a protected Login item as a secret."""
     return onepassword.Item(
         "pagerduty-grafana-login",
@@ -61,5 +78,26 @@ def create_grafana_login_item(integration_key: pulumi.Input[str]) -> onepassword
         vault=vault_id("Homelab"),
         url=GRAFANA_LOGIN_ITEM_URL,
         password=pulumi.Output.secret(integration_key),
-        opts=pulumi.ResourceOptions(protect=True),
+        opts=pulumi.ResourceOptions(
+            parent=parent,
+            aliases=[pulumi.Alias(parent=pulumi.ROOT_STACK_RESOURCE)],
+            protect=True,
+        ),
     )
+
+
+class ServerOps(pulumi.ComponentResource):
+    """Group the PagerDuty service, Grafana integration, and its credential."""
+
+    def __init__(
+        self,
+        name: str,
+        opts: pulumi.ResourceOptions | None = None,
+    ) -> None:
+        super().__init__("faerun:pagerduty:ServerOps", name, {}, opts)
+
+        service = register_server_ops_service(parent=self)
+        integration = register_grafana_events_api(service.id, parent=self)
+        create_grafana_login_item(integration.integration_key, parent=self)
+
+        self.register_outputs({})
