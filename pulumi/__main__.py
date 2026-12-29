@@ -9,6 +9,7 @@ from stacks.cloudflare_provider_token import (
 from stacks.cloudflare_tunnels import CloudflareTunnels
 from stacks.github_actions_oidc import register_github_actions_oidc
 from stacks.forgejo_admin import register_forgejo_admin_credentials
+from stacks.flux_mcp_auth import register_flux_mcp_auth_token
 from stacks.home_assistant import HomeAssistant
 from stacks.pagerduty import (
     create_grafana_login_item,
@@ -67,6 +68,8 @@ pulumi_v2 = PulumiProviderTokenV2(
 pulumi.export("pulumi_v2_item_uuid", pulumi_v2.item_uuid)
 forgejo_admin_credentials = register_forgejo_admin_credentials()
 pulumi.export("forgejo_admin_item_uuid", forgejo_admin_credentials.uuid)
+flux_mcp_auth_token = register_flux_mcp_auth_token()
+pulumi.export("flux_mcp_auth_item_uuid", flux_mcp_auth_token.uuid)
 register_cloudflare_exporter_token(cloudflare_token_provisioner)
 register_github_actions_oidc()
 server_ops = register_server_ops_service()
