@@ -9,7 +9,7 @@ import pulumi_onepassword as onepassword
 from stacks.cloudflare_exporter import zone_resource
 
 PROVIDER_TOKEN_V2_NAME = "Pulumi v2"
-PROVIDER_TOKEN_V2_ITEM_TITLE = "Pulumi v2 credentials"
+PROVIDER_TOKEN_V2_ITEM_TITLE = "Pulumi Cloudflare API token v2"
 
 # Permissions required by the Cloudflare resources declared in this Pulumi
 # program. Keep account-level operations in the account policy and limit DNS
