@@ -13,22 +13,91 @@ controllers:
     annotations:
       reloader.stakater.com/auto: "true"
     type: deployment
+    initContainers:
+      # Preserve legacy session/watch/log data and seed the image's writable config.
+      prepare-rtorrent:
+        image:
+          repository: ghcr.io/crazy-max/rtorrent-rutorrent
+          # renovate: datasource=docker depName=ghcr.io/crazy-max/rtorrent-rutorrent
+          tag: latest@sha256:75bf0a8193b43b2837d0d4d84d5425725c30da890eecd7f44c1a109e22418b50
+          pullPolicy: IfNotPresent
+        command:
+          - /bin/sh
+          - -ec
+        args:
+          - |
+            set -eu
+            legacy=/data/.local/share/rtorrent
+            target=/data/rtorrent
+            mkdir -p "$legacy" "$target" /socket
+            if [ ! -e "$target/.legacy-layout-migrated" ]; then
+              migrated=0
+              migrate_directory() {
+                source=$1
+                destination=$2
+                if [ -d "$source" ]; then
+                  mkdir -p "$destination"
+                  # Resume safely after an interrupted copy and never replace
+                  # data already present in the new layout.
+                  cp -an "$source/." "$destination/"
+                  migrated=1
+                fi
+              }
+              migrate_directory "$legacy/.session" "$target/.session"
+              migrate_directory "$legacy/log" "$target/log"
+              if [ "$migrated" -eq 1 ]; then
+                touch "$target/.legacy-layout-migrated"
+              fi
+            fi
+            # Keep the legacy watch path on the shared hostPath so external
+            # writers continue to be visible to rTorrent.
+            if [ ! -e "$target/watch" ] && [ ! -L "$target/watch" ]; then
+              mkdir -p /library/downloads/watch
+              ln -s /library/downloads/watch "$target/watch"
+            fi
+            cp /tpls/.rtorrent.rc "$target/.rtorrent.rc"
+            sed -i \
+              -e '/^method.insert = d.get_finished_dir,/d' \
+              -e '/^method.insert = d.move_to_complete,/d' \
+              -e '/^method.set_key = event.download.finished,move_complete,/d' \
+              "$target/.rtorrent.rc"
+            printf '\nimport = /data/rtorrent/.homelab.rtorrent.rc\n' \
+              >> "$target/.rtorrent.rc"
+            cp /rtorrent-config/.rtorrent.rc "$target/.homelab.rtorrent.rc"
+            ln -sfn scgi.socket /socket/rtorrent.sock
+        securityContext:
+          runAsUser: 0
     containers:
       main:
         image:
-          repository: blade2005/flood-rtorrent
-          # renovate: datasource=docker depName=blade2005/flood-rtorrent
-          tag: latest@sha256:541f12018290bbf519b9fd172632c2beee06514e2d6ef53ae28e688fbd802c10
-          pullPolicy: Always
+          repository: jesec/flood
+          # renovate: datasource=docker depName=jesec/flood
+          tag: latest@sha256:d4791651cc5e3b91a10ba80e2bb9374c4109cc12e3c3c62156cd27ed232cb6ee
+          pullPolicy: IfNotPresent
         env:
           FLOOD_OPTION_RUNDIR: /config
           HOME: /config
           FLOOD_OPTION_HOST: 0.0.0.0
           FLOOD_OPTION_PORT: 3000
-          FLOOD_OPTION_RTORRENT: "true"
           FLOOD_OPTION_ALLOWEDPATH: "/library"
           FLOOD_OPTION_AUTH: "default"
-          FLOOD_OPTION_RTSOCKET: "/config/.local/share/rtorrent/rtorrent.sock"
+      rtorrent:
+        image:
+          repository: ghcr.io/crazy-max/rtorrent-rutorrent
+          # renovate: datasource=docker depName=ghcr.io/crazy-max/rtorrent-rutorrent
+          tag: latest@sha256:75bf0a8193b43b2837d0d4d84d5425725c30da890eecd7f44c1a109e22418b50
+          pullPolicy: IfNotPresent
+        env:
+          PUID: "1001"
+          PGID: "1001"
+          RT_INC_PORT: "21284"
+          RT_LOG_EXECUTE: "true"
+          # rTorrent 0.16.28 removed the legacy "info" log group.
+          RT_LOG_GROUPS: "errors,events"
+          RT_PREALLOCATE_TYPE: "1"
+        # CrazyMax uses s6 for setup, then drops rTorrent to PUID/PGID.
+        securityContext:
+          runAsUser: 0
       tailscale:
         image:
           repository: ghcr.io/tailscale/tailscale
@@ -123,13 +192,16 @@ service:
 persistence:
   config:
     enabled: true
-    storageClass: ceph-filesystem
-    accessMode: ReadWriteOnce
-    size: 1Gi
+    # Reuse the PVC referenced by the existing VolSync source.
+    existingClaim: rtorrent-config
     advancedMounts:
       main:
         main:
           - path: /config
+        rtorrent:
+          - path: /data
+        prepare-rtorrent:
+          - path: /data
   library:
     enabled: true
     type: hostPath
@@ -139,16 +211,19 @@ persistence:
       main:
         main:
           - path: /library
+        rtorrent:
+          - path: /library
+        prepare-rtorrent:
+          - path: /library
   rtorrent-config:
     enabled: true
     type: configMap
     identifier: rtorrent-config
     advancedMounts:
       main:
-        main:
-          - path: /config/.rtorrent.rc
-            readOnly: false
-            subPath: .rtorrent.rc
+        prepare-rtorrent:
+          - path: /rtorrent-config
+            readOnly: true
   scripts:
     enabled: true
     type: configMap
@@ -156,8 +231,20 @@ persistence:
     defaultMode: 488
     advancedMounts:
       main:
-        main:
+        rtorrent:
           - path: /config/scripts
+  rtorrent-socket:
+    enabled: true
+    type: emptyDir
+    # Keep Flood's existing socket path as a symlink to CrazyMax's SCGI socket.
+    advancedMounts:
+      main:
+        prepare-rtorrent:
+          - path: /socket
+        main:
+          - path: /config/.local/share/rtorrent
+        rtorrent:
+          - path: /var/run/rtorrent
   tailscale-state:
     enabled: true
     type: emptyDir
@@ -274,7 +361,7 @@ configMaps:
         } # set_target_path
 
         is_movie() {
-            python - "$@" <<'EOF'
+            python3 - "$@" <<'EOF'
         import re
         import sys
 
@@ -333,20 +420,16 @@ configMaps:
       .rtorrent.rc: |-
         session.use_lock.set = no
 
-        method.insert = cfg.basedir,  private|const|string, (cat,(fs.homedir),"/.local/share/rtorrent/")
-        method.insert = cfg.download, private|const|string, (cat,"/library/","downloads/")
-        method.insert = cfg.logs,     private|const|string, (cat,(cfg.basedir),"log/")
-        method.insert = cfg.logfile,  private|const|string, (cat,(cfg.logs),"rtorrent-",(system.time),".log")
-        method.insert = cfg.session,  private|const|string, (cat,(cfg.basedir),".session/")
-        method.insert = cfg.watch,    private|const|string, (cat,(cfg.download),"watch/")
-        method.insert = cfg.default_download, private|const|string, (cat, (cfg.download), "work/")
-        method.insert = cfg.done, private|const|string, (cat, (cfg.download), "done/")
+        # cfg.basedir, cfg.logs, cfg.session, and cfg.watch come from the image.
+        method.insert = cfg.download_root, private|const|string, "/library/downloads/"
+        method.insert = cfg.default_download, private|const|string, (cat, (cfg.download_root), "work/")
+        method.insert = cfg.done, private|const|string, (cat, (cfg.download_root), "done/")
         method.insert = cfg.download_sonarr, private|const|string, (cat, (cfg.done), "sonarr/")
         method.insert = cfg.download_radarr, private|const|string, (cat, (cfg.done), "radarr/")
         method.insert = cfg.download_readarr, private|const|string, (cat, (cfg.done), "readarr/")
 
         fs.mkdir.recursive = (cat,(cfg.basedir))
-        fs.mkdir = (cat,(cfg.download))
+        fs.mkdir.recursive = (cat,(cfg.download_root))
         fs.mkdir = (cat,(cfg.logs))
         fs.mkdir.recursive = (cat, (cfg.default_download))
         fs.mkdir.recursive = (cat, (cfg.download_sonarr))
@@ -359,12 +442,11 @@ configMaps:
         fs.mkdir = (cat,(cfg.watch),"/load")
         fs.mkdir = (cat,(cfg.watch),"/start")
 
-        system.file.allocate.set = 1
         schedule2 = watch_load, 11, 10, ((load.verbose, (cat, (cfg.watch), "load/*.torrent")))
         schedule2 = watch_start, 10, 10, ((load.start_verbose, (cat, (cfg.watch), "start/*.torrent")))
 
-        network.port_range.set = 21284-21300
-        network.port_random.set = no
+        network.listen.port.range.set = 21284-21300
+        network.listen.port.random.set = no
         trackers.use_udp.set = no
         protocol.encryption.set = require,enable_retry
 
@@ -379,8 +461,6 @@ configMaps:
         network.max_open_files.set = 600
         network.max_open_sockets.set = 300
         pieces.memory.max.set = 1800M
-        session.path.set = (cat, (cfg.session))
-        log.execute = (cat, (cfg.logs), "execute.log")
         encoding.add = utf8
         system.daemon.set = true
         system.umask.set = 0002
@@ -388,17 +468,12 @@ configMaps:
 
         network.http.max_open.set = 50
         network.http.dns_cache_timeout.set = 25
-        network.scgi.open_local = (cat,(cfg.basedir),rtorrent.sock)
-
-        print = (cat, "Logging to ", (cfg.logfile))
-        log.open_file = "log", (cfg.logfile)
-        log.add_output = "info", "log"
         # Completion moving
 
         method.insert = completion_path, simple|private, "execute.capture = \
             /config/scripts/completion-path.sh, \
             (directory.default), (session.path), \
-            (d.hash), (d.name), (d.directory), (d.base_path), (d.tied_to_file), \
+            (d.hash), (d.name), (d.directory), (d.data_path), (d.tied_to_file), \
             (d.is_multi_file), (d.custom1), (d.custom, displayname)"
 
         method.insert = completion_dirname, simple|private, \
@@ -430,7 +505,7 @@ configMaps:
 
         method.insert = completion_move_handler, simple|private, \
             "branch=\"not=(equal, argument.0=, cat=)\", \
-                \"completion_move_verbose = (d.base_path), (argument.0)\""
+                \"completion_move_verbose = (d.data_path), (argument.0)\""
 
         method.set_key = event.download.finished, move_on_completion, \
             "completion_move_handler = (completion_path)"
