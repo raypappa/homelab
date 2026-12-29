@@ -11,6 +11,26 @@ task pulumi:up
 
 Always review the complete preview before applying it. Tunnel and DNS records that already exist must be imported by their current IDs, not duplicated. This refactor preserves the existing Argo CD and Forgejo resource identities and does not run `pulumi up` or change live AWS, Cloudflare, or cluster state.
 
+## ComponentResource conventions
+
+Represent related resources with Python `pulumi.ComponentResource` classes in
+`stacks/`. Parent each child with `pulumi.ResourceOptions(parent=self)`, call
+`register_outputs()`, and expose only outputs consumers need. Keep generated
+credential values secret and export non-secret identifiers instead. When moving
+an existing stack-root resource into a component, preserve its logical name and
+add an alias for `pulumi.ROOT_STACK_RESOURCE` so Pulumi adopts its existing URN;
+review the preview to confirm the refactor does not replace the resource.
+
+### Flux MCP auth token
+
+`stacks/flux_mcp_auth.py` defines `FluxMcpAuth`, which owns the protected
+`flux-mcp-auth` 1Password Login item. The generated password is marked secret in
+Pulumi state; the component exports only the item's UUID. The item remains named
+`flux-mcp-auth-token` and aliases its former stack-root parent to preserve its
+identity. This component provisions the token source only; the external
+`mcp.flux:3001` service still requires separate `FLUX_MCP_TOKEN` configuration
+and end-to-end authentication verification.
+
 ## Cloudflare Tunnel configuration
 
 `stacks/cloudflare_tunnels.py` declares bundles in `TUNNEL_BUNDLES`. Every tunnel records its exact `config_src`. For `local`, Pulumi imports only tunnel metadata and does not declare a `ZeroTrustTunnelCloudflaredConfig`; the local cloudflared workload remains the source of ingress configuration. For `cloudflare`, the bundle must carry the complete configuration supported by the pinned Pulumi provider, including ingress order, per-ingress and top-level origin settings, and the final catch-all. Cloudflare replaces the entire remote configuration on update, so review every route before changing it.
