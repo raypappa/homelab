@@ -97,28 +97,37 @@ def provider_token_v2_item_args(
     }
 
 
-def register_provider_token_v2() -> None:
-    """Create a separate protected token; leave the active provider unchanged."""
-    config = pulumi.Config("faerun")
-    cloudflare_config = config.require_object("cloudflare_tunnels")
-    account_id = cloudflare_config["accountId"]
-    zone_id = cloudflare_config["zoneId"]
-    expires_on = pulumi.Config().require("pulumi_v2_expires_on")
+class PulumiProviderTokenV2(pulumi.ComponentResource):
+    """Own the v2 account token and its concealed 1Password credential item."""
 
-    token = cloudflare.AccountToken(
-        "pulumi-v2",
-        account_id=account_id,
-        name=PROVIDER_TOKEN_V2_NAME,
-        policies=provider_token_v2_policies(account_id, zone_id),
-        expires_on=expires_on,
-        opts=pulumi.ResourceOptions(protect=True),
-    )
-    credentials_item = onepassword.Item(
-        "pulumi-v2-credentials",
-        **provider_token_v2_item_args(
-            token=pulumi.Output.secret(token.value),
-            vault=onepassword.get_vault_output(name="Homelab").uuid,
-        ),
-        opts=pulumi.ResourceOptions(protect=True),
-    )
-    pulumi.export("pulumi_v2_item_uuid", credentials_item.uuid)
+    item_uuid: pulumi.Output[str]
+
+    def __init__(
+        self,
+        name: str,
+        account_id: str,
+        zone_id: str,
+        expires_on: str,
+        opts: pulumi.ResourceOptions = None,
+    ) -> None:
+        super().__init__("faerun:credentials:ProviderToken", name, None, opts)
+
+        token = cloudflare.AccountToken(
+            f"{name}-token",
+            account_id=account_id,
+            name=PROVIDER_TOKEN_V2_NAME,
+            policies=provider_token_v2_policies(account_id, zone_id),
+            expires_on=expires_on,
+            opts=pulumi.ResourceOptions(parent=self, protect=True),
+        )
+        credentials_item = onepassword.Item(
+            f"{name}-credentials",
+            **provider_token_v2_item_args(
+                token=pulumi.Output.secret(token.value),
+                vault=onepassword.get_vault_output(name="Homelab").uuid,
+            ),
+            opts=pulumi.ResourceOptions(parent=self, protect=True),
+        )
+
+        self.item_uuid = credentials_item.uuid
+        self.register_outputs({"item_uuid": self.item_uuid})

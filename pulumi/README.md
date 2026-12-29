@@ -54,8 +54,8 @@ service tokens, and Cloudflare tunnels. DNS Read/Write is limited to the
 configured `fieldsofbears.com` zone. It excludes unrelated read permissions and
 revoke permissions. It expires on `2027-12-29T23:59:59Z`; its credential is
 stored only in the protected `Pulumi Cloudflare API token v2` 1Password Secure
-Note.
-The item UUID is exported as `pulumi_v2_item_uuid`.
+Note. A `ProviderToken` component parents the token and item together and exposes
+only the item's UUID, exported as `pulumi_v2_item_uuid`.
 
 Creating v2 does not change `cloudflare:apiToken`: the current
 provider continues using the existing `Pulumi` credential. Switching provider
