@@ -2,18 +2,18 @@ import json
 import unittest
 
 from stacks.cloudflare_provider_token import (
-    PROVIDER_TOKEN_CANDIDATE_ITEM_TITLE,
-    provider_token_candidate_item_args,
-    provider_token_candidate_policies,
+    PROVIDER_TOKEN_V2_ITEM_TITLE,
+    provider_token_v2_item_args,
+    provider_token_v2_policies,
 )
 
 
 class CloudflareProviderTokenTests(unittest.TestCase):
-    def test_candidate_policies_limit_dns_to_the_configured_zone(self):
+    def test_v2_policies_limit_dns_to_the_configured_zone(self):
         account_id = "account-id"
         zone_id = "zone-id"
 
-        policies = provider_token_candidate_policies(account_id, zone_id)
+        policies = provider_token_v2_policies(account_id, zone_id)
 
         self.assertEqual(len(policies), 2)
         self.assertEqual(
@@ -32,8 +32,8 @@ class CloudflareProviderTokenTests(unittest.TestCase):
             },
         )
 
-    def test_candidate_omits_unrelated_and_revoke_permissions(self):
-        policies = provider_token_candidate_policies("account-id", "zone-id")
+    def test_v2_omits_unrelated_and_revoke_permissions(self):
+        policies = provider_token_v2_policies("account-id", "zone-id")
         account_group_ids = {group["id"] for group in policies[0]["permission_groups"]}
 
         self.assertIn("5bc3f8b21c554832afc660159ab75fa4", account_group_ids)
@@ -41,14 +41,14 @@ class CloudflareProviderTokenTests(unittest.TestCase):
         self.assertNotIn("f2f1e4d555854b8593912806eb459691", account_group_ids)
         self.assertNotIn("969eb865330a4d68b215b0cc8fba64ea", account_group_ids)
 
-    def test_candidate_secret_is_stored_in_a_concealed_field(self):
-        item = provider_token_candidate_item_args(
+    def test_v2_secret_is_stored_in_a_concealed_field(self):
+        item = provider_token_v2_item_args(
             token="test-token-value",
             vault="vault-id",
         )
 
         field = item["sections"][0]["fields"][0]
-        self.assertEqual(item["title"], PROVIDER_TOKEN_CANDIDATE_ITEM_TITLE)
+        self.assertEqual(item["title"], PROVIDER_TOKEN_V2_ITEM_TITLE)
         self.assertEqual(field["label"], "credential")
         self.assertEqual(field["type"], "CONCEALED")
         self.assertEqual(field["value"], "test-token-value")

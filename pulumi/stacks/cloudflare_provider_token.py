@@ -8,8 +8,8 @@ import pulumi_onepassword as onepassword
 
 from stacks.cloudflare_exporter import zone_resource
 
-PROVIDER_TOKEN_CANDIDATE_NAME = "Pulumi migration candidate"
-PROVIDER_TOKEN_CANDIDATE_ITEM_TITLE = "pulumi-cloudflare-api-token-candidate"
+PROVIDER_TOKEN_V2_NAME = "Pulumi v2"
+PROVIDER_TOKEN_V2_ITEM_TITLE = "Pulumi v2 credentials"
 
 # Permissions required by the Cloudflare resources declared in this Pulumi
 # program. Keep account-level operations in the account policy and limit DNS
@@ -58,8 +58,8 @@ def get_cloudflare_provider_token() -> cloudflare.AccountToken:
     )
 
 
-def provider_token_candidate_policies(account_id: str, zone_id: str) -> list[dict]:
-    """Build scoped policies for the provider migration candidate."""
+def provider_token_v2_policies(account_id: str, zone_id: str) -> list[dict]:
+    """Build scoped policies for the Pulumi v2 token."""
     return [
         {
             "effect": "allow",
@@ -74,13 +74,13 @@ def provider_token_candidate_policies(account_id: str, zone_id: str) -> list[dic
     ]
 
 
-def provider_token_candidate_item_args(
+def provider_token_v2_item_args(
     token: pulumi.Input[str], vault: pulumi.Input[str]
 ) -> dict:
-    """Build the concealed 1Password item for the migration candidate token."""
+    """Build the concealed 1Password item for the Pulumi v2 token."""
     return {
         "category": "secure_note",
-        "title": PROVIDER_TOKEN_CANDIDATE_ITEM_TITLE,
+        "title": PROVIDER_TOKEN_V2_ITEM_TITLE,
         "vault": vault,
         "sections": [
             {
@@ -97,32 +97,28 @@ def provider_token_candidate_item_args(
     }
 
 
-def register_cloudflare_provider_token_candidate() -> None:
+def register_provider_token_v2() -> None:
     """Create a separate protected token; leave the active provider unchanged."""
     config = pulumi.Config("faerun")
     cloudflare_config = config.require_object("cloudflare_tunnels")
     account_id = cloudflare_config["accountId"]
     zone_id = cloudflare_config["zoneId"]
-    expires_on = pulumi.Config().require(
-        "cloudflare_provider_token_candidate_expires_on"
-    )
+    expires_on = pulumi.Config().require("pulumi_v2_expires_on")
 
     token = cloudflare.AccountToken(
-        "pulumi-cloudflare-api-token-candidate",
+        "pulumi-v2",
         account_id=account_id,
-        name=PROVIDER_TOKEN_CANDIDATE_NAME,
-        policies=provider_token_candidate_policies(account_id, zone_id),
+        name=PROVIDER_TOKEN_V2_NAME,
+        policies=provider_token_v2_policies(account_id, zone_id),
         expires_on=expires_on,
         opts=pulumi.ResourceOptions(protect=True),
     )
     credentials_item = onepassword.Item(
-        "pulumi-cloudflare-api-token-candidate-credentials",
-        **provider_token_candidate_item_args(
+        "pulumi-v2-credentials",
+        **provider_token_v2_item_args(
             token=pulumi.Output.secret(token.value),
             vault=onepassword.get_vault_output(name="Homelab").uuid,
         ),
         opts=pulumi.ResourceOptions(protect=True),
     )
-    pulumi.export(
-        "cloudflare_provider_token_candidate_item_uuid", credentials_item.uuid
-    )
+    pulumi.export("pulumi_v2_item_uuid", credentials_item.uuid)
