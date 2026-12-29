@@ -39,7 +39,7 @@ ZONE_PERMISSION_GROUPS = [
 
 
 def get_cloudflare_provider_token() -> cloudflare.AccountToken:
-    """Keep the imported token protected without rewriting its permission set."""
+    """Track the legacy token while preparing a safe state-only removal."""
     account_id = pulumi.Config("faerun").require_object("cloudflare_tunnels")[
         "accountId"
     ]
@@ -50,7 +50,9 @@ def get_cloudflare_provider_token() -> cloudflare.AccountToken:
         policies=[],
         status="active",
         opts=pulumi.ResourceOptions(
-            protect=True,
+            # Persist retention before the declaration is removed in a follow-up.
+            protect=False,
+            retain_on_delete=True,
             # Keep the existing provider credential's permissions unchanged.
             ignore_changes=["policies"],
         ),
