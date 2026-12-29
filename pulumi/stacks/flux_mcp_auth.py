@@ -7,12 +7,10 @@ from stacks.onepassword_items import generated_login_item_args
 from stacks.onepassword_vaults import vault_id
 
 
-FLUX_MCP_AUTH_ITEM_TITLE = "flux-mcp-auth"
-
-
 class FluxMcpAuth(pulumi.ComponentResource):
     """Own the Flux MCP bearer-token item and expose only its UUID."""
 
+    ITEM_TITLE = "flux-mcp-auth"
     item_uuid: pulumi.Output[str]
 
     def __init__(
@@ -25,7 +23,7 @@ class FluxMcpAuth(pulumi.ComponentResource):
         credentials_item = onepassword.Item(
             f"{name}-token",
             **generated_login_item_args(
-                title=FLUX_MCP_AUTH_ITEM_TITLE,
+                title=self.ITEM_TITLE,
                 username="mcp",
                 vault=vault_id("Homelab"),
                 password_length=64,
