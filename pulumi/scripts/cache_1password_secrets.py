@@ -9,6 +9,7 @@ one of the source values. Secret bytes are passed from ``op read`` to
 from __future__ import annotations
 
 import argparse
+import os
 import subprocess
 import sys
 from collections.abc import Callable, Sequence
@@ -56,6 +57,7 @@ def _run(
 def sync_secrets(
     environment: str,
     *,
+    op_binary: str = "op",
     dry_run: bool = False,
     runner: Runner = subprocess.run,
     output=sys.stdout,
@@ -76,7 +78,7 @@ def sync_secrets(
     values: dict[str, bytes] = {}
     for key, reference in SECRET_REFERENCES.items():
         result = _run(
-            ["op", "read", "--no-newline", reference],
+            [op_binary, "read", "--no-newline", reference],
             runner=runner,
             key=key,
         )
@@ -117,6 +119,11 @@ def main(argv: Sequence[str] | None = None) -> int:
         help="Fully qualified Pulumi ESC environment (org/project/environment)",
     )
     parser.add_argument(
+        "--op-binary",
+        default=os.environ.get("OP_CLI_PATH") or "op",
+        help="Path to the 1Password CLI binary (default: OP_CLI_PATH or op)",
+    )
+    parser.add_argument(
         "--dry-run",
         action="store_true",
         help="List keys that would be synchronized without reading or writing secrets",
@@ -124,7 +131,11 @@ def main(argv: Sequence[str] | None = None) -> int:
     args = parser.parse_args(argv)
 
     try:
-        sync_secrets(args.environment, dry_run=args.dry_run)
+        sync_secrets(
+            args.environment,
+            op_binary=args.op_binary,
+            dry_run=args.dry_run,
+        )
     except SyncError as exc:
         print(str(exc), file=sys.stderr)
         return 1

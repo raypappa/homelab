@@ -58,6 +58,8 @@ uv run python scripts/cache_1password_secrets.py \
 
 The script reads only the six fields referenced by the production stack. It passes each value from `op read --no-newline` to `pulumi env set --secret --string --file -` over stdin; values are not placed in command arguments, written to files, or printed. It requires an authenticated 1Password CLI and Pulumi CLI. Do not run it as part of CI or a Pulumi deployment: the static ESC copy is refreshed explicitly when the 1Password source changes.
 
+If `op` is not on `PATH`, set `OP_CLI_PATH` or pass `--op-binary /path/to/op`. The command-line option takes precedence.
+
 The legacy account-owned Cloudflare API token named `Pulumi` remains tracked as
 `pulumi-cloudflare-api-token` while it is prepared for state-only removal. Its
 policies are ignored. It is marked `retain_on_delete` so a follow-up removal from
