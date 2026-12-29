@@ -41,10 +41,11 @@ The obsolete `faerun-game-server` tunnel was deleted. Its `game.fieldsofbears.co
 
 The values under `environment.values.pulumiConfig` become Pulumi stack configuration. The default Cloudflare API token is passed as the provider's secret `cloudflare:apiToken` and resolves from the `Pulumi Cloudflare API token v2` item. The dedicated token-provisioner provider receives its secret API token from a separate 1Password item and is attached only to Cloudflare `AccountToken` resources. The `onepassword:serviceAccountToken` secret configures the 1Password provider. The 1Password item paths are references, not secret values. The `1password-secrets` ESC provider is currently in preview.
 
-The account-owned Cloudflare API token named `Pulumi` is imported as the
-protected `pulumi-cloudflare-api-token` resource. Its existing policies are
-intentionally ignored by Pulumi. The token remains active in 1Password; switching
-the default provider does not revoke or modify it.
+The legacy account-owned Cloudflare API token named `Pulumi` remains tracked as
+`pulumi-cloudflare-api-token` while it is prepared for state-only removal. Its
+policies are ignored. It is marked `retain_on_delete` so a follow-up removal from
+the program drops Pulumi state without calling Cloudflare's delete API. The
+credential and its 1Password item remain active and are not modified.
 
 The separate `Pulumi v2` token is created with an explicit
 permission list for account-token read access, Access apps and policies, Access
@@ -59,7 +60,8 @@ The `Pulumi v2` token is the default Cloudflare provider credential and does not
 have Account API Tokens Write. A separate token-provisioner credential is used
 only for the v2 and exporter AccountToken resources. Newly created account tokens
 do not receive Account API Tokens Write.
-The old `Pulumi` token remains protected and is not revoked by this change.
+The old `Pulumi` token remains active in Cloudflare and 1Password; this staged
+change does not revoke it or remove it from Pulumi state yet.
 
 ESC integration requires the Pulumi Cloud backend. From `pulumi/`, select the production stack and preview:
 
