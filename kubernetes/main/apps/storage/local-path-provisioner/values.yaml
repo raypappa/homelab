@@ -1,7 +1,8 @@
 ---
 helperImage:
   repository: alpine
-  tag: latest
+  # renovate: datasource=docker depName=alpine
+  tag: 3.25.1
 configmap:
   helperPod:
     namespaceOverride: local-path-provisioner
