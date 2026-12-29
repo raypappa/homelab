@@ -10,11 +10,7 @@ from stacks.cloudflare_tunnels import CloudflareTunnels
 from stacks.github_actions_oidc import register_github_actions_oidc
 from stacks.forgejo_admin import register_forgejo_admin_credentials
 from stacks.home_assistant import HomeAssistant
-from stacks.pagerduty import (
-    create_grafana_login_item,
-    register_grafana_events_api,
-    register_server_ops_service,
-)
+from stacks.pagerduty import ServerOps
 from stacks.route53_records import Route53ZoneRecords
 from stacks.weasel import Weasel
 
@@ -69,9 +65,7 @@ forgejo_admin_credentials = register_forgejo_admin_credentials()
 pulumi.export("forgejo_admin_item_uuid", forgejo_admin_credentials.uuid)
 register_cloudflare_exporter_token(cloudflare_token_provisioner)
 register_github_actions_oidc()
-server_ops = register_server_ops_service()
-grafana_events_api = register_grafana_events_api(server_ops.id)
-create_grafana_login_item(grafana_events_api.integration_key)
+ServerOps("server-ops")
 pulumi.export("home_assistant_access_key_id", ha.access_key_id)
 pulumi.export("home_assistant_secret_access_key", ha.secret_access_key)
 pulumi.export("cert_manager_aws_creds_access_key_id", cert_creds.access_key_id)
