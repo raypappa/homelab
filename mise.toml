@@ -20,7 +20,7 @@ version = "26.12.0"
 version = "latest"
 
 [tools."github:dprint/dprint"]
-version = "0.67.1"
+version = "0.67.2"
 
 [tools.fnox]
 version = "latest"
