@@ -4,7 +4,6 @@ from stacks.cert_aws_creds import CertManagerAwsCreds
 from stacks.cloudflare_exporter import register_cloudflare_exporter_token
 from stacks.cloudflare_provider_token import (
     PulumiProviderTokenV2,
-    get_cloudflare_provider_token,
 )
 from stacks.cloudflare_tunnels import CloudflareTunnels
 from stacks.github_actions_oidc import register_github_actions_oidc
@@ -45,7 +44,6 @@ cert_creds = CertManagerAwsCreds(
     hosted_zone_name=primary_hosted_zone_name,
 )
 CloudflareTunnels("cloudflare-tunnels")
-get_cloudflare_provider_token()
 cloudflare_config = pulumi.Config("faerun").require_object("cloudflare_tunnels")
 cloudflare_token_provisioner = cloudflare.Provider(
     "cloudflare-token-provisioner",
