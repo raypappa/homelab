@@ -48,16 +48,15 @@ retrieve or export that value. Its existing policies are intentionally ignored
 by Pulumi until they are reviewed separately, so importing this resource does
 not change the permissions of the credential currently running the deployment.
 
-The separate `Pulumi migration candidate` token is created with an explicit
+The separate `Pulumi v2` token is created with an explicit
 permission list for account-token management, Access apps and policies, Access
 service tokens, and Cloudflare tunnels. DNS Read/Write is limited to the
 configured `fieldsofbears.com` zone. It excludes unrelated read permissions and
-revoke permissions. The candidate expires on `2027-12-29T23:59:59Z`; its
-credential is stored only in the protected `pulumi-cloudflare-api-token-candidate`
-1Password Secure Note. The item UUID is exported as
-`cloudflare_provider_token_candidate_item_uuid`.
+revoke permissions. It expires on `2027-12-29T23:59:59Z`; its credential is
+stored only in the protected `Pulumi v2 credentials` 1Password Secure Note.
+The item UUID is exported as `pulumi_v2_item_uuid`.
 
-Creating the candidate does not change `cloudflare:apiToken`: the current
+Creating v2 does not change `cloudflare:apiToken`: the current
 provider continues using the existing `Pulumi` credential. Switching provider
 authentication and retiring the old token require a separate reviewed change.
 
@@ -68,7 +67,7 @@ pulumi stack select <ORG>/faerun/prod
 pulumi preview
 ```
 
-The migration candidate's account-level policy uses **Account API Tokens Read/Write**, **Access Apps Read/Write**, **Access Apps and Policies Read/Write**, **Access Policies Read**, **Access: Service Tokens Read/Write**, **Cloudflare One Connector: cloudflared Read/Write**, and **Cloudflare Tunnel Read/Write**. The separate zone policy grants only **DNS Read/Write** on `fieldsofbears.com`. This is a deliberately narrower starting point than the existing credential and must be reviewed against the full preview. The 1Password service account also needs permission to create and update items in the `Homelab` vault. Never paste a token into chat or commit its value to this repository.
+The v2 account-level policy uses **Account API Tokens Read/Write**, **Access Apps Read/Write**, **Access Apps and Policies Read/Write**, **Access Policies Read**, **Access: Service Tokens Read/Write**, **Cloudflare One Connector: cloudflared Read/Write**, and **Cloudflare Tunnel Read/Write**. The separate zone policy grants only **DNS Read/Write** on `fieldsofbears.com`. This is a deliberately narrower starting point than the existing credential and must be reviewed against the full preview. The 1Password service account also needs permission to create and update items in the `Homelab` vault. Never paste a token into chat or commit its value to this repository.
 
 Tunnel and remote configuration imports use `<account_id>/<tunnel_id>`. DNS record imports use `<zone_id>/<record_id>`; Access application imports use `accounts/<account_id>/<application_id>`. To add a tunnel, add one entry to `TUNNEL_BUNDLES` with its exact source, tunnel ID config key, associated DNS record IDs, and Access app IDs/policies. Only `config_src: cloudflare` entries carry a tunnel config. For local tunnels, leave route definitions in the existing cloudflared workload. Add tests for the bundle and review the complete preview before applying.
 

@@ -59,7 +59,7 @@ environment:
         whisparr:
           tunnelId: c42e9698-07b8-4732-984c-51e2a5ccbac2
       manage_cloudflare_exporter_token: true
-      cloudflare_provider_token_candidate_expires_on: '2027-12-29T23:59:59Z'
+      pulumi_v2_expires_on: '2027-12-29T23:59:59Z'
       cloudflare_exporter:
         zone_id: 9c2d58cf3133bf2ccf407649ddb68013
         expires_on: '2027-12-14T00:00:00Z'
