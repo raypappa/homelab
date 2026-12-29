@@ -7,7 +7,7 @@ helmCharts:
   - name: headlamp
     repo: https://kubernetes-sigs.github.io/headlamp
     releaseName: headlamp
-    version: 0.46.0
+    version: 0.47.0
     namespace: headlamp
     valuesFile: values.yaml
 resources:
