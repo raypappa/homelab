@@ -295,7 +295,7 @@ config:
                 - numberOfFailGrabs
                 - numberOfFailQueries
         - Flood:
-            href: https://flood.fieldsofbears.com
+            href: https://flood.internal.stoneydavis.com
             namespace: rtorrent
             app: rtorrent
             icon: sh-flood.svg
@@ -304,7 +304,7 @@ config:
               type: flood
               password: "{{HOMEPAGE_VAR_FLOOD_PASSWORD}}"
               username: "{{HOMEPAGE_VAR_FLOOD_USERNAME}}"
-              url: http://rtorrent.rtorrent.svc.cluster.local:3000
+              url: http://rtorrent-main.rtorrent.svc.cluster.local:3000
               fields:
                 - download
                 - upload
