@@ -19,6 +19,7 @@ from stacks.route53_records import Route53ZoneRecords
 from stacks.weasel import Weasel
 
 import pulumi
+import pulumi_cloudflare as cloudflare
 from pulumi_aws import route53
 
 primary_hosted_zone_name = "stoneydavis.com."
@@ -50,16 +51,23 @@ cert_creds = CertManagerAwsCreds(
 CloudflareTunnels("cloudflare-tunnels")
 get_cloudflare_provider_token()
 cloudflare_config = pulumi.Config("faerun").require_object("cloudflare_tunnels")
+cloudflare_token_provisioner = cloudflare.Provider(
+    "cloudflare-token-provisioner",
+    api_token=pulumi.Config("faerun").require_secret(
+        "cloudflare_token_provisioner_api_token"
+    ),
+)
 pulumi_v2 = PulumiProviderTokenV2(
     "pulumi-v2",
     account_id=cloudflare_config["accountId"],
     zone_id=cloudflare_config["zoneId"],
     expires_on=pulumi.Config().require("pulumi_v2_expires_on"),
+    provider=cloudflare_token_provisioner,
 )
 pulumi.export("pulumi_v2_item_uuid", pulumi_v2.item_uuid)
 forgejo_admin_credentials = register_forgejo_admin_credentials()
 pulumi.export("forgejo_admin_item_uuid", forgejo_admin_credentials.uuid)
-register_cloudflare_exporter_token()
+register_cloudflare_exporter_token(cloudflare_token_provisioner)
 register_github_actions_oidc()
 server_ops = register_server_ops_service()
 grafana_events_api = register_grafana_events_api(server_ops.id)
