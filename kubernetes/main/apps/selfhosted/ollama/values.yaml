@@ -17,7 +17,6 @@ pipelines:
   enabled: true
   image:
     repository: ghcr.io/open-webui/pipelines
-    # renovate: datasource=docker depName=ghcr.io/open-webui/pipelines versioning=docker digestInTag=true
     tag: main@sha256:b48e9bc338ce2be0acfbeff01810db72408a12f07739f9e3879c1f2b00952d6e
   podSecurityContext:
     runAsNonRoot: true

@@ -8,7 +8,7 @@ helmCharts:
     repo: https://raw.githubusercontent.com/open-webui/helm-charts/gh-pages
     releaseName: open-webui
     version: 19.0.0
-    valuesFile: ollama-values.yaml
+    valuesFile: values.yaml
   - name: cloudflare-tunnel
     repo: https://cloudflare.github.io/helm-charts
     version: 0.3.2

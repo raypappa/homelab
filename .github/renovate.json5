@@ -64,16 +64,6 @@
       enabled: false,
     },
     {
-      description: 'Use custom managers for digest-pinned Helm values not extracted by helm-values',
-      matchManagers: ['helm-values'],
-      matchPackageNames: [
-        'ghcr.io/open-webui/pipelines',
-        'mariadb',
-        'leantime/leantime',
-      ],
-      enabled: false,
-    },
-    {
       matchManagers: ['github-actions'],
       automerge: true,
       automergeType: 'pr',

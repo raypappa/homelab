@@ -9,7 +9,7 @@ helmCharts:
     namespace: leantime
     releaseName: leantime-svc
     version: 5.4.0
-    valuesFile: leantime-values.yaml
+    valuesFile: values.yaml
   - name: cloudflare-tunnel
     repo: https://cloudflare.github.io/helm-charts
     namespace: leantime
