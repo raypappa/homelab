@@ -62,7 +62,7 @@ environment:
       pulumi_v2_expires_on: '2027-12-29T23:59:59Z'
       cloudflare_exporter:
         zone_id: 9c2d58cf3133bf2ccf407649ddb68013
-        expires_on: '2027-12-14T00:00:00Z'
+        expires_on: '2027-12-29T23:59:59Z'
       aws:region: us-west-2
       faerun:weasel:
         primary_ipv6: 2607:5300:60:95cc::1
