@@ -4,6 +4,8 @@
 
 The connect server with external-secrets is deprecated. As such this is moving towards the sdk method using service tokens.
 
+The `onepassword-connect` `ClusterSecretStore` uses the 1Password SDK provider and a service-account token; it does not connect to a Connect server. Its read cache is enabled for one hour (up to 256 values). The active `ExternalSecret` resources continue to refresh every 24 hours. Cache entries are in-memory and may delay observing a rotated 1Password value by up to the cache TTL in addition to the ExternalSecret refresh interval.
+
 ## Deployment
 
 ```shell

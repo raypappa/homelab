@@ -6,6 +6,8 @@ import pulumi
 import pulumi_cloudflare as cloudflare
 import pulumi_onepassword as onepassword
 
+from stacks.onepassword_vaults import vault_id
+
 ZONE_SCOPE = "com.cloudflare.api.account.zone"
 EXPORTER_ITEM_TITLE = "cloudflare-exporter-credentials"
 # Stable Cloudflare permission group ID for zone-scoped Analytics Read.
@@ -85,7 +87,7 @@ def register_cloudflare_exporter_token(provider: cloudflare.Provider) -> None:
         **exporter_item_args(
             zone_id=zone_id,
             token=credentials,
-            vault=onepassword.get_vault_output(name="Homelab").uuid,
+            vault=vault_id("Homelab"),
         ),
         opts=pulumi.ResourceOptions(protect=True),
     )

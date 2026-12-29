@@ -37,9 +37,26 @@ The obsolete `faerun-game-server` tunnel was deleted. Its `game.fieldsofbears.co
 
 ### Required stack configuration
 
-`Pulumi.prod.yaml` contains the production configuration as an inline Pulumi ESC environment. It imports `faerun/1password`, which must expose `1passwordToken` as a secret; ESC uses that token to read credentials from 1Password and configure the `pulumi_onepassword` provider. The nonsecret Argo CD tunnel ID, AWS region, and existing `faerun:weasel` values are also declared in the file.
+`Pulumi.prod.yaml` imports two Pulumi ESC environments: `faerun/1password`, which must expose `1passwordToken` as a secret for the `pulumi_onepassword` provider, and `faerun/pulumi-secrets`, which holds static secret copies used by the production stack. The nonsecret Argo CD tunnel ID, AWS region, and existing `faerun:weasel` values are also declared in the file.
 
-The values under `environment.values.pulumiConfig` become Pulumi stack configuration. The default Cloudflare API token is passed as the provider's secret `cloudflare:apiToken` and resolves from the `Pulumi Cloudflare API token v2` item. The dedicated token-provisioner provider receives its secret API token from a separate 1Password item and is attached only to Cloudflare `AccountToken` resources. The `onepassword:serviceAccountToken` secret configures the 1Password provider. The 1Password item paths are references, not secret values. The `1password-secrets` ESC provider is currently in preview.
+The values under `environment.values.pulumiConfig` become Pulumi stack configuration. The `faerun/pulumi-secrets` environment contains encrypted values copied from the Cloudflare and PagerDuty items used by this stack. This avoids opening 1Password for every Pulumi environment resolution. The 1Password service-account token remains in `faerun/1password` and configures the `pulumi_onepassword` resource provider, which still calls 1Password when managing items.
+
+The 1Password vault UUID is a nonsecret constant in `stacks/onepassword_vaults.py`. Pulumi uses it directly rather than making repeated `getVault` API lookups. Add any additional vaults to that map before using them in tunnel credentials.
+
+#### Bootstrap or refresh the static ESC secrets
+
+Create the named environment once, then run the synchronization script locally when bootstrapping it or after rotating a source item:
+
+```shell
+pulumi env init crdavis/faerun/pulumi-secrets
+cd pulumi
+uv run python scripts/cache_1password_secrets.py \
+  --environment crdavis/faerun/pulumi-secrets --dry-run
+uv run python scripts/cache_1password_secrets.py \
+  --environment crdavis/faerun/pulumi-secrets
+```
+
+The script reads only the six fields referenced by the production stack. It passes each value from `op read --no-newline` to `pulumi env set --secret --string --file -` over stdin; values are not placed in command arguments, written to files, or printed. It requires an authenticated 1Password CLI and Pulumi CLI. Do not run it as part of CI or a Pulumi deployment: the static ESC copy is refreshed explicitly when the 1Password source changes.
 
 The legacy account-owned Cloudflare API token named `Pulumi` remains tracked as
 `pulumi-cloudflare-api-token` while it is prepared for state-only removal. Its
