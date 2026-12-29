@@ -49,7 +49,7 @@ by Pulumi until they are reviewed separately, so importing this resource does
 not change the permissions of the credential currently running the deployment.
 
 The separate `Pulumi v2` token is created with an explicit
-permission list for account-token management, Access apps and policies, Access
+permission list for account-token read access, Access apps and policies, Access
 service tokens, and Cloudflare tunnels. DNS Read/Write is limited to the
 configured `fieldsofbears.com` zone. It excludes unrelated read permissions and
 revoke permissions. It expires on `2027-12-29T23:59:59Z`; its credential is

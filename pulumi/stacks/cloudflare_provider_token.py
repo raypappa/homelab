@@ -15,7 +15,6 @@ PROVIDER_TOKEN_V2_ITEM_TITLE = "Pulumi Cloudflare API token v2"
 # program. Keep account-level operations in the account policy and limit DNS
 # operations to the configured fieldsofbears.com zone.
 ACCOUNT_PERMISSION_GROUPS = [
-    {"id": "5bc3f8b21c554832afc660159ab75fa4"},  # Account API Tokens Write
     {"id": "eb56a6953c034b9d97dd838155666f06"},  # Account API Tokens Read
     {"id": "1e13c5124ca64b72b1969a67e8829049"},  # Access: Apps and Policies Write
     {"id": "7ea222f6d5064cfa89ea366d7c1fee89"},  # Access: Apps and Policies Read
