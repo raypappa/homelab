@@ -56,7 +56,7 @@ version = "latest"
 
 # MikroTik / RouterOS .rsc tooling
 [tools."pypi:mktxp"]
-version = "2.1.1"
+version = "2.2.0"
 
 [tools."pypi:mikrotik-rsc-auditor"]
 version = "0.2.0"
