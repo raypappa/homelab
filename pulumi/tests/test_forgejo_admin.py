@@ -1,11 +1,17 @@
 import unittest
 
-from stacks.forgejo_admin import forgejo_admin_item_args
+from stacks.onepassword_items import generated_login_item_args
 
 
 class ForgejoAdminCredentialTests(unittest.TestCase):
     def test_login_item_uses_generated_password_and_no_literal_secret(self):
-        args = forgejo_admin_item_args("vault-id")
+        args = generated_login_item_args(
+            title="forgejo-admin",
+            username="cdavis",
+            vault="vault-id",
+            password_length=40,
+            symbols=True,
+        )
 
         self.assertEqual(args["category"], "login")
         self.assertEqual(args["title"], "forgejo-admin")

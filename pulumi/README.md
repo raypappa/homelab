@@ -29,7 +29,9 @@ Pulumi state; the component exports only the item's UUID. The item remains named
 `flux-mcp-auth-token` and aliases its former stack-root parent to preserve its
 identity. This component provisions the token source only; the external
 `mcp.flux:3001` service still requires separate `FLUX_MCP_TOKEN` configuration
-and end-to-end authentication verification.
+and end-to-end authentication verification. Flux MCP and Forgejo use the shared
+`generated_login_item_args()` builder in `stacks/onepassword_items.py` for their
+generated 1Password Login items.
 
 ## Cloudflare Tunnel configuration
 

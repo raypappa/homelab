@@ -3,24 +3,11 @@
 import pulumi
 import pulumi_onepassword as onepassword
 
+from stacks.onepassword_items import generated_login_item_args
+from stacks.onepassword_vaults import vault_id
+
 
 FLUX_MCP_AUTH_ITEM_TITLE = "flux-mcp-auth"
-
-
-def flux_mcp_auth_item_args(vault: pulumi.Input[str]) -> dict:
-    """Build a 1Password Login item with a generated bearer token."""
-    return {
-        "category": "login",
-        "title": FLUX_MCP_AUTH_ITEM_TITLE,
-        "vault": vault,
-        "username": "mcp",
-        "password_recipe": {
-            "length": 64,
-            "letters": True,
-            "digits": True,
-            "symbols": False,
-        },
-    }
 
 
 class FluxMcpAuth(pulumi.ComponentResource):
@@ -37,8 +24,12 @@ class FluxMcpAuth(pulumi.ComponentResource):
 
         credentials_item = onepassword.Item(
             f"{name}-token",
-            **flux_mcp_auth_item_args(
-                vault=onepassword.get_vault_output(name="Homelab").uuid,
+            **generated_login_item_args(
+                title=FLUX_MCP_AUTH_ITEM_TITLE,
+                username="mcp",
+                vault=vault_id("Homelab"),
+                password_length=64,
+                symbols=False,
             ),
             opts=pulumi.ResourceOptions(
                 parent=self,
