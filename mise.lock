@@ -310,6 +310,52 @@ url = "https://github.com/dprint/dprint/releases/download/0.67.2/dprint-x86_64-p
 url_api = "https://api.github.com/repos/dprint/dprint/releases/assets/917321791"
 provenance = "github-attestations"
 
+[[tools."github:etkecc/agru"]]
+version = "0.4.1"
+backend = "github:etkecc/agru"
+
+[tools."github:etkecc/agru"."platforms.linux-arm64"]
+checksum = "sha256:bab9ac7b8e22d1f468d1efce4188d8317ca16812a03622543ff18d22df45db56"
+checksum_source = "mise-versions"
+url = "https://github.com/etkecc/agru/releases/download/v0.4.1/agru_Linux_arm64.tar.gz"
+url_api = "https://api.github.com/repos/etkecc/agru/releases/assets/915549910"
+
+[tools."github:etkecc/agru"."platforms.linux-arm64-musl"]
+checksum = "sha256:bab9ac7b8e22d1f468d1efce4188d8317ca16812a03622543ff18d22df45db56"
+checksum_source = "mise-versions"
+url = "https://github.com/etkecc/agru/releases/download/v0.4.1/agru_Linux_arm64.tar.gz"
+url_api = "https://api.github.com/repos/etkecc/agru/releases/assets/915549910"
+
+[tools."github:etkecc/agru"."platforms.linux-x64"]
+checksum = "sha256:5d185c5742de42965e06fc640a526b67d4f072414ba8ee5dad5b02cb7d8946b7"
+checksum_source = "mise-versions"
+url = "https://github.com/etkecc/agru/releases/download/v0.4.1/agru_Linux_x86_64.tar.gz"
+url_api = "https://api.github.com/repos/etkecc/agru/releases/assets/915549825"
+
+[tools."github:etkecc/agru"."platforms.linux-x64-musl"]
+checksum = "sha256:5d185c5742de42965e06fc640a526b67d4f072414ba8ee5dad5b02cb7d8946b7"
+checksum_source = "mise-versions"
+url = "https://github.com/etkecc/agru/releases/download/v0.4.1/agru_Linux_x86_64.tar.gz"
+url_api = "https://api.github.com/repos/etkecc/agru/releases/assets/915549825"
+
+[tools."github:etkecc/agru"."platforms.macos-arm64"]
+checksum = "sha256:636191edb8d0568a437798cb7271f1189c3e019bf5de875efcb195b0e1009583"
+checksum_source = "mise-versions"
+url = "https://github.com/etkecc/agru/releases/download/v0.4.1/agru_Darwin_arm64.tar.gz"
+url_api = "https://api.github.com/repos/etkecc/agru/releases/assets/915549822"
+
+[tools."github:etkecc/agru"."platforms.macos-x64"]
+checksum = "sha256:d15ea587ada2511372660e2a213813b6184da9af846e38f74ad0d50cf7143e0c"
+checksum_source = "mise-versions"
+url = "https://github.com/etkecc/agru/releases/download/v0.4.1/agru_Darwin_x86_64.tar.gz"
+url_api = "https://api.github.com/repos/etkecc/agru/releases/assets/915549823"
+
+[tools."github:etkecc/agru"."platforms.windows-x64"]
+checksum = "sha256:7f77031eff633b91462ea046970d0587f328a025f1db14c716c0e5602164f8b7"
+checksum_source = "mise-versions"
+url = "https://github.com/etkecc/agru/releases/download/v0.4.1/agru_Windows_x86_64.zip"
+url_api = "https://api.github.com/repos/etkecc/agru/releases/assets/915549826"
+
 [[tools."github:go-task/task"]]
 version = "3.55.0"
 backend = "github:go-task/task"
