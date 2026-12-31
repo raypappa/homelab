@@ -28,6 +28,16 @@ controllers:
           FLOOD_OPTION_PORT: 3000
           FLOOD_OPTION_ALLOWEDPATH: "/library"
           FLOOD_OPTION_AUTH: "default"
+        securityContext:
+          runAsNonRoot: true
+          runAsUser: 1001
+          runAsGroup: 1001
+          allowPrivilegeEscalation: false
+          capabilities:
+            drop:
+              - ALL
+          seccompProfile:
+            type: RuntimeDefault
       rtorrent:
         image:
           repository: ghcr.io/crazy-max/rtorrent-rutorrent
