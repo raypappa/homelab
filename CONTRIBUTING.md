@@ -17,6 +17,25 @@ namespace, also allow the named `Namespace` resource in
 `spec.clusterResourceWhitelist`. For apps in the `platform` project, update
 `kubernetes/main/bootstrap/argocd/base/platform-project.yaml`.
 
+### Shared `/library` NFS mounts
+
+Apps that need the existing shared `/library` tree should define a static NFS
+CSI `PersistentVolume` and a namespaced `PersistentVolumeClaim` in the app's
+`base/` directory, then mount the claim at `/library` with `existingClaim` in
+the Helm values. See
+`kubernetes/main/apps/downloads/prowlarr/base/library-pvc.yaml` and
+`kubernetes/main/apps/downloads/prowlarr/values.yaml` for an example.
+
+`PersistentVolume` is cluster-scoped. Add its exact name to
+`kubernetes/main/bootstrap/argocd/base/workloads-project.yaml` under
+`spec.clusterResourceWhitelist`; the `workloads` project intentionally allows
+only named PVs. Do not add a wildcard PV permission.
+
+The `nfs-ip` StorageClass dynamically provisions a per-claim subdirectory under
+the NFS export. Use that for isolated directories; it does not expose the
+existing shared `/library` root used by apps that exchange files under paths
+such as `/library/downloads`.
+
 Do not hand-edit `wave` values in `config.json`; the dependency graph script
 computes them from each app's `dependencies`.
 
