@@ -21,6 +21,7 @@ resources:
   - ./base/library-pvc.yaml
   - ./base/volsync-external-secret.yaml
   - ./base/volsync-replication-source.yaml
+  - ./base/config-pvc.yaml
   - ./base/volsync-replication-destination.yaml
   - ./base/external-secret.yaml
   - ./base/tailscale-serve-config.yaml

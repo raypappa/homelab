@@ -8,9 +8,6 @@ defaultPodOptions:
     fsGroupChangePolicy: OnRootMismatch
 controllers:
   main:
-    pod:
-      nodeSelector:
-        kubernetes.io/hostname: puma
     annotations:
       reloader.stakater.com/auto: "true"
     type: deployment
@@ -53,6 +50,9 @@ controllers:
           - import=/config/.rtorrent.rc
         env:
           HOME: /config
+          TERM: xterm
+        stdin: true
+        tty: true
         securityContext:
           runAsNonRoot: true
           runAsUser: 1001
@@ -383,22 +383,12 @@ configMaps:
         method.insert = cfg.download_readarr, private|const|string, (cat, (cfg.done), "readarr/")
         method.insert = d.data_path, simple, "if=(d.is_multi_file), (cat, (d.directory), /), (cat, (d.directory), /, (d.name))"
 
-        fs.mkdir.recursive = (cat,(cfg.basedir))
-        fs.mkdir.recursive = (cat,(cfg.download))
-        fs.mkdir = (cat,(cfg.logs))
-        fs.mkdir.recursive = (cat, (cfg.default_download))
-        fs.mkdir.recursive = (cat, (cfg.download_sonarr))
-        fs.mkdir.recursive = (cat, (cfg.download_radarr))
-        fs.mkdir.recursive = (cat, (cfg.download_readarr))
+        execute.throw = mkdir, -p, (cfg.basedir), (cfg.download), (cfg.logs), (cfg.session), (cat, (cfg.watch), "load/"), (cat, (cfg.watch), "start/"), (cfg.default_download), (cfg.download_sonarr), (cfg.download_radarr), (cfg.download_readarr)
 
         directory.default.set = (cat, (cfg.default_download))
-        fs.mkdir = (cat,(cfg.session))
-        fs.mkdir = (cat,(cfg.watch))
-        fs.mkdir = (cat,(cfg.watch),"/load")
-        fs.mkdir = (cat,(cfg.watch),"/start")
 
-        schedule2 = watch_load, 11, 10, ((load.verbose, (cat, (cfg.watch), "load/*.torrent")))
-        schedule2 = watch_start, 10, 10, ((load.start_verbose, (cat, (cfg.watch), "start/*.torrent")))
+        schedule = watch_load, 11, 10, ((load.verbose, (cat, (cfg.watch), "load/*.torrent")))
+        schedule = watch_start, 10, 10, ((load.start_verbose, (cat, (cfg.watch), "start/*.torrent")))
 
         network.listen.port.range.set = 21284-21300
         network.listen.port.random.set = no
@@ -417,17 +407,18 @@ configMaps:
         throttle.max_peers.seed.set = 80
         trackers.numwant.set = 80
         network.max_open_files.set = 600
-        network.max_open_sockets.set = 300
+        network.max_open_sockets.set = 512
         pieces.memory.max.set = 1800M
         system.file.allocate.set = 1
         session.path.set = (cat, (cfg.session))
         log.execute = (cat, (cfg.logs), "execute.log")
-        encoding.add = utf8
-        system.daemon.set = true
+        # Keep rTorrent in the foreground as the Kubernetes container process.
+        system.daemon.set = no
         system.umask.set = 0002
         system.cwd.set = (directory.default)
 
-        network.http.max_open.set = 50
+        # rTorrent 0.16 allocates HTTP sockets through the socket manager.
+        system.sockets.http.min_alloc.set = 50
         network.http.dns_cache_timeout.set = 25
         network.scgi.open_local = (cat, (cfg.basedir), "rtorrent.sock")
         network.scgi.use_gzip.set = false
