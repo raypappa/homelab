@@ -85,4 +85,7 @@ spec:
       name: radarr-library-nfs
     - group: ""
       kind: PersistentVolume
+      name: rtorrent-library-nfs
+    - group: ""
+      kind: PersistentVolume
       name: spotizerr-library-downloads-nfs
