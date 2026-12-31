@@ -11,5 +11,5 @@
     "rook-ceph-cluster",
     "tempo-operator"
   ],
-  "wave": "5"
+  "wave": "6"
 }

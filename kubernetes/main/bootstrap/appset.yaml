@@ -56,6 +56,11 @@ spec:
               operator: In
               values:
                 - "7"
+        - matchExpressions:
+            - key: configWave
+              operator: In
+              values:
+                - "8"
   template:
     metadata:
       name: "{{.appName}}"
@@ -73,9 +78,6 @@ spec:
         automated:
           selfHeal: true
           prune: false
-        syncOptions:
-          - CreateNamespace=true
-          - "ServerSideApply={{.serverSideApply}}"
       source:
         repoURL: https://github.com/raypappa/homelab.git
         targetRevision: HEAD
@@ -86,8 +88,14 @@ spec:
   templatePatch: |-
     spec:
       ignoreDifferences: {{ .ignoreDifferences | toJson }}
-      {{- if index . "prune" }}
       syncPolicy:
+        syncOptions:
+          - CreateNamespace=true
+          - "ServerSideApply={{.serverSideApply}}"
+          {{ if hasKey . "respectIgnoreDifferences" }}
+          - RespectIgnoreDifferences=true
+          {{ end }}
+      {{- if index . "prune" }}
         automated:
           prune: true
       {{- end }}

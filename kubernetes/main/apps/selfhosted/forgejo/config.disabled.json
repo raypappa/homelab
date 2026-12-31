@@ -12,5 +12,5 @@
     "prometheus-operator",
     "metallb"
   ],
-  "wave": "6"
+  "wave": "7"
 }

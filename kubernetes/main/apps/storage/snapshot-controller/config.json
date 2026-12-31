@@ -3,8 +3,18 @@
   "appName": "snapshot-controller",
   "project": "platform",
   "serverSideApply": false,
-  "ignoreDifferences": [],
+  "ignoreDifferences": [
+    {
+      "group": "apiextensions.k8s.io",
+      "kind": "CustomResourceDefinition",
+      "name": "volumegroupsnapshotcontents.groupsnapshot.storage.k8s.io",
+      "jsonPointers": [
+        "/spec/conversion/webhook/clientConfig/caBundle"
+      ]
+    }
+  ],
+  "respectIgnoreDifferences": true,
   "group": "storage-operator",
-  "dependencies": ["prometheus-operator"],
-  "wave": "2"
+  "dependencies": ["cert-manager", "prometheus-operator", "reloader"],
+  "wave": "4"
 }

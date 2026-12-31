@@ -9,3 +9,20 @@ helmCharts:
     repo: https://piraeus.io/helm-charts/
     version: 5.4.1
     valuesFile: values.yaml
+resources:
+  - issuer.yaml
+patches:
+  - target:
+      group: cert-manager.io
+      version: v1
+      kind: Certificate
+      name: snapshot-controller-conversion-webhook
+    patch: |-
+      apiVersion: cert-manager.io/v1
+      kind: Certificate
+      metadata:
+        name: snapshot-controller-conversion-webhook
+      spec:
+        secretTemplate:
+          annotations:
+            argocd.argoproj.io/compare-options: IgnoreExtraneous
