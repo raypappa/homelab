@@ -10,5 +10,5 @@
     "prometheus-operator",
     "rook-ceph-cluster"
   ],
-  "wave": "5"
+  "wave": "6"
 }

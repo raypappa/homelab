@@ -11,5 +11,5 @@
     "rook-ceph-cluster",
     "loki-operator"
   ],
-  "wave": "5"
+  "wave": "6"
 }
