@@ -404,7 +404,7 @@ configMaps:
         throttle.max_peers.seed.set = 80
         trackers.numwant.set = 80
         network.max_open_files.set = 600
-        network.max_open_sockets.set = 300
+        network.max_open_sockets.set = 512
         pieces.memory.max.set = 1800M
         system.file.allocate.set = 1
         session.path.set = (cat, (cfg.session))
