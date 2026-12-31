@@ -414,7 +414,8 @@ configMaps:
         system.umask.set = 0002
         system.cwd.set = (directory.default)
 
-        network.http.max_open.set = 50
+        # rTorrent 0.16 allocates HTTP sockets through the socket manager.
+        system.sockets.http.min_alloc.set = 50
         network.http.dns_cache_timeout.set = 25
         network.scgi.open_local = (cat, (cfg.basedir), "rtorrent.sock")
         network.scgi.use_gzip.set = false
