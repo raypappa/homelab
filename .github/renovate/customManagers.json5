@@ -37,6 +37,17 @@
       "autoReplaceStringTemplate": "{{{annotation}}}\\n{{{indent}}}tag: {{{newValue}}}\\n{{{indent}}}digest: {{{newDigest}}}"
     },
     {
+      "description": "Update commit-pinned Ansible Galaxy Git dependencies",
+      "customType": "regex",
+      "managerFilePatterns": [
+        "/^ansible/requirements(?:-fallback)?\\.yaml$/"
+      ],
+      "matchStrings": [
+        "(?<indent>[ \\t]*)version:[ \\t]*[^0-9a-f]*(?<currentDigest>[0-9a-f]{40})[^\\n]*# renovate: datasource=(?<datasource>git-refs) depName=(?<depName>\\S+) packageName=(?<packageName>\\S+) currentValue=(?<currentValue>\\S+)"
+      ],
+      "autoReplaceStringTemplate": "{{{indent}}}version: '{{{newDigest}}}' # renovate: datasource=git-refs depName={{{depName}}} packageName={{{packageName}}} currentValue={{{newValue}}}"
+    },
+    {
       "customType": "regex",
       "description": "Process custom dependencies",
       "fileMatch": [
