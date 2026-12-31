@@ -22,8 +22,9 @@ task check
 default. To trial Agru for the Git-pinned requirements, run
 `task ansible:configure:agru`; it uses Agru for the compatible set and
 `ansible-galaxy` for collections Agru v0.4.1 cannot identify from their Git
-repository names. The default can move to Agru after a release supports those
-collections.
+repository names. `mise exec` installs and runs the pinned Agru version if it
+is not already available. The default can move to Agru after a release supports
+those collections.
 
 ______________________________________________________________________
 
