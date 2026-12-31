@@ -1,0 +1,21 @@
+---
+# yaml-language-server: $schema=https://raw.githubusercontent.com/ansible/ansible-lint/main/src/ansiblelint/schemas/requirements.json
+# Agru v0.4.1 cannot install these repo/FQCN mismatches; use ansible-galaxy until the next Agru release.
+collections:
+  - name: git+https://github.com/stoneydavis/ansible-collection-pterodactyl.git
+    version: "59b896f9949a65e4f916e8aa80e8d75510a61833" # renovate: datasource=git-refs depName=maxhoesel.pterodactyl packageName=https://github.com/stoneydavis/ansible-collection-pterodactyl.git currentValue=main
+    type: git
+  # renovate: datasource=galaxy-collection packageName=artis3n.tailscale
+  - name: artis3n.tailscale
+    version: "1.2.1"
+  # renovate: datasource=galaxy-collection packageName=ttafsir.sqlite_utils
+  - name: ttafsir.sqlite_utils
+    version: "1.4.0"
+  - name: git+https://github.com/raypappa/ansible-role-valkey.git
+    version: "467f0738cb89ec6de5aaa78cc58886c33f33a28f" # renovate: datasource=git-refs depName=stoneydavis.valkey packageName=https://github.com/raypappa/ansible-role-valkey.git currentValue=master
+    type: git
+  # community.general and community.docker declare this collection as a dependency.
+  # Keep it on Galaxy while the current Agru release cannot map its repository basename to the _v1 FQCN.
+  # renovate: datasource=galaxy-collection packageName=community.library_inventory_filtering_v1
+  - name: community.library_inventory_filtering_v1
+    version: "1.1.5"

@@ -43,8 +43,18 @@ tasks:
         vars:
           CLI_ARGS: -C -D
   configure:
-    desc: Install roles and collections
+    desc: Install Ansible dependencies with ansible-galaxy
     aliases:
       - setup
     cmds:
+      - task: configure:ansible-galaxy
+  configure:ansible-galaxy:
+    desc: Install all Ansible dependencies with ansible-galaxy
+    cmds:
       - uv run ansible-galaxy install -r requirements.yaml
+      - uv run ansible-galaxy install -r requirements-fallback.yaml
+  configure:agru:
+    desc: Install Agru-compatible dependencies with Agru and the remainder with ansible-galaxy
+    cmds:
+      - agru -r requirements.yaml
+      - uv run ansible-galaxy install -r requirements-fallback.yaml

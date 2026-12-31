@@ -1,57 +1,50 @@
 ---
 # yaml-language-server: $schema=https://raw.githubusercontent.com/ansible/ansible-lint/main/src/ansiblelint/schemas/requirements.json
+# Agru-compatible Git dependencies. Commit SHAs are resolved from the ref in each Renovate comment.
 roles:
-  # renovate: datasource=git-refs packageName=https://github.com/raypappa/ansible-role-mise.git
-  - src: https://github.com/raypappa/ansible-role-mise.git
+  - src: git+https://github.com/raypappa/ansible-role-mise.git
     name: raypappa.mise
-    version: "main"
-  # renovate: datasource=git-refs packageName=https://github.com/xolyu/ansible-role-mariadb.git
-  - src: https://github.com/xolyu/ansible-role-mariadb.git
+    version: "3e6e1f827ee9e8fe04b3656b7088684dafa485ff" # renovate: datasource=git-refs depName=raypappa.mise packageName=https://github.com/raypappa/ansible-role-mise.git currentValue=main
+  - src: git+https://github.com/xolyu/ansible-role-mariadb.git
     name: xolyu.mariadb
-    version: "2290e0558ca153185072b133769dfd50cbfe1b35"
-  - name: hussainweb.chezmoi
-    version: main
-  - src: https://github.com/raypappa/ansible-role-coturn.git
+    version: "2290e0558ca153185072b133769dfd50cbfe1b35" # renovate: datasource=git-refs depName=xolyu.mariadb packageName=https://github.com/xolyu/ansible-role-mariadb.git currentValue=0.3.1
+  - src: git+https://github.com/hussainweb/ansible-role-chezmoi.git
+    name: hussainweb.chezmoi
+    version: "83cac49c381fcc883ed7bdbcd07a1308eb52445d" # renovate: datasource=git-refs depName=hussainweb.chezmoi packageName=https://github.com/hussainweb/ansible-role-chezmoi.git currentValue=main
+  - src: git+https://github.com/raypappa/ansible-role-coturn.git
     name: raypappa.coturn
-    version: "main"
-  # renovate: datasource=galaxy packageName=geerlingguy.certbot
-  - name: geerlingguy.certbot
-    version: 5.4.1
-  # renovate: datasource=git-refs packageName=https://github.com/nginx/ansible-role-nginx.git currentValue=main
+    version: "cc83bae220650327a21cb24c9eb1513d1f23fe8a" # renovate: datasource=git-refs depName=raypappa.coturn packageName=https://github.com/raypappa/ansible-role-coturn.git currentValue=main
+  - src: git+https://github.com/geerlingguy/ansible-role-certbot.git
+    name: geerlingguy.certbot
+    version: "d35de757e01902399e685c2b344823ebc09b3372" # renovate: datasource=git-refs depName=geerlingguy.certbot packageName=https://github.com/geerlingguy/ansible-role-certbot.git currentValue=5.4.1
   - name: nginxinc.nginx
-    src: https://github.com/nginx/ansible-role-nginx.git
-    version: 5271d0c6b23f81bbbebed427b460330b2d04158f
-  # renovate: datasource=git-refs packageName=https://github.com/nginx/ansible-role-nginx-config.git currentValue=main
+    src: git+https://github.com/nginx/ansible-role-nginx.git
+    version: "5271d0c6b23f81bbbebed427b460330b2d04158f" # renovate: datasource=git-refs depName=nginxinc.nginx packageName=https://github.com/nginx/ansible-role-nginx.git currentValue=main
   - name: nginxinc.nginx_config
-    src: https://github.com/nginx/ansible-role-nginx-config.git
-    version: 2df21603d958a6171c7a7d5d274cfc5e84f85a05
+    src: git+https://github.com/nginx/ansible-role-nginx-config.git
+    version: "2df21603d958a6171c7a7d5d274cfc5e84f85a05" # renovate: datasource=git-refs depName=nginxinc.nginx_config packageName=https://github.com/nginx/ansible-role-nginx-config.git currentValue=main
 collections:
-  # renovate: datasource=galaxy-collection packageName=community.general
-  - name: community.general
-    version: "14.1.0"
-  - name: https://github.com/stoneydavis/ansible-collection-pterodactyl.git
+  - name: git+https://github.com/ansible-collections/community.general.git
+    version: "cc761228a823927e5e9e85a6d8b0683aa0269ddd" # renovate: datasource=git-refs depName=community.general packageName=https://github.com/ansible-collections/community.general.git currentValue=14.1.0
     type: git
-  # renovate: datasource=galaxy-collection packageName=community.docker
-  - name: community.docker
-    version: "5.4.2"
-  # renovate: datasource=galaxy-collection packageName=artis3n.tailscale
-  - name: artis3n.tailscale
-    version: "1.2.1"
-  # renovate: datasource=galaxy-collection packageName=community.crypto
-  - name: community.crypto
-    version: "3.6.1"
-  # renovate: datasource=galaxy-collection packageName=kubernetes.core
-  - name: kubernetes.core
-    version: "7.0.0"
-  # renovate: datasource=galaxy-collection packageName=ttafsir.sqlite_utils
-  - name: ttafsir.sqlite_utils
-    version: "1.4.0"
-  - name: https://github.com/raypappa/ansible-role-valkey.git
-    version: "master"
+  - name: git+https://github.com/ansible-collections/community.docker.git
+    version: "ade613b433b4511d918141ad926b88b5c623a207" # renovate: datasource=git-refs depName=community.docker packageName=https://github.com/ansible-collections/community.docker.git currentValue=5.4.2
     type: git
-  # renovate: datasource=galaxy-collection packageName=ansible.posix
-  - name: ansible.posix
-    version: "2.2.2"
-  # renovate: datasource=galaxy-collection packageName=community.routeros
-  - name: community.routeros
-    version: "3.24.1"
+  - name: git+https://github.com/ansible-collections/community.crypto.git
+    version: "89b5a056b85340fef00e937cc1e59c1d893cca7d" # renovate: datasource=git-refs depName=community.crypto packageName=https://github.com/ansible-collections/community.crypto.git currentValue=3.6.1
+    type: git
+  - name: git+https://github.com/ansible-collections/kubernetes.core.git
+    version: "a58580960110c95154d925dda47f7bfa1ac4aea5" # renovate: datasource=git-refs depName=kubernetes.core packageName=https://github.com/ansible-collections/kubernetes.core.git currentValue=7.0.0
+    type: git
+  - name: git+https://github.com/ansible-collections/ansible.netcommon.git
+    version: "7ac21f9a01c04d76bf6a1d16fcd1a4f8dec3c4de" # renovate: datasource=git-refs depName=ansible.netcommon packageName=https://github.com/ansible-collections/ansible.netcommon.git currentValue=v8.8.1
+    type: git
+  - name: git+https://github.com/ansible-collections/ansible.utils.git
+    version: "1f3e1bdfe2ba8904d397222dd6f90911d6f2402b" # renovate: datasource=git-refs depName=ansible.utils packageName=https://github.com/ansible-collections/ansible.utils.git currentValue=v6.1.1
+    type: git
+  - name: git+https://github.com/ansible-collections/ansible.posix.git
+    version: "e98d9a0756458be1ac710988498000973889075c" # renovate: datasource=git-refs depName=ansible.posix packageName=https://github.com/ansible-collections/ansible.posix.git currentValue=2.2.2
+    type: git
+  - name: git+https://github.com/ansible-collections/community.routeros.git
+    version: "3208e43da8cbaf3450431121caf13f3fa1e2ce7f" # renovate: datasource=git-refs depName=community.routeros packageName=https://github.com/ansible-collections/community.routeros.git currentValue=3.24.1
+    type: git

@@ -37,7 +37,7 @@
   'ansible-galaxy': {
     enabled: true,
     managerFilePatterns: [
-      '/(^|/)(galaxy|requirements)(\\.ansible)?\\.ya?ml$/',
+      '/(^|/)(galaxy|requirements(?:-fallback)?)(\\.ansible)?\\.ya?ml$/',
     ],
   },
   argocd: {
@@ -47,6 +47,16 @@
     ],
   },
   packageRules: [
+    {
+      description: 'Use the custom Git-ref manager for commit-pinned Ansible Git requirements',
+      matchManagers: ['ansible-galaxy'],
+      matchDatasources: ['github-tags', 'git-tags'],
+      matchFileNames: [
+        'ansible/requirements.yaml',
+        'ansible/requirements-fallback.yaml'
+      ],
+      enabled: false,
+    },
     {
       description: 'Group Helm binary updates across GitHub Actions and Ansible',
       matchPackageNames: ['helm', 'helm/helm'],
