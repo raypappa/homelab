@@ -47,42 +47,42 @@ url_api = "https://api.github.com/repos/FiloSottile/age/releases/assets/81776540
 provenance = "github-attestations"
 
 [[tools.fnox]]
-version = "1.54.0"
+version = "1.55.0"
 backend = "packslip:github.com/jdx/fnox"
 
 [tools.fnox."platforms.linux-arm64"]
-checksum = "sha256:6f107f635092a8757dced7d473c6a746e947f2137717dc23d6414caa058e66b2"
-url = "https://github.com/jdx/fnox/releases/download/v1.54.0/fnox-aarch64-unknown-linux-gnu.tar.gz"
+checksum = "sha256:8ce78051ad9db431afaa07b941005872dab084a0c82b3a1f4e52aad87f7dc020"
+url = "https://github.com/jdx/fnox/releases/download/v1.55.0/fnox-aarch64-unknown-linux-gnu.tar.gz"
 signer = "sigstore-oidc:https://github.com/jdx/fnox/.github/workflows/release.yml"
 
 [tools.fnox."platforms.linux-arm64-musl"]
-checksum = "sha256:f9db4d0b97629a67346fa90a634226697fed6bfd21e3e109aa691ca5af6be750"
-url = "https://github.com/jdx/fnox/releases/download/v1.54.0/fnox-aarch64-unknown-linux-musl.tar.gz"
+checksum = "sha256:77b304408dc09a08abcefb775bf445c5a3bb74b1b252a81e448cc7c0b3612150"
+url = "https://github.com/jdx/fnox/releases/download/v1.55.0/fnox-aarch64-unknown-linux-musl.tar.gz"
 signer = "sigstore-oidc:https://github.com/jdx/fnox/.github/workflows/release.yml"
 
 [tools.fnox."platforms.linux-x64"]
-checksum = "sha256:ce30a18f373b16e6a5eff53641fe223863589b13a5b572c6e12872cc8d33f9ce"
-url = "https://github.com/jdx/fnox/releases/download/v1.54.0/fnox-x86_64-unknown-linux-gnu.tar.gz"
+checksum = "sha256:f5509433c00514fc4e44f31b186acc0814d11eb2147067f4977cf890a5950f44"
+url = "https://github.com/jdx/fnox/releases/download/v1.55.0/fnox-x86_64-unknown-linux-gnu.tar.gz"
 signer = "sigstore-oidc:https://github.com/jdx/fnox/.github/workflows/release.yml"
 
 [tools.fnox."platforms.linux-x64-musl"]
-checksum = "sha256:a43f2e75566d591cba240662b1a1c165d0f57183e1e87df696408b5e35b8f238"
-url = "https://github.com/jdx/fnox/releases/download/v1.54.0/fnox-x86_64-unknown-linux-musl.tar.gz"
+checksum = "sha256:a02d247e72e6108b6b840cf23287cebde522650ef4b52ef8f284d22f13f9a128"
+url = "https://github.com/jdx/fnox/releases/download/v1.55.0/fnox-x86_64-unknown-linux-musl.tar.gz"
 signer = "sigstore-oidc:https://github.com/jdx/fnox/.github/workflows/release.yml"
 
 [tools.fnox."platforms.macos-arm64"]
-checksum = "sha256:6c15346867e441bf0e8cac2083e897b08c075f46ce9fb8162bad308e53b1521d"
-url = "https://github.com/jdx/fnox/releases/download/v1.54.0/fnox-aarch64-apple-darwin.tar.gz"
+checksum = "sha256:4e2f81e4db5cafb2d1eaca95fea891e94e90bc0991a5383230f3e698a2b6a6b4"
+url = "https://github.com/jdx/fnox/releases/download/v1.55.0/fnox-aarch64-apple-darwin.tar.gz"
 signer = "sigstore-oidc:https://github.com/jdx/fnox/.github/workflows/release.yml"
 
 [tools.fnox."platforms.macos-x64"]
-checksum = "sha256:3bfcee57166cd195b4985ee1284ce63fb61559aac2f29620bfaff7cd9487b903"
-url = "https://github.com/jdx/fnox/releases/download/v1.54.0/fnox-x86_64-apple-darwin.tar.gz"
+checksum = "sha256:472413f32c795aab205216ba325e17ac6f35346d0edf88d9afc8033b5fc0e4b2"
+url = "https://github.com/jdx/fnox/releases/download/v1.55.0/fnox-x86_64-apple-darwin.tar.gz"
 signer = "sigstore-oidc:https://github.com/jdx/fnox/.github/workflows/release.yml"
 
 [tools.fnox."platforms.windows-x64"]
-checksum = "sha256:f4cb992d97372db09c85be33f02484d576917ecd226abd87f7ab7bf2104ddbd8"
-url = "https://github.com/jdx/fnox/releases/download/v1.54.0/fnox-x86_64-pc-windows-msvc.zip"
+checksum = "sha256:722d54b039458be3a6f1c99310043a6ed4b729e6b081db39c5aac658ddb51892"
+url = "https://github.com/jdx/fnox/releases/download/v1.55.0/fnox-x86_64-pc-windows-msvc.zip"
 signer = "sigstore-oidc:https://github.com/jdx/fnox/.github/workflows/release.yml"
 
 [[tools."github:argoproj/argo-cd"]]
@@ -178,45 +178,45 @@ url_api = "https://api.github.com/repos/astral-sh/ruff/releases/assets/896881727
 provenance = "github-attestations"
 
 [[tools."github:darksworm/argonaut"]]
-version = "2.20.1"
+version = "2.21.0"
 backend = "github:darksworm/argonaut"
 unsupported_platforms = ["windows-x64"]
 
 [tools."github:darksworm/argonaut"."platforms.linux-arm64"]
-checksum = "sha256:f10b4c17b1bbf7fdd244d06166a6e24fedf6a527588fcaf97f0493ebcab11d1f"
+checksum = "sha256:25ca6c57b9d7d615cf77791647d753718e390001c893a6c8fa9705d090f69db6"
 checksum_source = "mise-versions"
-url = "https://github.com/darksworm/argonaut/releases/download/v2.20.1/argonaut-2.20.1-linux-arm64.tar.gz"
-url_api = "https://api.github.com/repos/darksworm/argonaut/releases/assets/866822837"
+url = "https://github.com/darksworm/argonaut/releases/download/v2.21.0/argonaut-2.21.0-linux-arm64.tar.gz"
+url_api = "https://api.github.com/repos/darksworm/argonaut/releases/assets/942786779"
 
 [tools."github:darksworm/argonaut"."platforms.linux-arm64-musl"]
-checksum = "sha256:f10b4c17b1bbf7fdd244d06166a6e24fedf6a527588fcaf97f0493ebcab11d1f"
+checksum = "sha256:25ca6c57b9d7d615cf77791647d753718e390001c893a6c8fa9705d090f69db6"
 checksum_source = "mise-versions"
-url = "https://github.com/darksworm/argonaut/releases/download/v2.20.1/argonaut-2.20.1-linux-arm64.tar.gz"
-url_api = "https://api.github.com/repos/darksworm/argonaut/releases/assets/866822837"
+url = "https://github.com/darksworm/argonaut/releases/download/v2.21.0/argonaut-2.21.0-linux-arm64.tar.gz"
+url_api = "https://api.github.com/repos/darksworm/argonaut/releases/assets/942786779"
 
 [tools."github:darksworm/argonaut"."platforms.linux-x64"]
-checksum = "sha256:9b77ab3c823405bedea156c05de989468623f31e3940117a129087400edaba83"
+checksum = "sha256:56ce9f50d5e5577dbf9503b0156df9ddbc392705b38addf268e1325bdd3e8d24"
 checksum_source = "mise-versions"
-url = "https://github.com/darksworm/argonaut/releases/download/v2.20.1/argonaut-2.20.1-linux-amd64.tar.gz"
-url_api = "https://api.github.com/repos/darksworm/argonaut/releases/assets/866822824"
+url = "https://github.com/darksworm/argonaut/releases/download/v2.21.0/argonaut-2.21.0-linux-amd64.tar.gz"
+url_api = "https://api.github.com/repos/darksworm/argonaut/releases/assets/942786780"
 
 [tools."github:darksworm/argonaut"."platforms.linux-x64-musl"]
-checksum = "sha256:9b77ab3c823405bedea156c05de989468623f31e3940117a129087400edaba83"
+checksum = "sha256:56ce9f50d5e5577dbf9503b0156df9ddbc392705b38addf268e1325bdd3e8d24"
 checksum_source = "mise-versions"
-url = "https://github.com/darksworm/argonaut/releases/download/v2.20.1/argonaut-2.20.1-linux-amd64.tar.gz"
-url_api = "https://api.github.com/repos/darksworm/argonaut/releases/assets/866822824"
+url = "https://github.com/darksworm/argonaut/releases/download/v2.21.0/argonaut-2.21.0-linux-amd64.tar.gz"
+url_api = "https://api.github.com/repos/darksworm/argonaut/releases/assets/942786780"
 
 [tools."github:darksworm/argonaut"."platforms.macos-arm64"]
-checksum = "sha256:d404efca5d9702cfc4b33b131937cad3f72a72704f007dfd8c4e4843a4959f86"
+checksum = "sha256:ff65940a640483d6df7242bd69a4210bb57aa7e5e2e55fadf5343eb26fa0e70f"
 checksum_source = "mise-versions"
-url = "https://github.com/darksworm/argonaut/releases/download/v2.20.1/argonaut-2.20.1-darwin-arm64.tar.gz"
-url_api = "https://api.github.com/repos/darksworm/argonaut/releases/assets/866822828"
+url = "https://github.com/darksworm/argonaut/releases/download/v2.21.0/argonaut-2.21.0-darwin-arm64.tar.gz"
+url_api = "https://api.github.com/repos/darksworm/argonaut/releases/assets/942786778"
 
 [tools."github:darksworm/argonaut"."platforms.macos-x64"]
-checksum = "sha256:fa385a68fe8217144a1e8f13fa5467c01e8b54ccb30aca84cdff2cd9400930e3"
+checksum = "sha256:bad97b42e40347c1e74ddd8de652e601073ba083e6da9649ff50ab660a310930"
 checksum_source = "mise-versions"
-url = "https://github.com/darksworm/argonaut/releases/download/v2.20.1/argonaut-2.20.1-darwin-amd64.tar.gz"
-url_api = "https://api.github.com/repos/darksworm/argonaut/releases/assets/866822826"
+url = "https://github.com/darksworm/argonaut/releases/download/v2.21.0/argonaut-2.21.0-darwin-amd64.tar.gz"
+url_api = "https://api.github.com/repos/darksworm/argonaut/releases/assets/942786775"
 
 [[tools."github:derailed/k9s"]]
 version = "0.60.0"
@@ -556,49 +556,49 @@ version = "1.38.0"
 backend = "pipx:yamllint"
 
 [[tools.pulumi]]
-version = "3.282.0"
+version = "3.283.0"
 backend = "aqua:pulumi/pulumi"
 
 [tools.pulumi."platforms.linux-arm64"]
-checksum = "sha256:c8984998410f081d75461963a3020f0cfaf71bb0da05f2f400d65f47d23ef13e"
-url = "https://github.com/pulumi/pulumi/releases/download/v3.282.0/pulumi-v3.282.0-linux-arm64.tar.gz"
-url_api = "https://api.github.com/repos/pulumi/pulumi/releases/assets/902251922"
+checksum = "sha256:d1dd36430d08b408d4564651e412d0ba81b57c1ebc9db2dbffb89d6fab6e609c"
+url = "https://github.com/pulumi/pulumi/releases/download/v3.283.0/pulumi-v3.283.0-linux-arm64.tar.gz"
+url_api = "https://api.github.com/repos/pulumi/pulumi/releases/assets/923134613"
 provenance = "cosign"
 
 [tools.pulumi."platforms.linux-arm64-musl"]
-checksum = "sha256:c8984998410f081d75461963a3020f0cfaf71bb0da05f2f400d65f47d23ef13e"
-url = "https://github.com/pulumi/pulumi/releases/download/v3.282.0/pulumi-v3.282.0-linux-arm64.tar.gz"
-url_api = "https://api.github.com/repos/pulumi/pulumi/releases/assets/902251922"
+checksum = "sha256:d1dd36430d08b408d4564651e412d0ba81b57c1ebc9db2dbffb89d6fab6e609c"
+url = "https://github.com/pulumi/pulumi/releases/download/v3.283.0/pulumi-v3.283.0-linux-arm64.tar.gz"
+url_api = "https://api.github.com/repos/pulumi/pulumi/releases/assets/923134613"
 provenance = "cosign"
 
 [tools.pulumi."platforms.linux-x64"]
-checksum = "sha256:6168fab330f12ffc33db930d171a83f85059d959ad20c9931a4d14755c4f3f3b"
-url = "https://github.com/pulumi/pulumi/releases/download/v3.282.0/pulumi-v3.282.0-linux-x64.tar.gz"
-url_api = "https://api.github.com/repos/pulumi/pulumi/releases/assets/902252421"
+checksum = "sha256:4b7eb35ecf9491ef3bb8f61a2c84f28ebdef07b8a04c53140f4550e364039125"
+url = "https://github.com/pulumi/pulumi/releases/download/v3.283.0/pulumi-v3.283.0-linux-x64.tar.gz"
+url_api = "https://api.github.com/repos/pulumi/pulumi/releases/assets/923135005"
 provenance = "cosign"
 
 [tools.pulumi."platforms.linux-x64-musl"]
-checksum = "sha256:6168fab330f12ffc33db930d171a83f85059d959ad20c9931a4d14755c4f3f3b"
-url = "https://github.com/pulumi/pulumi/releases/download/v3.282.0/pulumi-v3.282.0-linux-x64.tar.gz"
-url_api = "https://api.github.com/repos/pulumi/pulumi/releases/assets/902252421"
+checksum = "sha256:4b7eb35ecf9491ef3bb8f61a2c84f28ebdef07b8a04c53140f4550e364039125"
+url = "https://github.com/pulumi/pulumi/releases/download/v3.283.0/pulumi-v3.283.0-linux-x64.tar.gz"
+url_api = "https://api.github.com/repos/pulumi/pulumi/releases/assets/923135005"
 provenance = "cosign"
 
 [tools.pulumi."platforms.macos-arm64"]
-checksum = "sha256:82ac2d6d018695ee69b30f030382f677ac6975a649dc8a8b2b4cced3bbd1dcfb"
-url = "https://github.com/pulumi/pulumi/releases/download/v3.282.0/pulumi-v3.282.0-darwin-arm64.tar.gz"
-url_api = "https://api.github.com/repos/pulumi/pulumi/releases/assets/902251070"
+checksum = "sha256:fe65cbb4641b1562882e3878cc807d38eb8f66d3389d8045ff57e2b07475c354"
+url = "https://github.com/pulumi/pulumi/releases/download/v3.283.0/pulumi-v3.283.0-darwin-arm64.tar.gz"
+url_api = "https://api.github.com/repos/pulumi/pulumi/releases/assets/923132017"
 provenance = "cosign"
 
 [tools.pulumi."platforms.macos-x64"]
-checksum = "sha256:640483c5da552cce31e16342ed6ffcfae0dad330c44fefa1141fdfc99668cf19"
-url = "https://github.com/pulumi/pulumi/releases/download/v3.282.0/pulumi-v3.282.0-darwin-x64.tar.gz"
-url_api = "https://api.github.com/repos/pulumi/pulumi/releases/assets/902251548"
+checksum = "sha256:2f5fe0406a7918c016e1baf6bbf5c16861738c8e6458d01674025ae74d4e8ef2"
+url = "https://github.com/pulumi/pulumi/releases/download/v3.283.0/pulumi-v3.283.0-darwin-x64.tar.gz"
+url_api = "https://api.github.com/repos/pulumi/pulumi/releases/assets/923134248"
 provenance = "cosign"
 
 [tools.pulumi."platforms.windows-x64"]
-checksum = "sha256:3d65032c79f0af0936f7796be9cf69f092d049af11f480996374ef05fee5c7f5"
-url = "https://github.com/pulumi/pulumi/releases/download/v3.282.0/pulumi-v3.282.0-windows-x64.zip"
-url_api = "https://api.github.com/repos/pulumi/pulumi/releases/assets/902253211"
+checksum = "sha256:3d79f09ac35813754fa243e85ffd033ebdfb4bc7bd54ebc1f827c125a972d718"
+url = "https://github.com/pulumi/pulumi/releases/download/v3.283.0/pulumi-v3.283.0-windows-x64.zip"
+url_api = "https://api.github.com/repos/pulumi/pulumi/releases/assets/923135870"
 provenance = "cosign"
 
 [[tools."pypi:mikrotik-rsc-auditor"]]
