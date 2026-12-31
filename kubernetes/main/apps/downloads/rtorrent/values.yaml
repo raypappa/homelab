@@ -50,6 +50,7 @@ controllers:
           - import=/config/.rtorrent.rc
         env:
           HOME: /config
+          TERM: xterm
         securityContext:
           runAsNonRoot: true
           runAsUser: 1001
