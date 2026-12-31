@@ -56,5 +56,5 @@ tasks:
   configure:agru:
     desc: Install Agru-compatible dependencies with Agru and the remainder with ansible-galaxy
     cmds:
-      - agru -r requirements.yaml
+      - mise exec -- agru -r requirements.yaml
       - uv run ansible-galaxy install -r requirements-fallback.yaml
