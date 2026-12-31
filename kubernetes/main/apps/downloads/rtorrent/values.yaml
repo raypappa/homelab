@@ -51,6 +51,8 @@ controllers:
         env:
           HOME: /config
           TERM: xterm
+        stdin: true
+        tty: true
         securityContext:
           runAsNonRoot: true
           runAsUser: 1001
