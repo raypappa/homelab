@@ -167,9 +167,8 @@ persistence:
           - path: /config
   library:
     enabled: true
-    type: hostPath
-    hostPathType: Directory
-    hostPath: /library
+    type: persistentVolumeClaim
+    existingClaim: rtorrent-library-nfs
     advancedMounts:
       main:
         main:
