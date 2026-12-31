@@ -22,6 +22,9 @@ version = "latest"
 [tools."github:dprint/dprint"]
 version = "0.67.2"
 
+[tools."github:etkecc/agru"]
+version = "v0.4.1"
+
 [tools.fnox]
 version = "latest"
 
