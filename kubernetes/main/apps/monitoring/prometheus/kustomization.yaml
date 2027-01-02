@@ -8,5 +8,6 @@ resources:
   - ./base/service-account.yaml
   - ./base/rbac.yaml
   - ./base/kubelet-service-monitor.yaml
+  - ./base/jetkvm-scrape-config.yaml
   - ./alerts
   - ./prometheusrules
