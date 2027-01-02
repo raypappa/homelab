@@ -7,7 +7,7 @@ collections:
     type: git
   # renovate: datasource=galaxy-collection packageName=artis3n.tailscale
   - name: artis3n.tailscale
-    version: "1.2.1"
+    version: "1.3.0"
   # renovate: datasource=galaxy-collection packageName=ttafsir.sqlite_utils
   - name: ttafsir.sqlite_utils
     version: "1.4.0"
